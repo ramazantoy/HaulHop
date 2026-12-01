@@ -1,14 +1,19 @@
 :root {
-    --hh-bg: #14161A;
-    --hh-surface: #1E2127;
-    --hh-surface-raised: #282C34;
-    --hh-surface-hover: #323743;
-    --hh-line: #3A3F49;
-    --hh-text: #F1EFEA;
-    --hh-muted: #9BA1AB;
-    --hh-accent: #F2A33A;
-    --hh-accent-hover: #FFB956;
-    --hh-accent-text: #1A1306;
+    /* Hand-drawn look: dark brush strokes and torn paper on a flat canyon-brown ground. The sprites are grey/white and tinted here. */
+    --hh-bg: #5A3A28;
+    --hh-paper: #F4E8CC;
+    --hh-ink: #2A2420;
+    --hh-ink-soft: #4A3E36;
+    --hh-ink-hover: #3A312B;
+    --hh-text: #F4E8CC;
+    --hh-text-on-paper: #2A2420;
+    --hh-muted: #7A6650;
+    --hh-accent: #F2B93C;
+    --hh-accent-hover: #FFCB5C;
+    --hh-accent-text: #2A2420;
+    --hh-rust: #B5532B;
+    --hh-teal: #5C8C96;
+    --hh-line: rgba(42, 36, 32, 0.35);
     -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Rubik-Regular_SDF.asset");
     font-size: 26px;
     color: var(--hh-text);
@@ -18,53 +23,94 @@
     color: var(--hh-text);
 }
 
+/* Buttons: dark stitched label plates, yellow while focused or pressed. Three plate variants (brush-a/b/c) so neighbours differ. */
 .unity-button {
     margin: 0;
-    padding: 12px 28px;
-    background-color: var(--hh-surface-raised);
-    border-width: 2px;
-    border-color: var(--hh-line);
-    border-radius: 6px;
+    padding: 14px 32px;
+    min-height: 74px;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_A.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
+    border-width: 0;
+    border-radius: 0;
     color: var(--hh-text);
-    font-size: 28px;
+    font-size: 30px;
     -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Rubik-SemiBold_SDF.asset");
     transition-duration: 0.12s;
 }
 
-.unity-button:hover {
-    background-color: var(--hh-surface-hover);
-    border-color: var(--hh-muted);
+.unity-button.brush-b {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_B.png");
+}
+
+.unity-button.brush-c {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_C.png");
+}
+
+/* The default theme paints a box behind a hovered button: every hover form it uses is reset here (plate sprite only, no colour). */
+.unity-button:hover,
+.unity-button:hover:enabled,
+.unity-button:enabled:hover {
+    -unity-background-image-tint-color: var(--hh-ink-hover);
+    background-color: transparent;
+    border-color: transparent;
 }
 
 .unity-button:focus,
 .unity-button:focus:enabled,
-.unity-button:hover:focus:enabled {
-    border-color: var(--hh-accent);
-}
-
+.unity-button:hover:focus,
+.unity-button:hover:focus:enabled,
 .unity-button:active,
-.unity-button:hover:active {
-    background-color: var(--hh-accent);
-    border-color: var(--hh-accent);
+.unity-button:active:enabled,
+.unity-button:hover:active,
+.unity-button:hover:active:enabled {
+    background-color: transparent;
+    border-color: transparent;
+    -unity-background-image-tint-color: var(--hh-accent);
     color: var(--hh-accent-text);
 }
 
+.unity-button:disabled {
+    opacity: 0.55;
+}
+
+/* Dropdown: the same dark plate, a hand-drawn arrow on the right. */
 .unity-base-popup-field__input {
-    min-height: 48px;
-    padding: 0 16px;
-    background-color: var(--hh-surface-raised);
-    border-width: 2px;
-    border-color: var(--hh-line);
-    border-radius: 6px;
+    min-height: 56px;
+    padding: 0 20px;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_B.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.3px;
+    -unity-background-image-tint-color: var(--hh-ink);
+    border-width: 0;
+    border-radius: 0;
     color: var(--hh-text);
 }
 
-.unity-base-popup-field:hover > .unity-base-popup-field__input {
-    background-color: var(--hh-surface-hover);
+/* The default theme paints a light box behind a hovered field; the class is doubled to outrank its selector. */
+.unity-base-popup-field:hover > .unity-base-popup-field__input.unity-base-popup-field__input,
+.unity-base-popup-field__input.unity-base-popup-field__input:hover {
+    background-color: transparent;
+    border-color: transparent;
+    -unity-background-image-tint-color: var(--hh-ink-hover);
 }
 
 .unity-base-field:focus:enabled > .unity-base-popup-field__input {
-    border-color: var(--hh-accent);
+    -unity-background-image-tint-color: var(--hh-rust);
+}
+
+/* Pressed, or open: the menu takes the focus, so the field is only "active" then. It keeps the focus colour and no default box. */
+.unity-base-popup-field:active > .unity-base-popup-field__input.unity-base-popup-field__input,
+.unity-base-field:active > .unity-base-popup-field__input.unity-base-popup-field__input,
+.unity-base-popup-field__input.unity-base-popup-field__input:active {
+    background-color: transparent;
+    border-color: transparent;
+    -unity-background-image-tint-color: var(--hh-rust);
 }
 
 .unity-base-popup-field__text {
@@ -73,18 +119,21 @@
 }
 
 .unity-base-popup-field__arrow {
-    -unity-background-image-tint-color: var(--hh-muted);
+    width: 28px;
+    height: 28px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Dropdown.png");
+    -unity-background-image-tint-color: var(--hh-text);
 }
 
 .unity-base-dropdown__container-outer {
-    background-color: var(--hh-surface-raised);
-    border-width: 1px;
-    border-color: var(--hh-line);
-    border-radius: 6px;
+    background-color: var(--hh-ink);
+    border-width: 2px;
+    border-color: var(--hh-ink-soft);
+    border-radius: 4px;
 }
 
 .unity-base-dropdown__container-inner {
-    background-color: var(--hh-surface-raised);
+    background-color: var(--hh-ink);
     border-width: 0;
 }
 
@@ -100,7 +149,7 @@
 
 .unity-base-dropdown__item:hover,
 .unity-base-dropdown__item:focus {
-    background-color: var(--hh-surface-hover);
+    background-color: var(--hh-ink-hover);
 }
 
 .unity-base-dropdown__item:checked > .unity-base-dropdown__label {
@@ -111,49 +160,85 @@
     -unity-background-image-tint-color: var(--hh-accent);
 }
 
+/* Slider: a pen-drawn ruler (the default theme paints a grey box behind the hovered track and handle, reset below) for the track, a rust plate for the fill, an ink drop for the handle. */
 .hh-slider .unity-base-slider__tracker {
-    height: 8px;
-    margin-top: -4px;
-    background-color: var(--hh-line);
+    height: 22px;
+    margin-top: -11px;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Slider_Track.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink-soft);
     border-width: 0;
-    border-radius: 4px;
+    border-radius: 0;
+}
+
+/* The fill is a plain bar that grows with the value (a stretched sprite would smear), laid over the ruler's baseline. */
+.hh-slider:hover .unity-base-slider__tracker.unity-base-slider__tracker,
+.hh-slider .unity-base-slider__tracker.unity-base-slider__tracker:hover,
+.hh-slider:hover .unity-base-slider__dragger.unity-base-slider__dragger,
+.hh-slider .unity-base-slider__dragger.unity-base-slider__dragger:hover {
+    background-color: transparent;
 }
 
 .hh-slider .unity-base-slider__fill {
-    background-color: var(--hh-accent);
+    top: 0;
+    bottom: auto;
+    margin-top: 7px;
+    height: 8px;
+    background-color: var(--hh-rust);
+    background-image: none;
+    border-width: 0;
     border-radius: 4px;
 }
 
 .hh-slider .unity-base-slider__dragger {
-    width: 24px;
-    height: 24px;
-    margin-top: -12px;
-    margin-left: -2px;
-    background-color: var(--hh-text);
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    margin-left: -6px;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Slider_Knob.png");
+    -unity-background-image-tint-color: var(--hh-ink);
     border-width: 0;
-    border-radius: 12px;
+    border-radius: 0;
 }
 
 .hh-slider:focus .unity-base-slider__dragger {
-    background-color: var(--hh-accent);
+    -unity-background-image-tint-color: var(--hh-rust);
 }
 
 .hh-slider .unity-base-slider__dragger-border {
     display: none;
 }
 
-.unity-toggle__checkmark {
-    width: 32px;
-    height: 32px;
-    background-color: var(--hh-surface-raised);
-    border-width: 2px;
-    border-color: var(--hh-line);
-    border-radius: 6px;
-    -unity-background-image-tint-color: var(--hh-accent);
+/* Toggle: a hand-drawn box, the tick appears when checked. */
+.unity-toggle__input {
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Toggle_Box.png");
+    -unity-background-image-tint-color: var(--hh-ink);
 }
 
-.unity-toggle:focus .unity-toggle__checkmark {
-    border-color: var(--hh-accent);
+.unity-toggle__checkmark {
+    width: 40px;
+    height: 40px;
+    background-color: transparent;
+    background-image: none;
+    border-width: 0;
+    border-radius: 0;
+    -unity-background-image-tint-color: var(--hh-rust);
+}
+
+.unity-toggle__input:checked > .unity-toggle__checkmark {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Toggle_Check.png");
+}
+
+.unity-toggle:focus .unity-toggle__input {
+    -unity-background-image-tint-color: var(--hh-rust);
 }
 
 .unity-scroller--vertical {
@@ -169,13 +254,15 @@
 }
 
 .unity-scroller--vertical .unity-base-slider__tracker {
-    background-color: var(--hh-surface-raised);
+    background-color: var(--hh-line);
+    background-image: none;
     border-width: 0;
     border-radius: 5px;
 }
 
 .unity-scroller--vertical .unity-base-slider__dragger {
-    background-color: var(--hh-line);
+    background-color: var(--hh-muted);
+    background-image: none;
     border-width: 0;
     border-radius: 5px;
 }

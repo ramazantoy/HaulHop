@@ -28,25 +28,37 @@
 }
 
 .loading__title {
-    margin-bottom: 24px;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Line_Underline.png");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 22px;
+    -unity-background-image-tint-color: var(--hh-accent);
     -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Bungee-Regular_SDF.asset");
-    font-size: 48px;
-    color: var(--hh-accent);
+    font-size: 56px;
+    color: var(--hh-paper);
 }
 
 .loading__progress {
-    width: 480px;
+    width: 520px;
 }
 
 .loading__progress .unity-progress-bar__background {
-    height: 8px;
-    min-height: 8px;
-    background-color: var(--hh-surface-raised);
+    height: 22px;
+    min-height: 22px;
+    background-color: transparent;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Slider_Track.png");
+    -unity-slice-left: 24;
+    -unity-slice-right: 24;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
     border-width: 0;
-    border-radius: 4px;
+    border-radius: 0;
 }
 
 .loading__progress .unity-progress-bar__progress {
     background-color: var(--hh-accent);
+    background-image: none;
     border-radius: 4px;
 }

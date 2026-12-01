@@ -127,6 +127,10 @@ MonoBehaviour:
     m_Key: loading.title
     m_Metadata:
       m_Items: []
+  - m_Id: 10989366123704320
+    m_Key: settings.general
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

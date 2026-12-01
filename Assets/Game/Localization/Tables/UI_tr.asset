@@ -87,7 +87,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 10897283123785743
-    m_Localized: Genel
+    m_Localized: Ana ses
     m_Metadata:
       m_Items: []
   - m_Id: 10897283123785744
@@ -128,6 +128,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 10952650692243457
     m_Localized: "Y\xFCkleniyor\u2026"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10989366123704320
+    m_Localized: Genel
     m_Metadata:
       m_Items: []
   references:

@@ -21,6 +21,8 @@ namespace HaulHop.Menu
     internal sealed class SettingsPresenter : IMenuPanel, IStartable, IDisposable
     {
         private const string GONE = "screen--gone";
+        private const string PAGE_HIDDEN = "settings-page--hidden";
+        private const string TAB_SELECTED = "tab--selected";
 
         private readonly UIDocument _document;
         private readonly IDisplaySettings _display;
@@ -35,8 +37,14 @@ namespace HaulHop.Menu
         private readonly List<Locale> _languages = new List<Locale>();
         private readonly Dictionary<AudioChannel, Slider> _volumeSliders = new Dictionary<AudioChannel, Slider>();
 
+        private readonly Dictionary<SettingsTab, Button> _tabButtons = new Dictionary<SettingsTab, Button>();
+        private readonly Dictionary<SettingsTab, VisualElement> _pages = new Dictionary<SettingsTab, VisualElement>();
+        private readonly Dictionary<SettingsTab, Action> _tabClicks = new Dictionary<SettingsTab, Action>();
+        private readonly List<SettingsTab> _availableTabs = new List<SettingsTab>();
+
         private ScreenView _screen;
-        private VisualElement _displaySection;
+        private VisualElement _tabBar;
+        private SettingsTab _tab;
         private DropdownField _windowMode;
         private DropdownField _resolution;
         private Toggle _vSync;
@@ -72,7 +80,10 @@ namespace HaulHop.Menu
         {
             var root = _document.rootVisualElement;
             _screen = new ScreenView(root.Require<VisualElement>(MenuElements.SETTINGS_SCREEN));
-            _displaySection = root.Require<VisualElement>(MenuElements.DISPLAY_SECTION);
+            _tabBar = root.Require<VisualElement>(MenuElements.SETTINGS_TABS);
+            AddTab(SettingsTab.Display, root, MenuElements.DISPLAY_TAB, MenuElements.DISPLAY_SECTION);
+            AddTab(SettingsTab.Audio, root, MenuElements.AUDIO_TAB, MenuElements.AUDIO_SECTION);
+            AddTab(SettingsTab.General, root, MenuElements.GENERAL_TAB, MenuElements.GENERAL_SECTION);
             _windowMode = root.Require<DropdownField>(MenuElements.WINDOW_MODE_FIELD);
             _resolution = root.Require<DropdownField>(MenuElements.RESOLUTION_FIELD);
             _vSync = root.Require<Toggle>(MenuElements.VSYNC_TOGGLE);
@@ -98,6 +109,7 @@ namespace HaulHop.Menu
                 pair.Value.RegisterValueChangedCallback(change => _volumes.Set(channel, change.newValue));
             }
 
+            _tabBar.RegisterCallback<NavigationMoveEvent>(OnTabNavigate);
             _defaults.clicked += ResetToDefaults;
             _back.clicked += Close;
         }
@@ -105,7 +117,8 @@ namespace HaulHop.Menu
         public void Open()
         {
             Refresh();
-            _screen.Show(_display.HasWindow ? _windowMode : _volumeSliders[AudioChannels.Master]);
+            // The tab bar takes the focus: Left and Right change tab, Down enters the page.
+            _screen.Show(_tabButtons[_tab]);
         }
 
         public void Close()
@@ -123,6 +136,9 @@ namespace HaulHop.Menu
             _subscriptions.Dispose();
             if (_back == null)
                 return;
+            foreach (var pair in _tabClicks)
+                _tabButtons[pair.Key].clicked -= pair.Value;
+            _tabBar.UnregisterCallback<NavigationMoveEvent>(OnTabNavigate);
             _defaults.clicked -= ResetToDefaults;
             _back.clicked -= Close;
         }
@@ -146,11 +162,61 @@ namespace HaulHop.Menu
                 locale => SettingsFormat.Language(locale.Identifier.CultureInfo, locale.LocaleName), _locales.Current);
         }
 
+        private void AddTab(SettingsTab tab, VisualElement root, string buttonName, string pageName)
+        {
+            var button = root.Require<Button>(buttonName);
+            Action click = () => ShowTab(tab);
+            button.clicked += click;
+            _tabButtons[tab] = button;
+            _pages[tab] = root.Require<VisualElement>(pageName);
+            _tabClicks[tab] = click;
+        }
+
+        /// <summary>Shows one page and marks its tab; the focus stays where it is.</summary>
+        private void ShowTab(SettingsTab tab)
+        {
+            _tab = tab;
+            foreach (var pair in _pages)
+            {
+                pair.Value.EnableInClassList(PAGE_HIDDEN, pair.Key != tab);
+                _tabButtons[pair.Key].EnableInClassList(TAB_SELECTED, pair.Key == tab);
+            }
+        }
+
+        /// <summary>Left and Right on a tab change the tab and carry the focus along; Up and Down move as usual.</summary>
+        private void OnTabNavigate(NavigationMoveEvent move)
+        {
+            var step = move.direction == NavigationMoveEvent.Direction.Left ? -1 :
+                move.direction == NavigationMoveEvent.Direction.Right ? 1 : 0;
+            if (step == 0)
+                return;
+            foreach (var pair in _tabButtons)
+            {
+                if (pair.Value != move.target)
+                    continue;
+                var next = SettingsTabRule.Step(_availableTabs, pair.Key, step);
+                ShowTab(next);
+                _tabButtons[next].Focus();
+                move.StopPropagation();
+                move.PreventDefault();
+                return;
+            }
+        }
+
         private void RefreshDisplay()
         {
             if (_screen == null)
                 return;
-            _displaySection.EnableInClassList(GONE, !_display.HasWindow);
+            // Without a window there is nothing to show on the display page, so it has no tab.
+            _tabButtons[SettingsTab.Display].EnableInClassList(GONE, !_display.HasWindow);
+            _availableTabs.Clear();
+            foreach (var tab in _tabButtons.Keys.OrderBy(tab => tab))
+            {
+                if (tab != SettingsTab.Display || _display.HasWindow)
+                    _availableTabs.Add(tab);
+            }
+
+            ShowTab(SettingsTabRule.Step(_availableTabs, _tab, 0));
             if (!_display.HasWindow)
                 return;
 

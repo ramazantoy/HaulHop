@@ -26,104 +26,215 @@
 
 .main-screen {
     align-items: flex-start;
-    padding-left: 160px;
+    padding-left: 140px;
 }
 
-.game-title {
-    -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Bungee-Regular_SDF.asset");
-    font-size: 128px;
-    color: var(--hh-accent);
+/* Logo: each word is a dark brush shadow with the cream (HAUL) or teal (HOP) lettering on top. */
+.logo {
+    margin-bottom: 28px;
 }
 
-.game-tagline {
-    margin-bottom: 56px;
-    font-size: 30px;
-    color: var(--hh-muted);
+.logo__word {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Logo_Haul_Shadow.png");
+    -unity-background-image-tint-color: var(--hh-ink);
+    width: 416px;
+    height: 150px;
 }
 
+.logo__word--hop {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Logo_Hop_Shadow.png");
+    width: 320px;
+    height: 152px;
+    margin-top: -36px;
+    margin-left: 40px;
+}
+
+.logo__ink {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Logo_Haul.png");
+    -unity-background-image-tint-color: var(--hh-paper);
+}
+
+.logo__word--hop > .logo__ink {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Logo_Hop.png");
+    -unity-background-image-tint-color: var(--hh-teal);
+}
+
+/* The main buttons sit on a torn paper board, as in the reference. */
 .menu-buttons {
-    width: 420px;
+    width: 470px;
+    padding: 36px 44px 28px 44px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Paper_Panel.png");
+    -unity-slice-left: 140;
+    -unity-slice-top: 140;
+    -unity-slice-right: 140;
+    -unity-slice-bottom: 140;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-paper);
 }
 
 .menu-button {
-    margin-bottom: 14px;
-    padding-left: 28px;
+    margin-bottom: 12px;
+    padding-left: 32px;
+    padding-right: 72px;
     font-size: 32px;
     -unity-text-align: middle-left;
 }
 
-.menu-button--primary {
-    background-color: var(--hh-accent);
-    border-color: var(--hh-accent);
-    color: var(--hh-accent-text);
+.menu-button__icon {
+    position: absolute;
+    right: 28px;
+    top: 50%;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    -unity-background-image-tint-color: var(--hh-text);
 }
 
-.menu-button--primary:hover {
-    background-color: var(--hh-accent-hover);
-    border-color: var(--hh-accent-hover);
+.menu-button:hover > .menu-button__icon {
+    -unity-background-image-tint-color: var(--hh-text);
 }
 
-.menu-button--primary:focus,
-.menu-button--primary:focus:enabled {
-    border-color: var(--hh-text);
+.menu-button:focus > .menu-button__icon,
+.menu-button:active > .menu-button__icon {
+    -unity-background-image-tint-color: var(--hh-accent-text);
+}
+
+.menu-button__icon--play {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Play.png");
+}
+
+.menu-button__icon--settings {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Settings.png");
+}
+
+.menu-button__icon--credits {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Credits.png");
+}
+
+.menu-button__icon--quit {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Quit.png");
 }
 
 .version {
     position: absolute;
-    left: 160px;
-    bottom: 32px;
+    left: 148px;
+    bottom: 28px;
     font-size: 18px;
-    color: var(--hh-muted);
+    color: var(--hh-paper);
+    opacity: 0.8;
 }
 
+/* Profile badge: a dark label plate with the Steam picture (a placeholder icon when there is none) and the name. */
 .profile {
     position: absolute;
-    top: 32px;
-    right: 40px;
+    top: 24px;
+    right: 36px;
     flex-direction: row;
     align-items: center;
-    padding: 10px 20px;
-    background-color: var(--hh-surface);
-    border-width: 1px;
-    border-color: var(--hh-line);
-    border-radius: 24px;
+    padding: 12px 36px 12px 28px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_C.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
 }
 
 .profile--hidden {
     display: none;
 }
 
-.profile__dot {
-    width: 12px;
-    height: 12px;
-    margin-right: 12px;
-    background-color: #5BC06B;
-    border-radius: 6px;
+.profile__avatar {
+    width: 44px;
+    height: 44px;
+    margin-right: 14px;
+    border-radius: 22px;
+    border-width: 2px;
+    border-color: var(--hh-paper);
+    background-color: var(--hh-ink-soft);
+}
+
+.profile--no-avatar > .profile__avatar {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Player.png");
+    -unity-background-image-tint-color: var(--hh-paper);
 }
 
 .profile__name {
-    font-size: 22px;
+    font-size: 24px;
+    color: var(--hh-text);
 }
 
+/* Panels: a torn paper sheet; text on it is ink. */
 .panel {
     width: 1040px;
-    max-height: 88%;
-    padding: 40px 48px;
-    background-color: var(--hh-surface);
-    border-width: 1px;
-    border-color: var(--hh-line);
-    border-radius: 10px;
+    max-height: 90%;
+    padding: 60px 72px 52px 72px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Paper_Panel.png");
+    -unity-slice-left: 140;
+    -unity-slice-top: 140;
+    -unity-slice-right: 140;
+    -unity-slice-bottom: 140;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: var(--hh-paper);
+}
+
+.panel .unity-label {
+    color: var(--hh-text-on-paper);
 }
 
 .panel__title {
-    margin-bottom: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Line_Underline.png");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 280px 22px;
+    -unity-background-image-tint-color: var(--hh-rust);
     -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Bungee-Regular_SDF.asset");
+    -unity-text-align: middle-center;
     font-size: 56px;
-    color: var(--hh-accent);
 }
 
-.panel__body {
-    flex-shrink: 1;
+.panel .panel__title {
+    color: var(--hh-text-on-paper);
+}
+
+/* Settings tabs: a row of plates; the selected one is solid, the others faded, the focused one yellow. */
+.tabs {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 12px;
+}
+
+.tab {
+    min-height: 56px;
+    margin: 0 6px;
+    padding: 8px 32px;
+    font-size: 26px;
+    -unity-text-align: middle-center;
+    opacity: 0.55;
+}
+
+.tab--selected {
+    opacity: 1;
+}
+
+.tab:focus,
+.tab:focus:enabled {
+    opacity: 1;
+}
+
+/* Every page has the room of the tallest one, so the panel does not change size from tab to tab. */
+.settings-pages {
+    min-height: 372px;
+}
+
+.settings-page--hidden {
+    display: none;
 }
 
 .panel__footer {
@@ -134,23 +245,20 @@
 
 .panel__footer > .unity-button {
     margin-left: 14px;
+    min-width: 200px;
 }
 
-.section-title {
-    margin-top: 20px;
-    margin-bottom: 4px;
-    -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Rubik-SemiBold_SDF.asset");
-    font-size: 20px;
-    letter-spacing: 2px;
-    color: var(--hh-muted);
-}
-
+/* A row ends in a pen-drawn rule, not a border. */
 .settings-row {
     flex-direction: row;
     align-items: center;
-    min-height: 68px;
-    border-bottom-width: 1px;
-    border-color: var(--hh-line);
+    min-height: 72px;
+    padding-bottom: 6px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Line_Divider.png");
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 6px;
+    -unity-background-image-tint-color: var(--hh-line);
 }
 
 .settings-row__label {
@@ -162,29 +270,40 @@
     margin: 0;
 }
 
+/* The credits roll in a fixed window; the text is padded by the window's height so it enters from below and leaves at the top. */
+.credits-view {
+    height: 520px;
+}
+
 .credits-text {
+    padding: 520px 0;
     white-space: normal;
+    -unity-text-align: upper-center;
     font-size: 24px;
 }
 
 .quit-prompt {
-    background-color: rgba(8, 9, 11, 0.82);
+    background-color: rgba(26, 16, 10, 0.78);
 }
 
 .quit-prompt__box {
-    width: 640px;
-    padding: 40px;
+    width: 700px;
+    padding: 64px 64px 52px 64px;
     align-items: center;
-    background-color: var(--hh-surface);
-    border-width: 1px;
-    border-color: var(--hh-line);
-    border-radius: 10px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Paper_Card.png");
+    -unity-slice-left: 140;
+    -unity-slice-top: 140;
+    -unity-slice-right: 140;
+    -unity-slice-bottom: 140;
+    -unity-slice-scale: 0.5px;
+    -unity-background-image-tint-color: var(--hh-paper);
 }
 
 .quit-prompt__text {
-    margin-bottom: 32px;
+    margin-bottom: 36px;
     font-size: 36px;
     -unity-text-align: middle-center;
+    color: var(--hh-text-on-paper);
 }
 
 .quit-prompt__buttons {
@@ -192,6 +311,6 @@
 }
 
 .quit-prompt__buttons > .unity-button {
-    width: 200px;
+    width: 220px;
     margin: 0 10px;
 }

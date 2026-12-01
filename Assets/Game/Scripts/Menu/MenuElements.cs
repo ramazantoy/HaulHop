@@ -12,9 +12,16 @@ namespace HaulHop.Menu
         public const string VERSION = "version";
         public const string PROFILE = "profile";
         public const string PROFILE_NAME = "profileName";
+        public const string PROFILE_AVATAR = "profileAvatar";
 
         public const string SETTINGS_SCREEN = "settingsScreen";
+        public const string SETTINGS_TABS = "settingsTabs";
+        public const string DISPLAY_TAB = "displayTab";
+        public const string AUDIO_TAB = "audioTab";
+        public const string GENERAL_TAB = "generalTab";
         public const string DISPLAY_SECTION = "displaySection";
+        public const string AUDIO_SECTION = "audioSection";
+        public const string GENERAL_SECTION = "generalSection";
         public const string WINDOW_MODE_FIELD = "windowModeField";
         public const string RESOLUTION_FIELD = "resolutionField";
         public const string VSYNC_TOGGLE = "vsyncToggle";
@@ -29,6 +36,7 @@ namespace HaulHop.Menu
         public const string SETTINGS_BACK_BUTTON = "settingsBackButton";
 
         public const string CREDITS_SCREEN = "creditsScreen";
+        public const string CREDITS_SCROLL = "creditsScroll";
         public const string CREDITS_TEXT = "creditsText";
         public const string CREDITS_BACK_BUTTON = "creditsBackButton";
 

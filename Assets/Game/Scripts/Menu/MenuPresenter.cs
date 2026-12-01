@@ -10,12 +10,13 @@ using VContainer.Unity;
 namespace HaulHop.Menu
 {
     /// <summary>
-    /// The main menu: Play, Settings, Credits and Quit, the player's store name in the corner and the version. Back closes
+    /// The main menu: Play, Settings, Credits and Quit, the player's store name and picture in the corner and the version. Back closes
     /// what is open and otherwise asks whether to quit (<see cref="MenuBackRule"/>).
     /// </summary>
     internal sealed class MenuPresenter : IStartable, IDisposable
     {
         private const string PROFILE_HIDDEN = "profile--hidden";
+        private const string PROFILE_NO_AVATAR = "profile--no-avatar";
 
         private readonly UIDocument _document;
         private readonly ISceneLoader _scenes;
@@ -36,6 +37,9 @@ namespace HaulHop.Menu
         private Button _quitNo;
         private VisualElement _profileBadge;
         private Label _profileName;
+        private Image _profileAvatar;
+        private Texture2D _avatarTexture;
+        private PlayerAvatar _shownAvatar;
         private Button _returnFocus;
         private bool _loading;
 
@@ -64,6 +68,7 @@ namespace HaulHop.Menu
             _quitNo = _root.Require<Button>(MenuElements.QUIT_NO_BUTTON);
             _profileBadge = _root.Require<VisualElement>(MenuElements.PROFILE);
             _profileName = _root.Require<Label>(MenuElements.PROFILE_NAME);
+            _profileAvatar = _root.Require<Image>(MenuElements.PROFILE_AVATAR);
             _root.Require<Label>(MenuElements.VERSION).text = $"v{Application.version}";
 
             _play.clicked += OnPlay;
@@ -75,6 +80,7 @@ namespace HaulHop.Menu
             _settings.Closed += OnPanelClosed;
             _credits.Closed += OnPanelClosed;
             _root.RegisterCallback<NavigationCancelEvent>(OnBack);
+            HoverFocus.Attach(_root);
 
             ShowProfile();
             _main.Show(_play);
@@ -83,6 +89,7 @@ namespace HaulHop.Menu
         public void Dispose()
         {
             _profileSubscription.Dispose();
+            DestroyAvatarTexture();
             if (_root == null)
                 return;
             _play.clicked -= OnPlay;
@@ -94,6 +101,7 @@ namespace HaulHop.Menu
             _settings.Closed -= OnPanelClosed;
             _credits.Closed -= OnPanelClosed;
             _root.UnregisterCallback<NavigationCancelEvent>(OnBack);
+            HoverFocus.Detach(_root);
         }
 
         private void ShowProfile()
@@ -102,6 +110,31 @@ namespace HaulHop.Menu
                 return;
             _profileName.text = _profile.DisplayName;
             _profileBadge.EnableInClassList(PROFILE_HIDDEN, !_profile.HasName);
+            ShowAvatar(_profile.Avatar);
+        }
+
+        private void ShowAvatar(PlayerAvatar avatar)
+        {
+            _profileBadge.EnableInClassList(PROFILE_NO_AVATAR, avatar == null);
+            if (ReferenceEquals(avatar, _shownAvatar))
+                return;
+            _shownAvatar = avatar;
+            DestroyAvatarTexture();
+            if (avatar == null)
+                return;
+            _avatarTexture = new Texture2D(avatar.Width, avatar.Height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            _avatarTexture.LoadRawTextureData(avatar.ToBottomUp());
+            _avatarTexture.Apply();
+            _profileAvatar.image = _avatarTexture;
+        }
+
+        private void DestroyAvatarTexture()
+        {
+            if (_profileAvatar != null)
+                _profileAvatar.image = null;
+            if (_avatarTexture != null)
+                UnityEngine.Object.Destroy(_avatarTexture);
+            _avatarTexture = null;
         }
 
         private void OnPlay()
