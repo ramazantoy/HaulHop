@@ -115,6 +115,18 @@ MonoBehaviour:
     m_Key: settings.language_section
     m_Metadata:
       m_Items: []
+  - m_Id: 10952650629328896
+    m_Key: settings.fps
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10952650692243456
+    m_Key: settings.fps.unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10952650692243457
+    m_Key: loading.title
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

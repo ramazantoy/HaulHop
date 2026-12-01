@@ -1,0 +1,7 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Loading.uss" />
+    <ui:VisualElement name="loadingScreen" class="loading loading--hidden loading--gone">
+        <ui:Label class="loading__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="loading.title" /></Bindings></ui:Label>
+        <ui:ProgressBar name="loadingProgress" class="loading__progress" low-value="0" high-value="1" />
+    </ui:VisualElement>
+</ui:UXML>

@@ -118,6 +118,18 @@ MonoBehaviour:
     m_Localized: "D\u0130L"
     m_Metadata:
       m_Items: []
+  - m_Id: 10952650629328896
+    m_Localized: "FPS s\u0131n\u0131r\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10952650692243456
+    m_Localized: "S\u0131n\u0131rs\u0131z"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10952650692243457
+    m_Localized: "Y\xFCkleniyor\u2026"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

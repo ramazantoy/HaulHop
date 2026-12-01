@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using HaulHop.Loading;
 using HaulHop.Menu;
 using NUnit.Framework;
 using UnityEditor;
@@ -18,22 +19,32 @@ namespace HaulHop.Tests.Menu
     public sealed class MenuUxmlTests
     {
         private const string MENU_UXML = "Assets/Game/UI/Menu/Menu.uxml";
+        private const string LOADING_UXML = "Assets/Game/UI/Loading/Loading.uxml";
         private static readonly string[] _languages = { "en", "tr" };
 
         [Test]
         public void EveryElementTheCodeLooksUpIsInTheUxml()
         {
-            var root = LoadMenu();
+            var root = Load(MENU_UXML);
             var missing = ConstantValues(typeof(MenuElements)).Where(name => root.Q(name) == null).ToList();
             Assert.That(missing, Is.Empty, "Missing in Menu.uxml");
         }
 
         [Test]
-        public void EveryBoundTextIsInTheStringTable()
+        public void EveryElementTheLoadingScreenLooksUpIsInItsUxml()
+        {
+            var root = Load(LOADING_UXML);
+            var missing = ConstantValues(typeof(LoadingElements)).Where(name => root.Q(name) == null).ToList();
+            Assert.That(missing, Is.Empty, "Missing in Loading.uxml");
+        }
+
+        [TestCase(MENU_UXML)]
+        [TestCase(LOADING_UXML)]
+        public void EveryBoundTextIsInTheStringTable(string uxml)
         {
             var keys = new List<string>();
             var infos = new List<BindingInfo>();
-            LoadMenu().Query<VisualElement>().ForEach(element =>
+            Load(uxml).Query<VisualElement>().ForEach(element =>
             {
                 infos.Clear();
                 element.GetBindingInfos(infos);
@@ -53,10 +64,10 @@ namespace HaulHop.Tests.Menu
         public void EveryKeyTheCodeBuildsTextFromIsInTheStringTable() =>
             AssertTranslated(ConstantValues(typeof(UiText)).Where(value => value != UiText.TABLE).ToList());
 
-        private static VisualElement LoadMenu()
+        private static VisualElement Load(string path)
         {
-            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(MENU_UXML);
-            Assert.That(tree, Is.Not.Null, MENU_UXML);
+            var tree = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(path);
+            Assert.That(tree, Is.Not.Null, path);
             return tree.CloneTree();
         }
 

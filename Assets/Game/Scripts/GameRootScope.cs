@@ -11,11 +11,12 @@ using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using VContainer;
+using VContainer.Unity;
+using HaulHop.Loading;
 using HaulHop.Platform;
 #if STORE_STEAM
 using AF.Platform.Steam;
 using HaulHop.Steam;
-using VContainer.Unity;
 #elif STORE_EPIC
 using AF.Platform.Epic;
 #endif
@@ -34,8 +35,13 @@ namespace HaulHop
         [SerializeField, Required, Tooltip("The game's mixer. Its groups and volume parameters are listed in AudioChannels.")]
         private AudioMixer _audioMixer;
 
+        [SerializeField, Required, Tooltip("The curtain shown while scenes change; a child of this prefab.")]
+        private LoadingScreen _loadingScreen;
+
         protected override void ConfigureGame(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
+            builder.RegisterComponent(_loadingScreen).As<ILoadingScreen>();
+
             // First: a store's launch check is the first boot step, so a refused launch quits before anything loads. The Mock
             // in the Editor and in builds without a store; a store build (AF/Build/Steam, AF/Build/Epic) passes its store's
             // backend under its STORE_ define and refuses any other. The backends compile only with their store's SDK

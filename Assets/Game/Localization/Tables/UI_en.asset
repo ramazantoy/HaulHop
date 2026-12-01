@@ -118,6 +118,18 @@ MonoBehaviour:
     m_Localized: LANGUAGE
     m_Metadata:
       m_Items: []
+  - m_Id: 10952650629328896
+    m_Localized: Frame rate limit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10952650692243456
+    m_Localized: Unlimited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10952650692243457
+    m_Localized: "Loading\u2026"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

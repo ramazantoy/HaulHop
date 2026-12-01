@@ -1,0 +1,52 @@
+.loading-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.loading {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--hh-bg);
+    transition-duration: 0.25s;
+    transition-property: opacity;
+}
+
+.loading--hidden {
+    opacity: 0;
+}
+
+.loading--gone {
+    display: none;
+}
+
+.loading__title {
+    margin-bottom: 24px;
+    -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Bungee-Regular_SDF.asset");
+    font-size: 48px;
+    color: var(--hh-accent);
+}
+
+.loading__progress {
+    width: 480px;
+}
+
+.loading__progress .unity-progress-bar__background {
+    height: 8px;
+    min-height: 8px;
+    background-color: var(--hh-surface-raised);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.loading__progress .unity-progress-bar__progress {
+    background-color: var(--hh-accent);
+    border-radius: 4px;
+}
