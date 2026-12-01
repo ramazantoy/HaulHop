@@ -12,6 +12,9 @@
 | Stil tuzakları | Default temanın `:focus:enabled` ve `--horizontal` seçicileri bizimkini ezer: odak ve slider kuralları o seçicilerle ya da kendi sınıfımızla (`hh-slider`) yazılır. Slider kuralı `.unity-base-slider__*`'e genel yazılmaz: scroller da içte Slider kullanır | Play'de görüldü (mavi odak, ince tutamak, bozuk scroller) |
 | Font asset | TextCore `FontAsset`, dinamik atlas (`*_SDF.asset`); `m_ClearDynamicDataOnBuild` açık. Editor'da Play atlasa glyph ekler: diff'te font asset değişikliği beklenir | Build'e yalnız kaynak TTF girer |
 
+| Yükleme ekranı (2026-12-01) | `Scripts/Loading/LoadingScreen` (`ILoadingScreen`) root prefab'ın çocuğu, kendi `UIDocument`'i (aynı panel, sort order 100), `UI/Loading/`. USS sınıfıyla 0,25 sn fade, tween yok; document kökü `loading-root` (absolute) + `pickingMode` Ignore | Aynı paneldeki ikinci document menünün yerleşimini bölmesin, gizliyken tıklamayı yutmasın |
+| Ayarlar ve sesler (2026-12-01) | FPS satırı → `Game.Settings.md`; menü sesleri `MenuSoundsPresenter` → `Game.Audio.md` | |
+
 ## Doğrulama notları
 - `capture game_view` UI Toolkit katmanını almıyor ve `save_path`'i `Assets/` altına yazıyor: ekran için Play'de `ScreenCapture.CaptureScreenshot(<scratchpad yolu>)` + bir kare adım.
 - Play'de UXML/USS yeniden import edilirse Unity ağacı yeniden kurar, presenter'lar eski elemanlara bağlı kalır: stil değişikliğinden sonra Play'i yeniden başlat.

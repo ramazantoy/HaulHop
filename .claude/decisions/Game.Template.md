@@ -8,6 +8,9 @@ Framework burada yamanmaz; bulunan sorun ya da eksik buraya yazılır, template'
 - **`SteamSession.IsRunning` internal (2026-12-01):** backend dışındaki kod Steam API'nin başlayıp başlamadığını soramıyor;
   oyun Steamworks.NET'in başlatılmamış API'de fırlattığı hatayı yakalıyor. Öneri: Platform'da `IStoreSession.IsRunning`
   (ya da profil sözleşmesiyle birlikte gereksiz kalır).
+- **Kanal ses varsayılanı sabit 1 (2026-12-01):** `AudioVolumes` ctor'u ve `VolumeSettings`'in eksik kanalı 1 veriyor; oyun
+  ilk açılış seviyesini değiştiremiyor (HaulHop 0,5 istiyor). Öneri: `AudioChannel`'a kanal başına `DefaultVolume`; ikisi de
+  onu kullansın. Gelince `AudioChannels` 0,5 verir, oyunun `DefaultVolume` sabiti kalkar.
 - **UXML Localization binding'leri doğrulanmıyor (2026-12-01):** `ReferenceValidator` serialize `LocalizedString` alanlarına bakıyor;
   UI Toolkit'te metin UXML `<Bindings>` ile bağlanınca kırık tablo/anahtar Play'e kadar görünmez. Oyun bunu testle kapattı
   (`MenuUxmlTests`). Öneri: validator `VisualTreeAsset`'leri klonlayıp `GetBindingInfos` ile `LocalizedString` binding'lerini kontrol etsin.

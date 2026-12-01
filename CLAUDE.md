@@ -5,7 +5,7 @@ PC (Windows). Portfolyo projesi, hiçbir mağazada yayınlanmaz; sonunda açık 
 lobi/davet) gösterim için Spacewar (480) ile Development build'de çalışır; Epic desteği kodda durur. Framework
 template'ten gelir (DI, GameManager, SceneManager, Save, Audio, Input, Pool, Settings, Localization, Platform, Build).
 
-**Durum:** M0 (kimlik, ana menü, Steam profil adı) bitti; sıradaki milestone kullanıcıda. Oyun kararları `decisions/Game.md` indeksinden, framework kararları
+**Durum:** M0 (kimlik, ana menü, Steam profil adı) ve M1 (intro, menü sesleri, yükleme ekranı, ayarlar) bitti; sıradaki milestone kullanıcıda. Oyun kararları `decisions/Game.md` indeksinden, framework kararları
 `decisions/` altında (indeks `README.md`, modül başına dosya). Template tabanı `07c9b07` (`template` remote'u). Yeni
 milestone başlarken plan moduna geç. Yarım iş varsa `.claude/notes/<konu>/` altındaki handoff'a bak.
 
