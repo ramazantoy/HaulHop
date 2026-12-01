@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Globalization;
 using AF.Settings;
 using UnityEngine;
@@ -7,7 +8,13 @@ namespace HaulHop.Menu
     /// <summary>How the settings screen writes its choices.</summary>
     internal static class SettingsFormat
     {
+        /// <summary>The frame rate limits offered; 0 is no limit.</summary>
+        public static readonly IReadOnlyList<int> FrameRates = new[] { 0, 30, 60, 120, 144, 240 };
+
         public static string Resolution(Vector2Int size) => $"{size.x} × {size.y}";
+
+        public static string FrameRate(int limit, string unlimited) =>
+            limit == 0 ? unlimited : limit.ToString(CultureInfo.InvariantCulture);
 
         public static string WindowModeKey(WindowMode mode) => mode switch
         {

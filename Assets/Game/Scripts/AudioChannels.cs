@@ -8,6 +8,9 @@ namespace HaulHop
     /// </summary>
     public static class AudioChannels
     {
+        /// <summary>Where the settings screen's Defaults button puts every channel.</summary>
+        public const float DefaultVolume = 0.5f;
+
         public static readonly AudioChannel Master = new AudioChannel("Master", "MasterVolume");
         public static readonly AudioChannel Music = new AudioChannel("Music", "MusicVolume");
         public static readonly AudioChannel Sfx = new AudioChannel("SFX", "SfxVolume");

@@ -18,6 +18,7 @@ namespace HaulHop.Menu
         public const string WINDOW_MODE_FIELD = "windowModeField";
         public const string RESOLUTION_FIELD = "resolutionField";
         public const string VSYNC_TOGGLE = "vsyncToggle";
+        public const string FRAME_RATE_FIELD = "frameRateField";
         public const string QUALITY_FIELD = "qualityField";
         public const string MASTER_VOLUME = "masterVolume";
         public const string MUSIC_VOLUME = "musicVolume";

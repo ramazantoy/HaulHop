@@ -14,6 +14,13 @@ namespace HaulHop.Tests.Menu
             Assert.That(SettingsFormat.Resolution(new Vector2Int(1920, 1080)), Is.EqualTo("1920 × 1080"));
 
         [Test]
+        public void NoFrameLimitReadsAsUnlimited_AndALimitAsItsNumber()
+        {
+            Assert.That(SettingsFormat.FrameRate(0, "Unlimited"), Is.EqualTo("Unlimited"));
+            Assert.That(SettingsFormat.FrameRate(144, "Unlimited"), Is.EqualTo("144"));
+        }
+
+        [Test]
         public void EveryWindowModeHasItsOwnKey()
         {
             var modes = new[] { WindowMode.Windowed, WindowMode.Borderless, WindowMode.Exclusive };

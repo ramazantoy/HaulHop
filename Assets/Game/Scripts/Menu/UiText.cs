@@ -12,6 +12,7 @@ namespace HaulHop.Menu
         public const string WINDOW_WINDOWED = "settings.window.windowed";
         public const string WINDOW_BORDERLESS = "settings.window.borderless";
         public const string WINDOW_EXCLUSIVE = "settings.window.exclusive";
+        public const string FPS_UNLIMITED = "settings.fps.unlimited";
 
         public static string Get(string key) => LocalizationSettings.StringDatabase.GetLocalizedString(TABLE, key);
     }
