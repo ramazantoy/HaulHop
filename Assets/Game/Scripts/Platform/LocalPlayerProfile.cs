@@ -8,5 +8,7 @@ namespace HaulHop.Platform
         public string DisplayName => DefaultName;
 
         public bool HasName => true;
+
+        public PlayerAvatar Avatar => null;
     }
 }
