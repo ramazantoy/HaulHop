@@ -5,6 +5,8 @@ Framework burada yamanmaz; bulunan sorun ya da eksik buraya yazılır, template'
 - **Platform'da oyuncu kimliği yok (2026-12-01):** `Documentation~/Platform.md` "Not included: User identity". Oyun kendi
   `IPlayerProfile`'ını yazdı. Öneri: Platform sözleşmesi `IPlayerProfile { DisplayName, HasName }` + `PlayerProfileChanged`;
   her backend kaydeder (Mock sabit ad, Steam `GetPersonaName` + `PersonaStateChange_t`, Epic `UserInfo` login sonrası).
+  Avatar da sözleşmeye girmeli: oyun `PlayerAvatar` (ham RGBA, motorsuz) ile yazdı (Steam `GetLargeFriendAvatar` +
+  `AvatarImageLoaded_t`; Epic'te karşılığı denenmedi).
 - **`SteamSession.IsRunning` internal (2026-12-01):** backend dışındaki kod Steam API'nin başlayıp başlamadığını soramıyor;
   oyun Steamworks.NET'in başlatılmamış API'de fırlattığı hatayı yakalıyor. Öneri: Platform'da `IStoreSession.IsRunning`
   (ya da profil sözleşmesiyle birlikte gereksiz kalır).

@@ -22,3 +22,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 |---|---|---|
 | M0 | Kimlik, ana menü (UI Toolkit), ayarlar, krediler, Steam profil adı | 2026-12-01 |
 | M1 | Intro videosu, menü müziği ve arayüz sesleri, yükleme ekranı, kalite seviyeleri ve FPS sınırı (build denemesi atlandı) | 2026-12-01 |
+| M1b | Menü ekranlarının el çizimi stili (Krita sprite hattı), sekmeli ayarlar, kayan krediler, Steam avatarı (`Game.UI.md`) | 2026-12-01 |
