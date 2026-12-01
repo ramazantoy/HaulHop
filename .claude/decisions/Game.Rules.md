@@ -1,0 +1,30 @@
+# HaulHop — çalışma kuralları
+
+Oyuna özel kalıcı kurallar. İndeks: `Game.md`.
+
+- **Dil:** kullanıcıyla Türkçe konuşulur. CLAUDE.md, `.claude/` ve `Design/` Türkçe yazılır. Kod, yorum, commit mesajı ve
+  framework dokümanı İngilizce.
+- **Kaynaklar:** `Design/` altındaki GDD ve kullanıcının three.js + Rapier demosu referanstır: mekanikler, araç ölçüleri,
+  ayar sayıları ve parkur verisi alınabilir; kodu birebir port edilmez (demo sunucu yetkili JS, burada Unity fiziği ve
+  Mirror). Kalıcı karar ilgili `decisions/Game.<Konu>.md` dosyasına yazılır; çelişkide CLAUDE.md ve decisions önce gelir.
+- **Template:** framework burada yamanmaz. Kapsam: `Assets/Framework/`, `.claude/scripts/`, `.claude/decisions/`'ın
+  framework dosyaları ve CLAUDE.md'nin HaulHop dışı bölümleri. Bulunan sorun ya da eksik `decisions/Game.Template.md`
+  "Template'e gidenler"e yazılır, template'te düzeltilir, sonra `git fetch template` + `git cherry-pick -x <sha>` ile alınır.
+- **Faz = milestone:** hangi milestone'un yapılacağını kullanıcı söyler; Claude faz listesi önermez. Her milestone
+  oynanabilir halde biter. Dış asset'i bekleyen milestone placeholder'la biter, asset işi ayrı milestone olur. Commit mesajı
+  kısa, emir kipinde ve İngilizce.
+- **Oyun kuralları:**
+  - Kurallar saf C# ile yazılır; MonoBehaviour ve presenter yalnız görünüm ve bağlantı içindir.
+  - Her kural sınıfının EditMode testi aynı milestone'da yazılır. Her test dosyasında kod bir kez bilerek bozulur; test yine
+    geçiyorsa işe yaramıyordur.
+  - Testleri kullanıcı Test Runner'da koşar ve kırılanları söyler. Claude derlemeyi (`console status`) kontrol eder, yeni
+    yazdığı test dosyasını gerekirse filtreyle koşar; tam koşu yapmaz.
+  - Ayarlanabilir her sayı ScriptableObject config'de durur.
+  - Oynanış kodu input'u yalnız kendi arayüzünden okur; legacy `Input.*` kullanılmaz.
+  - Dosyalar küçük ve tek amaçlı olur. Template API'si uydurulmaz; eksikse söylenir ve öneri yapılır.
+  - Arayüz UI Toolkit ile (uGUI Canvas yok): UXML + USS, stil yalnız USS'te (inline `style` ve `element.style.*` yok,
+    durum USS sınıfıyla), mantık düz C# presenter'da. Metinler UXML'de Localization binding'iyle.
+  - Repo açık kaynak olacak: asset yalnız CC0 ya da kendi iş; font OFL olabilir, `OFL.txt` yanında durur. Ücretli paket
+    (Asset Store, Synty) repoya girmez. Üçüncü taraf her şeyin atfı `Assets/Game/Credits.txt`'de.
+- **Doküman düzeni:** CLAUDE.md ve `Game.md` şişirilmez, pointer görevi görür. Oyun kuralı `Game.Rules.md`'ye, alt sistem
+  kararı kendi `Game.<Konu>.md` dosyasına yazılır; ajan yalnız işinin dosyasını okur.

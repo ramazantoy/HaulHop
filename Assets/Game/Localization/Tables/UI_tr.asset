@@ -22,6 +22,102 @@ MonoBehaviour:
     m_Localized: Oyna
     m_Metadata:
       m_Items: []
+  - m_Id: 10897283065065472
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785728
+    m_Localized: Krediler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785729
+    m_Localized: "\xC7\u0131k\u0131\u015F"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785730
+    m_Localized: "\u0130ki ki\u015Filik co-op kanyon maceras\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785731
+    m_Localized: "Oyundan \xE7\u0131k\u0131ls\u0131n m\u0131?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785732
+    m_Localized: "\xC7\u0131k"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785733
+    m_Localized: Kal
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785734
+    m_Localized: "G\xD6R\xDCNT\xDC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785735
+    m_Localized: Pencere modu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785736
+    m_Localized: Pencereli
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785737
+    m_Localized: "Kenarl\u0131ks\u0131z tam ekran"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785738
+    m_Localized: Tam ekran
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785739
+    m_Localized: "\xC7\xF6z\xFCn\xFCrl\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785740
+    m_Localized: Dikey senkron (VSync)
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785741
+    m_Localized: Kalite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785742
+    m_Localized: SES
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785743
+    m_Localized: Genel
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785744
+    m_Localized: "M\xFCzik"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785745
+    m_Localized: Efektler
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785746
+    m_Localized: "Aray\xFCz"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785747
+    m_Localized: Dil
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785748
+    m_Localized: "Varsay\u0131lanlar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785749
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10900193438085120
+    m_Localized: "D\u0130L"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

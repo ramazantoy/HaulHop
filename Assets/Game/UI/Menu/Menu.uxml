@@ -1,0 +1,65 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Menu.uss" />
+    <ui:VisualElement name="menuRoot" class="menu-root">
+        <ui:VisualElement name="mainScreen" class="screen main-screen">
+            <ui:Label class="game-title" text="HAUL HOP" />
+            <ui:Label class="game-tagline"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.tagline" /></Bindings></ui:Label>
+            <ui:VisualElement name="mainButtons" class="menu-buttons">
+                <ui:Button name="playButton" class="menu-button menu-button--primary"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.play" /></Bindings></ui:Button>
+                <ui:Button name="settingsButton" class="menu-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.settings" /></Bindings></ui:Button>
+                <ui:Button name="creditsButton" class="menu-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.credits" /></Bindings></ui:Button>
+                <ui:Button name="quitButton" class="menu-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.quit" /></Bindings></ui:Button>
+            </ui:VisualElement>
+            <ui:Label name="version" class="version" />
+        </ui:VisualElement>
+        <ui:VisualElement name="settingsScreen" class="screen screen--hidden screen--gone">
+            <ui:VisualElement class="panel">
+                <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.settings" /></Bindings></ui:Label>
+                <ui:ScrollView class="panel__body">
+                    <ui:VisualElement name="displaySection">
+                        <ui:Label class="section-title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.display" /></Bindings></ui:Label>
+                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.window_mode" /></Bindings></ui:Label><ui:DropdownField name="windowModeField" class="settings-row__control" /></ui:VisualElement>
+                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.resolution" /></Bindings></ui:Label><ui:DropdownField name="resolutionField" class="settings-row__control" /></ui:VisualElement>
+                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.vsync" /></Bindings></ui:Label><ui:Toggle name="vsyncToggle" /></ui:VisualElement>
+                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.quality" /></Bindings></ui:Label><ui:DropdownField name="qualityField" class="settings-row__control" /></ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label class="section-title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.audio" /></Bindings></ui:Label>
+                    <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.master" /></Bindings></ui:Label><ui:Slider name="masterVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
+                    <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.music" /></Bindings></ui:Label><ui:Slider name="musicVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
+                    <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.sfx" /></Bindings></ui:Label><ui:Slider name="sfxVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
+                    <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.ui" /></Bindings></ui:Label><ui:Slider name="uiVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
+                    <ui:Label class="section-title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.language_section" /></Bindings></ui:Label>
+                    <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.language" /></Bindings></ui:Label><ui:DropdownField name="languageField" class="settings-row__control" /></ui:VisualElement>
+                </ui:ScrollView>
+                <ui:VisualElement class="panel__footer">
+                    <ui:Button name="defaultsButton" class="unity-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.defaults" /></Bindings></ui:Button>
+                    <ui:Button name="settingsBackButton" class="unity-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="common.back" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="creditsScreen" class="screen screen--hidden screen--gone">
+            <ui:VisualElement class="panel">
+                <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.credits" /></Bindings></ui:Label>
+                <ui:ScrollView name="creditsScroll" class="panel__body">
+                    <ui:Label name="creditsText" class="credits-text" />
+                </ui:ScrollView>
+                <ui:VisualElement class="panel__footer">
+                    <ui:Button name="creditsBackButton" class="unity-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="common.back" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="quitPrompt" class="screen quit-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="quit-prompt__box">
+                <ui:Label class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="quit.question" /></Bindings></ui:Label>
+                <ui:VisualElement class="quit-prompt__buttons">
+                    <ui:Button name="quitNoButton" class="unity-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="quit.no" /></Bindings></ui:Button>
+                    <ui:Button name="quitYesButton" class="unity-button"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="quit.yes" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="profile" class="profile profile--hidden">
+            <ui:VisualElement class="profile__dot" />
+            <ui:Label name="profileName" class="profile__name" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

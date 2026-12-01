@@ -1,24 +1,24 @@
 # CLAUDE.md
 
-Unity 6.3 LTS + URP template'i. Sonraki oyunlara (PC ve mobil) hızlı başlangıç sağlayan hazır sistemler: DI context, GameManager,
-SceneManager, Save, Audio, Input, Pool, Settings, Localization, Platform, Build. Kararlar ve gerekçeleri: `.claude/decisions/` (indeks `README.md`, modül başına dosya).
-UI ve oyuna özel oynanış sistemleri template'e girmez.
+Haul Hop (repo ve kod adı `HaulHop`): Unity 6.3 LTS + URP ile iki oyunculu asimetrik co-op araç bulmaca oyunu (Vinç Kamyon + Buggy, kanyon parkuru).
+PC (Windows). Portfolyo projesi, hiçbir mağazada yayınlanmaz; sonunda açık kaynak. Steam entegrasyonu (profil, ileride
+lobi/davet) gösterim için Spacewar (480) ile Development build'de çalışır; Epic desteği kodda durur. Framework
+template'ten gelir (DI, GameManager, SceneManager, Save, Audio, Input, Pool, Settings, Localization, Platform, Build).
 
-**Durum:** F1 (framework iskeleti) 2026-10-29'da, inceleme düzeltmeleri ve F2 Save 2026-10-30'da, F3 Input 2026-10-31'de
-commit edildi. F4 Build + Platform Windows IL2CPP build'leriyle doğrulandı ve 2026-10-31'de commit edildi (`315b0c6`).
-F1–F3 kodunun yeni stile toplu dönüşümü 2026-10-31'de commit edildi (`e03f4a0`). Unity 6000.3.27f2 yükseltmesi (`3dfd061`)
-ve F5 SceneManager + intro (`de5f091`), F6 Pool + tween yaşam döngüsü + Audio (`0ef8253`) commit edildi. F7 Settings +
-Localization (`183cb96`) commit edildi. Template doğrulaması + README (EN/TR) commit edildi (`a949bbd`; 393 test, Windows IL2CPP Release build, bağımsız inceleme); kayıt
-`.claude/decisions/README.md` → "Template doğrulaması". Mağaza kapısı (achievement gate, Steam/Epic build ekseni; SDK ve
-backend yok) 2026-11-02'de commit edildi: `.claude/decisions/Platform.md` → "Mağaza kapısı kararları". F8'in kalanı: Steam ve
-Epic backend'leri 2026-11-03'te SDK paketleri kurulu olmadan (uyur) commit edildi (`0b00f0b` ve öncesi; Steam Spacewar dev
-build'iyle çalıştı, Epic yalnız derleme + test): `Platform.md` → "Steam/Epic backend kararları". Sıradaki: template'ten
-ayrı repo'da mobil portfolyo oyunu; orada çıkan template sorunları bu repoda düzeltilip oyuna taşınır. Faz sırası
-`.claude/decisions/README.md` → "Fazlar".
-Faz başlarken plan moduna geç.
+**Durum:** M0 (kimlik, ana menü, Steam profil adı) bitti; sıradaki milestone kullanıcıda. Oyun kararları `decisions/Game.md` indeksinden, framework kararları
+`decisions/` altında (indeks `README.md`, modül başına dosya). Template tabanı `07c9b07` (`template` remote'u). Yeni
+milestone başlarken plan moduna geç. Yarım iş varsa `.claude/notes/<konu>/` altındaki handoff'a bak.
 
-**Yapı:** framework `Assets/Framework/` (`AF.*` namespace ve asmdef'ler, modül başına `<Modül>/{Runtime,Editor,Tests}`), oyun
-`Assets/Game/` (`Game` asmdef). Framework oyuna referans vermez. İnsan için doküman: `Assets/Framework/Documentation~/`.
+**Yapı:** framework `Assets/Framework/` (`AF.*`, modül başına `<Modül>/{Runtime,Editor,Tests}`); oyun `Assets/Game/` (asmdef
+`Game`, namespace `HaulHop`, özellik klasörü `HaulHop.<Özellik>`); testler `Assets/Game/Tests/` (`Game.Tests`); arayüz
+`Assets/Game/UI/`. Mağaza SDK'sına dokunan oyun kodu kendi asmdef'inde (`Game.Steam`). Framework oyuna referans vermez. İnsan
+için doküman `Assets/Framework/Documentation~/`; tasarım `Design/`'da (gitignored, yalnız yerel).
+
+## HaulHop
+Oyun kararları `.claude/decisions/Game.md`'de: yalnız indeks, konu başına `Game.<Konu>.md` (kurallar `Game.Rules.md`,
+template'e gidenler `Game.Template.md`). İşe başlamadan `Game.Rules.md` ve işin konu dosyası okunur. Bu dosya ve `Game.md`
+kısa tutulur; yeni bilgi konu dosyasına yazılır, buraya yalnız pointer. Aşağıdaki bölümler template'le aynı kalır
+(cherry-pick çakışmasın).
 
 ## Çalışma şekli
 - Fazlarla ilerliyoruz. Her seferinde yalnız bir faz planlanır; onaylanınca uygulanır, bitince durulur.

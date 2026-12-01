@@ -1,0 +1,16 @@
+HAUL HOP
+Made by Ramazan Toy. Source code under the MIT License.
+
+FONTS
+Bungee, Copyright 2023 The Bungee Project Authors. SIL Open Font License 1.1.
+Rubik, Copyright 2015 The Rubik Project Authors. SIL Open Font License 1.1.
+
+LIBRARIES
+VContainer by hadashiA, MIT License.
+MessagePipe and UniTask by Cysharp, MIT License.
+PrimeTween by Kyrylo Kuzyk, PrimeTween license.
+Steamworks.NET by Riley Labrecque, MIT License.
+Json.NET by James Newton-King, MIT License (Unity's package, Unity Companion License).
+
+Steam and the Steam logo are trademarks of Valve Corporation.
+Made with Unity.

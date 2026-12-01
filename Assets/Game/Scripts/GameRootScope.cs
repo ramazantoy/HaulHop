@@ -11,13 +11,16 @@ using UnityEngine.Audio;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using VContainer;
+using HaulHop.Platform;
 #if STORE_STEAM
 using AF.Platform.Steam;
+using HaulHop.Steam;
+using VContainer.Unity;
 #elif STORE_EPIC
 using AF.Platform.Epic;
 #endif
 
-namespace Game
+namespace HaulHop
 {
     /// <summary>
     /// The game's project-wide composition root. It sits on the root scope prefab that VContainerSettings points to.
@@ -39,13 +42,18 @@ namespace Game
             // package installed (Platform.md, "Store backends").
             var platform = new PlatformOptions();
 #if STORE_STEAM
-            builder.UsePlatform(messagePipe, platform, new SteamPlatform(new SteamOptions { AppId = 0 })); // The game's Steam app id.
+            // Spacewar, Valve's test app: the game is not released on any store, so the Steam build is a development build.
+            builder.UsePlatform(messagePipe, platform, new SteamPlatform(new SteamOptions { AppId = SteamPlatform.SpacewarAppId }));
+            builder.RegisterEntryPoint<SteamPlayerProfile>().As<IPlayerProfile>();
 #elif STORE_EPIC
             // Its identity is in the EOS plugin's configuration (Tools > EOS Plugin > EOS Configuration).
             builder.UsePlatform(messagePipe, platform, new EpicPlatform());
+            builder.Register<LocalPlayerProfile>(Lifetime.Singleton).As<IPlayerProfile>(); // Epic's own profile is milestone E1.
 #else
             builder.UsePlatform(messagePipe, platform);
+            builder.Register<LocalPlayerProfile>(Lifetime.Singleton).As<IPlayerProfile>();
 #endif
+            builder.RegisterMessageBroker<PlayerProfileChanged>(messagePipe);
             // Its boot step loads the global and device data; the settings are applied as they load.
             builder.UseSave();
             builder.UseInput(_inputActions, messagePipe, InputModes.CreateOptions());

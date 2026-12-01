@@ -1,0 +1,181 @@
+:root {
+    --hh-bg: #14161A;
+    --hh-surface: #1E2127;
+    --hh-surface-raised: #282C34;
+    --hh-surface-hover: #323743;
+    --hh-line: #3A3F49;
+    --hh-text: #F1EFEA;
+    --hh-muted: #9BA1AB;
+    --hh-accent: #F2A33A;
+    --hh-accent-hover: #FFB956;
+    --hh-accent-text: #1A1306;
+    -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Rubik-Regular_SDF.asset");
+    font-size: 26px;
+    color: var(--hh-text);
+}
+
+.unity-label {
+    color: var(--hh-text);
+}
+
+.unity-button {
+    margin: 0;
+    padding: 12px 28px;
+    background-color: var(--hh-surface-raised);
+    border-width: 2px;
+    border-color: var(--hh-line);
+    border-radius: 6px;
+    color: var(--hh-text);
+    font-size: 28px;
+    -unity-font-definition: url("project://database/Assets/Game/UI/Fonts/Rubik-SemiBold_SDF.asset");
+    transition-duration: 0.12s;
+}
+
+.unity-button:hover {
+    background-color: var(--hh-surface-hover);
+    border-color: var(--hh-muted);
+}
+
+.unity-button:focus,
+.unity-button:focus:enabled,
+.unity-button:hover:focus:enabled {
+    border-color: var(--hh-accent);
+}
+
+.unity-button:active,
+.unity-button:hover:active {
+    background-color: var(--hh-accent);
+    border-color: var(--hh-accent);
+    color: var(--hh-accent-text);
+}
+
+.unity-base-popup-field__input {
+    min-height: 48px;
+    padding: 0 16px;
+    background-color: var(--hh-surface-raised);
+    border-width: 2px;
+    border-color: var(--hh-line);
+    border-radius: 6px;
+    color: var(--hh-text);
+}
+
+.unity-base-popup-field:hover > .unity-base-popup-field__input {
+    background-color: var(--hh-surface-hover);
+}
+
+.unity-base-field:focus:enabled > .unity-base-popup-field__input {
+    border-color: var(--hh-accent);
+}
+
+.unity-base-popup-field__text {
+    font-size: 24px;
+    color: var(--hh-text);
+}
+
+.unity-base-popup-field__arrow {
+    -unity-background-image-tint-color: var(--hh-muted);
+}
+
+.unity-base-dropdown__container-outer {
+    background-color: var(--hh-surface-raised);
+    border-width: 1px;
+    border-color: var(--hh-line);
+    border-radius: 6px;
+}
+
+.unity-base-dropdown__container-inner {
+    background-color: var(--hh-surface-raised);
+    border-width: 0;
+}
+
+.unity-base-dropdown__item {
+    min-height: 44px;
+    padding: 0 12px;
+}
+
+.unity-base-dropdown__label {
+    font-size: 24px;
+    color: var(--hh-text);
+}
+
+.unity-base-dropdown__item:hover,
+.unity-base-dropdown__item:focus {
+    background-color: var(--hh-surface-hover);
+}
+
+.unity-base-dropdown__item:checked > .unity-base-dropdown__label {
+    color: var(--hh-accent);
+}
+
+.unity-base-dropdown__checkmark {
+    -unity-background-image-tint-color: var(--hh-accent);
+}
+
+.hh-slider .unity-base-slider__tracker {
+    height: 8px;
+    margin-top: -4px;
+    background-color: var(--hh-line);
+    border-width: 0;
+    border-radius: 4px;
+}
+
+.hh-slider .unity-base-slider__fill {
+    background-color: var(--hh-accent);
+    border-radius: 4px;
+}
+
+.hh-slider .unity-base-slider__dragger {
+    width: 24px;
+    height: 24px;
+    margin-top: -12px;
+    margin-left: -2px;
+    background-color: var(--hh-text);
+    border-width: 0;
+    border-radius: 12px;
+}
+
+.hh-slider:focus .unity-base-slider__dragger {
+    background-color: var(--hh-accent);
+}
+
+.hh-slider .unity-base-slider__dragger-border {
+    display: none;
+}
+
+.unity-toggle__checkmark {
+    width: 32px;
+    height: 32px;
+    background-color: var(--hh-surface-raised);
+    border-width: 2px;
+    border-color: var(--hh-line);
+    border-radius: 6px;
+    -unity-background-image-tint-color: var(--hh-accent);
+}
+
+.unity-toggle:focus .unity-toggle__checkmark {
+    border-color: var(--hh-accent);
+}
+
+.unity-scroller--vertical {
+    width: 10px;
+    margin-left: 12px;
+    border-width: 0;
+    background-color: transparent;
+}
+
+.unity-scroller--vertical > .unity-scroller__low-button,
+.unity-scroller--vertical > .unity-scroller__high-button {
+    display: none;
+}
+
+.unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: var(--hh-surface-raised);
+    border-width: 0;
+    border-radius: 5px;
+}
+
+.unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: var(--hh-line);
+    border-width: 0;
+    border-radius: 5px;
+}

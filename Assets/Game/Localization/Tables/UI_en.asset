@@ -22,6 +22,102 @@ MonoBehaviour:
     m_Localized: Play
     m_Metadata:
       m_Items: []
+  - m_Id: 10897283065065472
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785728
+    m_Localized: Credits
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785729
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785730
+    m_Localized: A two-player co-op canyon run
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785731
+    m_Localized: Quit the game?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785732
+    m_Localized: Quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785733
+    m_Localized: Stay
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785734
+    m_Localized: DISPLAY
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785735
+    m_Localized: Window mode
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785736
+    m_Localized: Windowed
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785737
+    m_Localized: Borderless fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785738
+    m_Localized: Fullscreen
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785739
+    m_Localized: Resolution
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785740
+    m_Localized: VSync
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785741
+    m_Localized: Quality
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785742
+    m_Localized: AUDIO
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785743
+    m_Localized: Master
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785744
+    m_Localized: Music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785745
+    m_Localized: Effects
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785746
+    m_Localized: Interface
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785747
+    m_Localized: Language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785748
+    m_Localized: Defaults
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10897283123785749
+    m_Localized: Back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 10900193438085120
+    m_Localized: LANGUAGE
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

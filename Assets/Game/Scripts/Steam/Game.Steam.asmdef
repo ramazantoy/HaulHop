@@ -1,0 +1,30 @@
+{
+    "name": "Game.Steam",
+    "rootNamespace": "HaulHop.Steam",
+    "references": [
+        "GUID:0b743af18108c8d47bf2ada0adc1f1ad",
+        "GUID:49a10fdb401f355489a4b9579e7f2b80",
+        "GUID:f51ebe6a0ceec4240a699833d6309b23",
+        "GUID:b0214a6008ed146ff8f122a6a9c2f6cc",
+        "GUID:08b38f39e2d9e594389b7a4cf4c2c338",
+        "GUID:68bd7fdb68ef2684e982e8a9825b18a5"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "GAME_STEAMWORKS",
+        "STORE_STEAM || UNITY_EDITOR"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.rlabrecque.steamworks.net",
+            "expression": "",
+            "define": "GAME_STEAMWORKS"
+        }
+    ],
+    "noEngineReferences": false
+}

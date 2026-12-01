@@ -1,0 +1,38 @@
+namespace HaulHop.Menu
+{
+    /// <summary>The element names of Assets/Game/UI/Menu/Menu.uxml that code looks up. A test checks each one is in the file.</summary>
+    internal static class MenuElements
+    {
+        public const string MAIN_SCREEN = "mainScreen";
+        public const string MAIN_BUTTONS = "mainButtons";
+        public const string PLAY_BUTTON = "playButton";
+        public const string SETTINGS_BUTTON = "settingsButton";
+        public const string CREDITS_BUTTON = "creditsButton";
+        public const string QUIT_BUTTON = "quitButton";
+        public const string VERSION = "version";
+        public const string PROFILE = "profile";
+        public const string PROFILE_NAME = "profileName";
+
+        public const string SETTINGS_SCREEN = "settingsScreen";
+        public const string DISPLAY_SECTION = "displaySection";
+        public const string WINDOW_MODE_FIELD = "windowModeField";
+        public const string RESOLUTION_FIELD = "resolutionField";
+        public const string VSYNC_TOGGLE = "vsyncToggle";
+        public const string QUALITY_FIELD = "qualityField";
+        public const string MASTER_VOLUME = "masterVolume";
+        public const string MUSIC_VOLUME = "musicVolume";
+        public const string SFX_VOLUME = "sfxVolume";
+        public const string UI_VOLUME = "uiVolume";
+        public const string LANGUAGE_FIELD = "languageField";
+        public const string DEFAULTS_BUTTON = "defaultsButton";
+        public const string SETTINGS_BACK_BUTTON = "settingsBackButton";
+
+        public const string CREDITS_SCREEN = "creditsScreen";
+        public const string CREDITS_TEXT = "creditsText";
+        public const string CREDITS_BACK_BUTTON = "creditsBackButton";
+
+        public const string QUIT_PROMPT = "quitPrompt";
+        public const string QUIT_YES_BUTTON = "quitYesButton";
+        public const string QUIT_NO_BUTTON = "quitNoButton";
+    }
+}
