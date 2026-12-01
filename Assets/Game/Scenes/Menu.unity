@@ -410,6 +410,7 @@ MonoBehaviour:
   _bootTarget: 0
   _document: {fileID: 1131550696}
   _credits: {fileID: 4900000, guid: 3c72286a6a68c684dabf96b4ec2ab18c, type: 3}
+  _audio: {fileID: 11400000, guid: 3accac3b68ae6d349b28571987230db4, type: 2}
 --- !u!4 &896228342
 Transform:
   m_ObjectHideFlags: 0

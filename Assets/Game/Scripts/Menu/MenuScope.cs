@@ -16,9 +16,15 @@ namespace HaulHop.Menu
         [SerializeField, Required, Tooltip("Shown on the credits screen as it is (Assets/Game/Credits.txt).")]
         private TextAsset _credits;
 
+        [SerializeField, Required, Tooltip("The menu's music and interface sounds (Assets/Game/Audio/MenuAudio.asset).")]
+        private MenuAudioConfig _audio;
+
         protected override void ConfigureScene(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
             builder.RegisterComponent(_document);
+            builder.RegisterInstance(_audio);
+            builder.RegisterEntryPoint<MenuMusic>();
+            builder.RegisterEntryPoint<MenuSoundsPresenter>();
             builder.RegisterEntryPoint<SettingsPresenter>().AsSelf();
             builder.RegisterEntryPoint<CreditsPresenter>().WithParameter(_credits).AsSelf();
             builder.RegisterEntryPoint<MenuPresenter>();

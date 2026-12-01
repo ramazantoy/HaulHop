@@ -5,6 +5,10 @@ FONTS
 Bungee, Copyright 2023 The Bungee Project Authors. SIL Open Font License 1.1.
 Rubik, Copyright 2015 The Rubik Project Authors. SIL Open Font License 1.1.
 
+AUDIO
+Menu music "ChillMenu" from Not Jam Music Pack by Not Jam, CC0 1.0.
+Interface sounds from Interface Sounds by Kenney (www.kenney.nl), CC0 1.0.
+
 LIBRARIES
 VContainer by hadashiA, MIT License.
 MessagePipe and UniTask by Cysharp, MIT License.
