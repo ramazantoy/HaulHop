@@ -18,9 +18,9 @@
             <ui:VisualElement class="panel">
                 <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.settings" /></Bindings></ui:Label>
                 <ui:VisualElement name="settingsTabs" class="tabs">
-                    <ui:Button name="displayTab" class="tab brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.display" /></Bindings></ui:Button>
-                    <ui:Button name="audioTab" class="tab brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.audio" /></Bindings></ui:Button>
-                    <ui:Button name="generalTab" class="tab brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.general" /></Bindings></ui:Button>
+                    <ui:Button name="generalTab" class="tab brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.general" /></Bindings></ui:Button>
+                    <ui:Button name="displayTab" class="tab brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.display" /></Bindings></ui:Button>
+                    <ui:Button name="audioTab" class="tab brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.audio" /></Bindings></ui:Button>
                 </ui:VisualElement>
                 <ui:VisualElement class="settings-pages">
                     <ui:VisualElement name="displaySection" class="settings-page">
@@ -70,5 +70,6 @@
             <ui:Image name="profileAvatar" class="profile__avatar" />
             <ui:Label name="profileName" class="profile__name" />
         </ui:VisualElement>
+        <ui:VisualElement name="promptBar" class="prompt-bar" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using HaulHop.Loading;
 using HaulHop.Menu;
+using HaulHop.UI;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEditor.Localization;
@@ -63,6 +64,10 @@ namespace HaulHop.Tests.Menu
         [Test]
         public void EveryKeyTheCodeBuildsTextFromIsInTheStringTable() =>
             AssertTranslated(ConstantValues(typeof(UiText)).Where(value => value != UiText.TABLE).ToList());
+
+        [Test]
+        public void EveryPromptLabelIsInTheStringTable() =>
+            AssertTranslated(ConstantValues(typeof(UiActions)).Where(value => value.StartsWith("prompt.")).ToList());
 
         private static VisualElement Load(string path)
         {

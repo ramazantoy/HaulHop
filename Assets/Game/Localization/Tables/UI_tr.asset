@@ -134,6 +134,22 @@ MonoBehaviour:
     m_Localized: Genel
     m_Metadata:
       m_Items: []
+  - m_Id: 11241018827223040
+    m_Localized: "Se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11241018869166080
+    m_Localized: Geri
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11241018869166081
+    m_Localized: Sekme
+    m_Metadata:
+      m_Items: []
+  - m_Id: 11241018869166082
+    m_Localized: "Varsay\u0131lanlar"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

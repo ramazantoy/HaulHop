@@ -203,7 +203,7 @@
     color: var(--hh-text-on-paper);
 }
 
-/* Settings tabs: a row of plates; the selected one is solid, the others faded, the focused one yellow. */
+/* Settings tabs: a row of plates; the selected one is solid, the others a little faded, the focused one yellow. */
 .tabs {
     flex-direction: row;
     justify-content: center;
@@ -216,7 +216,7 @@
     padding: 8px 32px;
     font-size: 26px;
     -unity-text-align: middle-center;
-    opacity: 0.55;
+    opacity: 0.8;
 }
 
 .tab--selected {
@@ -313,4 +313,44 @@
 .quit-prompt__buttons > .unity-button {
     width: 220px;
     margin: 0 10px;
+}
+
+/* Button hints along the bottom: the pictures are white, a row reads "[A] Select". */
+.prompt-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 28px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.prompt {
+    flex-direction: row;
+    align-items: center;
+    margin: 0 28px;
+}
+
+.prompt__icon {
+    width: 48px;
+    height: 48px;
+    margin-right: 4px;
+}
+
+.prompt__label {
+    margin-left: 6px;
+    font-size: 24px;
+    color: var(--hh-text);
+}
+
+/* A control without a picture: the blank key, its name on top. */
+.prompt__cap-text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-text-align: middle-center;
+    font-size: 18px;
+    color: var(--hh-text-on-paper);
 }

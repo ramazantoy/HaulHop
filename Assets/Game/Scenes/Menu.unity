@@ -411,6 +411,8 @@ MonoBehaviour:
   _document: {fileID: 1131550696}
   _credits: {fileID: 4900000, guid: 3c72286a6a68c684dabf96b4ec2ab18c, type: 3}
   _creditsConfig: {fileID: 11400000, guid: 7df94069eaf382243b8c01bbf4750b73, type: 2}
+  _settingsConfig: {fileID: 11400000, guid: 6d936df4f7ba45c45925b5fc8ff2aa68, type: 2}
+  _promptIcons: {fileID: 11400000, guid: 86d9c613ed4127c4e976ffd21130aafc, type: 2}
   _audio: {fileID: 11400000, guid: 3accac3b68ae6d349b28571987230db4, type: 2}
 --- !u!4 &896228342
 Transform:

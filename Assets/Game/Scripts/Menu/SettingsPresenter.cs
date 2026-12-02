@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using AF.Audio;
+using AF.Input;
 using AF.Localization;
 using AF.Save;
 using AF.Settings;
 using Cysharp.Threading.Tasks;
+using HaulHop.UI;
 using MessagePipe;
+using UnityEngine.InputSystem;
 using UnityEngine;
 using UnityEngine.Localization;
 using UnityEngine.UIElements;
@@ -18,7 +21,7 @@ namespace HaulHop.Menu
     /// The settings screen: display, channel volumes and language, each row built from what its service offers. A change
     /// applies at once; closing the screen writes the settings to disk.
     /// </summary>
-    internal sealed class SettingsPresenter : IMenuPanel, IStartable, IDisposable
+    internal sealed class SettingsPresenter : IUiPanel, IStartable, IDisposable
     {
         private const string GONE = "screen--gone";
         private const string PAGE_HIDDEN = "settings-page--hidden";
@@ -29,6 +32,8 @@ namespace HaulHop.Menu
         private readonly IAudioVolumes _volumes;
         private readonly ILocaleService _locales;
         private readonly ISaveService _save;
+        private readonly UiStack _stack;
+        private readonly SettingsConfig _config;
         private readonly IDisposable _subscriptions;
         private readonly List<WindowMode> _windowModes = new List<WindowMode>();
         private readonly List<Vector2Int> _resolutions = new List<Vector2Int>();
@@ -42,8 +47,15 @@ namespace HaulHop.Menu
         private readonly Dictionary<SettingsTab, Action> _tabClicks = new Dictionary<SettingsTab, Action>();
         private readonly List<SettingsTab> _availableTabs = new List<SettingsTab>();
 
+        private static readonly UiPrompt[] _prompts =
+        {
+            new UiPrompt(UiActions.SUBMIT, UiActions.PROMPT_SELECT),
+            new UiPrompt(UiActions.TAB_PREVIOUS, UiActions.PROMPT_TAB, UiActions.TAB_NEXT, onKeyboard: true),
+            new UiPrompt(UiActions.DEFAULTS, UiActions.PROMPT_DEFAULTS, onKeyboard: true),
+            new UiPrompt(UiActions.CANCEL, UiActions.PROMPT_BACK),
+        };
+
         private ScreenView _screen;
-        private VisualElement _tabBar;
         private SettingsTab _tab;
         private DropdownField _windowMode;
         private DropdownField _resolution;
@@ -55,7 +67,7 @@ namespace HaulHop.Menu
         private Button _back;
 
         public SettingsPresenter(UIDocument document, IDisplaySettings display, IAudioVolumes volumes, ILocaleService locales,
-            ISaveService save, ISubscriber<DisplaySettingsChanged> displayChanged, ISubscriber<AudioVolumeChanged> volumeChanged,
+            ISaveService save, UiStack stack, SettingsConfig config, InputActionAsset actions, ISubscriber<DisplaySettingsChanged> displayChanged, ISubscriber<AudioVolumeChanged> volumeChanged,
             ISubscriber<LocaleChanged> localeChanged)
         {
             _document = document;
@@ -63,24 +75,40 @@ namespace HaulHop.Menu
             _volumes = volumes;
             _locales = locales;
             _save = save;
+            _stack = stack;
+            _config = config;
 
             var bag = DisposableBag.CreateBuilder();
             displayChanged.Subscribe(_ => RefreshDisplay()).AddTo(bag);
             volumeChanged.Subscribe(message => RefreshVolume(message.Channel)).AddTo(bag);
             // The bound labels follow the language themselves; the choices built here are written again.
             localeChanged.Subscribe(_ => Refresh()).AddTo(bag);
+            // Gamepad shoulders and Q/E change the tab, Y and R reset; only while this screen is the open one.
+            actions.FindAction(UiActions.TAB_PREVIOUS, throwIfNotFound: true).Subscribe(_ => StepTab(-1)).AddTo(bag);
+            actions.FindAction(UiActions.TAB_NEXT, throwIfNotFound: true).Subscribe(_ => StepTab(1)).AddTo(bag);
+            actions.FindAction(UiActions.DEFAULTS, throwIfNotFound: true).Subscribe(_ =>
+            {
+                if (_stack.Top == this && _tab != SettingsTab.General)
+                    ResetToDefaults();
+            }).AddTo(bag);
             _subscriptions = bag.Build();
         }
 
-        public event Action Closed;
+        public VisualElement Root { get; private set; }
 
-        public bool IsOpen => _screen?.IsOpen ?? false;
+        public UiPanelKind Kind => UiPanelKind.Screen;
+
+        /// <summary>The tab bar takes the focus: Left and Right change tab, Down enters the page.</summary>
+        public Focusable DefaultFocus =>
+            _tabButtons[_availableTabs.Count > 0 ? SettingsTabRule.Step(_availableTabs, _tab, 0) : _tab];
+
+        public IReadOnlyList<UiPrompt> Prompts => _prompts;
 
         public void Start()
         {
             var root = _document.rootVisualElement;
-            _screen = new ScreenView(root.Require<VisualElement>(MenuElements.SETTINGS_SCREEN));
-            _tabBar = root.Require<VisualElement>(MenuElements.SETTINGS_TABS);
+            Root = root.Require<VisualElement>(MenuElements.SETTINGS_SCREEN);
+            _screen = new ScreenView(Root);
             AddTab(SettingsTab.Display, root, MenuElements.DISPLAY_TAB, MenuElements.DISPLAY_SECTION);
             AddTab(SettingsTab.Audio, root, MenuElements.AUDIO_TAB, MenuElements.AUDIO_SECTION);
             AddTab(SettingsTab.General, root, MenuElements.GENERAL_TAB, MenuElements.GENERAL_SECTION);
@@ -106,30 +134,30 @@ namespace HaulHop.Menu
             foreach (var pair in _volumeSliders)
             {
                 var channel = pair.Key;
+                pair.Value.RegisterCallback<NavigationMoveEvent>(OnSliderMove, TrickleDown.TrickleDown);
                 pair.Value.RegisterValueChangedCallback(change => _volumes.Set(channel, change.newValue));
             }
 
-            _tabBar.RegisterCallback<NavigationMoveEvent>(OnTabNavigate);
+            Root.RegisterCallback<NavigationMoveEvent>(OnNavigate);
             _defaults.clicked += ResetToDefaults;
-            _back.clicked += Close;
+            _back.clicked += OnBackClicked;
         }
 
-        public void Open()
+        public void Show(Focusable focus)
         {
-            Refresh();
-            // The tab bar takes the focus: Left and Right change tab, Down enters the page.
-            _screen.Show(_tabButtons[_tab]);
+            if (!_screen.IsOpen)
+                Refresh();
+            _screen.Show(focus ?? DefaultFocus);
         }
 
-        public void Close()
-        {
-            if (!IsOpen)
-                return;
-            _screen.Hide();
-            // The setters change memory only; the screen closing is where the game writes them (Settings.md).
-            _save.SaveGlobal().Forget();
-            Closed?.Invoke();
-        }
+        public void Hide() => _screen.Hide();
+
+        public void SetInteractable(bool interactable) => Root.SetEnabled(interactable);
+
+        public UiBack Back() => UiBack.Pop;
+
+        /// <summary>The setters change memory only; the screen closing is where the game writes them (Settings.md).</summary>
+        public void OnClosed() => _save.SaveGlobal().Forget();
 
         public void Dispose()
         {
@@ -138,17 +166,28 @@ namespace HaulHop.Menu
                 return;
             foreach (var pair in _tabClicks)
                 _tabButtons[pair.Key].clicked -= pair.Value;
-            _tabBar.UnregisterCallback<NavigationMoveEvent>(OnTabNavigate);
+            Root.UnregisterCallback<NavigationMoveEvent>(OnNavigate);
+            foreach (var slider in _volumeSliders.Values)
+                slider.UnregisterCallback<NavigationMoveEvent>(OnSliderMove, TrickleDown.TrickleDown);
             _defaults.clicked -= ResetToDefaults;
-            _back.clicked -= Close;
+            _back.clicked -= OnBackClicked;
         }
 
-        /// <summary>Display settings and channel volumes; the language stays.</summary>
+        private void OnBackClicked() => _stack.Pop();
+
+        /// <summary>Resets the open tab only: its display settings or its channel volumes. The language has no default to return to.</summary>
         private void ResetToDefaults()
         {
-            _display.ResetToDefaults();
-            foreach (var channel in _volumeSliders.Keys)
-                _volumes.Set(channel, AudioChannels.DefaultVolume);
+            switch (_tab)
+            {
+                case SettingsTab.Display:
+                    _display.ResetToDefaults();
+                    break;
+                case SettingsTab.Audio:
+                    foreach (var channel in _volumeSliders.Keys)
+                        _volumes.Set(channel, AudioChannels.DefaultVolume);
+                    break;
+            }
         }
 
         private void Refresh()
@@ -176,6 +215,8 @@ namespace HaulHop.Menu
         private void ShowTab(SettingsTab tab)
         {
             _tab = tab;
+            // The general tab holds the language only, which has no default.
+            _defaults.SetEnabled(tab != SettingsTab.General);
             foreach (var pair in _pages)
             {
                 pair.Value.EnableInClassList(PAGE_HIDDEN, pair.Key != tab);
@@ -183,8 +224,49 @@ namespace HaulHop.Menu
             }
         }
 
-        /// <summary>Left and Right on a tab change the tab and carry the focus along; Up and Down move as usual.</summary>
-        private void OnTabNavigate(NavigationMoveEvent move)
+        /// <summary>Left and Right on a volume slider move it by the configured step; the built-in step (applied before a bubbling handler could stop it) is fixed.</summary>
+        private void OnSliderMove(NavigationMoveEvent move)
+        {
+            var step = move.direction == NavigationMoveEvent.Direction.Left ? -_config.VolumeStep :
+                move.direction == NavigationMoveEvent.Direction.Right ? _config.VolumeStep : 0f;
+            if (step == 0f || !(move.currentTarget is Slider slider) || move.target != slider)
+                return;
+            slider.value = Mathf.Clamp(slider.value + step, slider.lowValue, slider.highValue);
+            move.StopPropagation();
+            move.PreventDefault();
+        }
+
+        /// <summary>The shoulder buttons: the next tab, with the focus following to the tab bar.</summary>
+        private void StepTab(int step)
+        {
+            if (_stack.Top != this || _availableTabs.Count == 0)
+                return;
+            var next = SettingsTabRule.Step(_availableTabs, _tab, step);
+            if (next == _tab)
+                return;
+            ShowTab(next);
+            _tabButtons[next].Focus();
+        }
+
+        /// <summary>
+        /// Left and Right on a tab change the tab and carry the focus along. Down from a tab enters the page and Up from the page's
+        /// first control returns to the tab (the geometry search misses when the page starts beside the tab).
+        /// </summary>
+        private void OnNavigate(NavigationMoveEvent move)
+        {
+            if (!(move.target is VisualElement target))
+                return;
+
+            var first = SettingsPageFocus.FirstControl(_pages[_tab]);
+            if (move.direction == NavigationMoveEvent.Direction.Down && _tabButtons.ContainsValue(target as Button) && first != null)
+                Focus(move, first);
+            else if (move.direction == NavigationMoveEvent.Direction.Up && target == first)
+                Focus(move, _tabButtons[_tab]);
+            else
+                StepTabOnSide(move);
+        }
+
+        private void StepTabOnSide(NavigationMoveEvent move)
         {
             var step = move.direction == NavigationMoveEvent.Direction.Left ? -1 :
                 move.direction == NavigationMoveEvent.Direction.Right ? 1 : 0;
@@ -196,11 +278,16 @@ namespace HaulHop.Menu
                     continue;
                 var next = SettingsTabRule.Step(_availableTabs, pair.Key, step);
                 ShowTab(next);
-                _tabButtons[next].Focus();
-                move.StopPropagation();
-                move.PreventDefault();
+                Focus(move, _tabButtons[next]);
                 return;
             }
+        }
+
+        private static void Focus(NavigationMoveEvent move, Focusable element)
+        {
+            element.Focus();
+            move.StopPropagation();
+            move.PreventDefault();
         }
 
         private void RefreshDisplay()

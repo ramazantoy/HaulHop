@@ -13,9 +13,9 @@ namespace HaulHop.Menu
         public const string PROFILE = "profile";
         public const string PROFILE_NAME = "profileName";
         public const string PROFILE_AVATAR = "profileAvatar";
+        public const string PROMPT_BAR = "promptBar";
 
         public const string SETTINGS_SCREEN = "settingsScreen";
-        public const string SETTINGS_TABS = "settingsTabs";
         public const string DISPLAY_TAB = "displayTab";
         public const string AUDIO_TAB = "audioTab";
         public const string GENERAL_TAB = "generalTab";

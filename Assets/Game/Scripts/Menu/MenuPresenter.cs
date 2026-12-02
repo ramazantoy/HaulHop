@@ -2,6 +2,7 @@ using System;
 using AF.Core;
 using Cysharp.Threading.Tasks;
 using HaulHop.Platform;
+using HaulHop.UI;
 using MessagePipe;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -10,8 +11,8 @@ using VContainer.Unity;
 namespace HaulHop.Menu
 {
     /// <summary>
-    /// The main menu: Play, Settings, Credits and Quit, the player's store name and picture in the corner and the version. Back closes
-    /// what is open and otherwise asks whether to quit (<see cref="MenuBackRule"/>).
+    /// The main menu: Play, Settings, Credits and Quit, the player's store name and picture in the corner and the version. The
+    /// screens it opens (settings, credits) and the quit confirmation are panels on the <see cref="UiStack"/>; this is the bottom one.
     /// </summary>
     internal sealed class MenuPresenter : IStartable, IDisposable
     {
@@ -23,11 +24,12 @@ namespace HaulHop.Menu
         private readonly IPlayerProfile _profile;
         private readonly SettingsPresenter _settings;
         private readonly CreditsPresenter _credits;
+        private readonly UiStack _stack;
         private readonly IDisposable _profileSubscription;
 
         private VisualElement _root;
-        private ScreenView _main;
-        private ScreenView _quitPrompt;
+        private MainMenuPanel _main;
+        private QuitPromptPanel _quitPrompt;
         private VisualElement _mainButtons;
         private Button _play;
         private Button _settingsButton;
@@ -40,25 +42,23 @@ namespace HaulHop.Menu
         private Image _profileAvatar;
         private Texture2D _avatarTexture;
         private PlayerAvatar _shownAvatar;
-        private Button _returnFocus;
         private bool _loading;
 
         public MenuPresenter(UIDocument document, ISceneLoader scenes, IPlayerProfile profile, SettingsPresenter settings,
-            CreditsPresenter credits, ISubscriber<PlayerProfileChanged> profileChanged)
+            CreditsPresenter credits, UiStack stack, ISubscriber<PlayerProfileChanged> profileChanged)
         {
             _document = document;
             _scenes = scenes;
             _profile = profile;
             _settings = settings;
             _credits = credits;
+            _stack = stack;
             _profileSubscription = profileChanged.Subscribe(_ => ShowProfile());
         }
 
         public void Start()
         {
             _root = _document.rootVisualElement;
-            _main = new ScreenView(_root.Require<VisualElement>(MenuElements.MAIN_SCREEN));
-            _quitPrompt = new ScreenView(_root.Require<VisualElement>(MenuElements.QUIT_PROMPT));
             _mainButtons = _root.Require<VisualElement>(MenuElements.MAIN_BUTTONS);
             _play = _root.Require<Button>(MenuElements.PLAY_BUTTON);
             _settingsButton = _root.Require<Button>(MenuElements.SETTINGS_BUTTON);
@@ -66,6 +66,8 @@ namespace HaulHop.Menu
             _quit = _root.Require<Button>(MenuElements.QUIT_BUTTON);
             _quitYes = _root.Require<Button>(MenuElements.QUIT_YES_BUTTON);
             _quitNo = _root.Require<Button>(MenuElements.QUIT_NO_BUTTON);
+            _quitPrompt = new QuitPromptPanel(_root.Require<VisualElement>(MenuElements.QUIT_PROMPT), _quitNo);
+            _main = new MainMenuPanel(_root.Require<VisualElement>(MenuElements.MAIN_SCREEN), _mainButtons, _play, _stack, _quitPrompt);
             _profileBadge = _root.Require<VisualElement>(MenuElements.PROFILE);
             _profileName = _root.Require<Label>(MenuElements.PROFILE_NAME);
             _profileAvatar = _root.Require<Image>(MenuElements.PROFILE_AVATAR);
@@ -77,13 +79,10 @@ namespace HaulHop.Menu
             _quit.clicked += OpenQuitPrompt;
             _quitYes.clicked += Quit;
             _quitNo.clicked += CloseQuitPrompt;
-            _settings.Closed += OnPanelClosed;
-            _credits.Closed += OnPanelClosed;
-            _root.RegisterCallback<NavigationCancelEvent>(OnBack);
             HoverFocus.Attach(_root);
 
             ShowProfile();
-            _main.Show(_play);
+            _stack.Push(_main);
         }
 
         public void Dispose()
@@ -98,9 +97,6 @@ namespace HaulHop.Menu
             _quit.clicked -= OpenQuitPrompt;
             _quitYes.clicked -= Quit;
             _quitNo.clicked -= CloseQuitPrompt;
-            _settings.Closed -= OnPanelClosed;
-            _credits.Closed -= OnPanelClosed;
-            _root.UnregisterCallback<NavigationCancelEvent>(OnBack);
             HoverFocus.Detach(_root);
         }
 
@@ -142,55 +138,19 @@ namespace HaulHop.Menu
             if (_loading)
                 return;
             _loading = true;
+            _main.Loading = true;
             _mainButtons.SetEnabled(false);
             // This scene is replaced; nothing here is touched after the load.
             _scenes.Load<PlayingState>(Scenes.Gameplay).Forget();
         }
 
-        private void OnSettings() => OpenPanel(_settings, _settingsButton);
+        private void OnSettings() => _stack.Push(_settings);
 
-        private void OnCredits() => OpenPanel(_credits, _creditsButton);
+        private void OnCredits() => _stack.Push(_credits);
 
-        private void OpenPanel(IMenuPanel panel, Button returnFocus)
-        {
-            _returnFocus = returnFocus;
-            _main.Hide();
-            panel.Open();
-        }
+        private void OpenQuitPrompt() => _stack.Push(_quitPrompt);
 
-        private void OnPanelClosed() => _main.Show(_returnFocus ?? _play);
-
-        private void OpenQuitPrompt()
-        {
-            _mainButtons.SetEnabled(false);
-            _quitPrompt.Show(_quitNo);
-        }
-
-        private void CloseQuitPrompt()
-        {
-            _quitPrompt.Hide();
-            _mainButtons.SetEnabled(true);
-            _quit.Focus();
-        }
-
-        private void OnBack(NavigationCancelEvent cancel)
-        {
-            if (_loading)
-                return;
-            IMenuPanel panel = _settings.IsOpen ? _settings : _credits.IsOpen ? _credits : null;
-            switch (MenuBackRule.Decide(_quitPrompt.IsOpen, panel != null))
-            {
-                case MenuBack.CloseQuitPrompt:
-                    CloseQuitPrompt();
-                    break;
-                case MenuBack.ClosePanel:
-                    panel.Close();
-                    break;
-                default:
-                    OpenQuitPrompt();
-                    break;
-            }
-        }
+        private void CloseQuitPrompt() => _stack.Pop();
 
         private static void Quit()
         {

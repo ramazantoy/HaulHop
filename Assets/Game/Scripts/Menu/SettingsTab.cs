@@ -5,9 +5,9 @@ namespace HaulHop.Menu
 {
     internal enum SettingsTab
     {
+        General,
         Display,
         Audio,
-        General,
     }
 
     /// <summary>Which tab Left and Right lead to on the settings screen.</summary>

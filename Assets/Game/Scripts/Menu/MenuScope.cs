@@ -1,4 +1,6 @@
 using AF.Core;
+using AF.Input;
+using HaulHop.UI;
 using MessagePipe;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -19,6 +21,12 @@ namespace HaulHop.Menu
         [SerializeField, Required, Tooltip("How the credits roll (Assets/Game/UI/Menu/CreditsConfig.asset).")]
         private CreditsConfig _creditsConfig;
 
+        [SerializeField, Required, Tooltip("The settings screen's numbers (Assets/Game/UI/Menu/SettingsConfig.asset).")]
+        private SettingsConfig _settingsConfig;
+
+        [SerializeField, Required, Tooltip("The pictures of the button hints (Assets/Game/UI/Prompts/PromptIcons.asset).")]
+        private PromptIcons _promptIcons;
+
         [SerializeField, Required, Tooltip("The menu's music and interface sounds (Assets/Game/Audio/MenuAudio.asset).")]
         private MenuAudioConfig _audio;
 
@@ -27,6 +35,13 @@ namespace HaulHop.Menu
             builder.RegisterComponent(_document);
             builder.RegisterInstance(_audio);
             builder.RegisterInstance(_creditsConfig);
+            builder.RegisterInstance(_settingsConfig);
+            // Disposed with the scope, which releases the UI input mode it holds.
+            builder.Register(resolver => new UiStack(() => _document.rootVisualElement.panel?.focusController.focusedElement,
+                resolver.Resolve<IInputModeService>(), InputModes.Menu), Lifetime.Singleton);
+            builder.RegisterEntryPoint<UiStackHost>();
+            builder.RegisterInstance(_promptIcons);
+            builder.RegisterEntryPoint<UiPromptBar>();
             builder.RegisterEntryPoint<MenuMusic>();
             builder.RegisterEntryPoint<MenuSoundsPresenter>();
             builder.RegisterEntryPoint<SettingsPresenter>().AsSelf();

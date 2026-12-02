@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using HaulHop.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 using VContainer.Unity;
@@ -10,66 +12,86 @@ namespace HaulHop.Menu
     /// while the screen is open. The text is padded by the view's own height top and bottom (Menu.uss), so it enters from below and
     /// leaves at the top before the roll starts over.
     /// </summary>
-    internal sealed class CreditsPresenter : IMenuPanel, IStartable, IDisposable
+    internal sealed class CreditsPresenter : IUiPanel, IStartable, IDisposable
     {
         private const long StepMilliseconds = 16;
 
         private readonly UIDocument _document;
         private readonly TextAsset _credits;
         private readonly CreditsConfig _config;
+        private readonly UiStack _stack;
+        private static readonly UiPrompt[] _prompts = { new UiPrompt(UiActions.CANCEL, UiActions.PROMPT_BACK) };
+
         private ScreenView _screen;
         private ScrollView _scroll;
         private IVisualElementScheduledItem _roll;
         private Button _back;
         private float _position;
 
-        public CreditsPresenter(UIDocument document, TextAsset credits, CreditsConfig config)
+        public CreditsPresenter(UIDocument document, TextAsset credits, CreditsConfig config, UiStack stack)
         {
             _document = document;
             _credits = credits;
             _config = config;
+            _stack = stack;
         }
 
-        public event Action Closed;
+        public VisualElement Root { get; private set; }
 
-        public bool IsOpen => _screen?.IsOpen ?? false;
+        public UiPanelKind Kind => UiPanelKind.Screen;
+
+        public Focusable DefaultFocus => _back;
+
+        public IReadOnlyList<UiPrompt> Prompts => _prompts;
 
         public void Start()
         {
             var root = _document.rootVisualElement;
-            _screen = new ScreenView(root.Require<VisualElement>(MenuElements.CREDITS_SCREEN));
+            Root = root.Require<VisualElement>(MenuElements.CREDITS_SCREEN);
+            _screen = new ScreenView(Root);
             root.Require<Label>(MenuElements.CREDITS_TEXT).text = _credits.text;
             _scroll = root.Require<ScrollView>(MenuElements.CREDITS_SCROLL);
             _back = root.Require<Button>(MenuElements.CREDITS_BACK_BUTTON);
-            _back.clicked += Close;
+            _back.clicked += OnBackClicked;
             // Running only while the screen is open.
             _roll = _scroll.schedule.Execute(Roll).Every(StepMilliseconds);
             _roll.Pause();
         }
 
-        public void Open()
+        public void Show(Focusable focus)
         {
-            _position = 0f;
-            _scroll.scrollOffset = Vector2.zero;
-            _roll.Resume();
-            _screen.Show(_back);
+            if (!_screen.IsOpen)
+            {
+                _position = 0f;
+                _scroll.scrollOffset = Vector2.zero;
+                _roll.Resume();
+            }
+
+            _screen.Show(focus ?? DefaultFocus);
         }
 
-        public void Close()
+        public void Hide()
         {
-            if (!IsOpen)
-                return;
             _roll.Pause();
             _screen.Hide();
-            Closed?.Invoke();
+        }
+
+        public void SetInteractable(bool interactable) => Root.SetEnabled(interactable);
+
+        public UiBack Back() => UiBack.Pop;
+
+        public void OnClosed()
+        {
         }
 
         public void Dispose()
         {
             _roll?.Pause();
             if (_back != null)
-                _back.clicked -= Close;
+                _back.clicked -= OnBackClicked;
         }
+
+        private void OnBackClicked() => _stack.Pop();
 
         private void Roll(TimerState timer)
         {
