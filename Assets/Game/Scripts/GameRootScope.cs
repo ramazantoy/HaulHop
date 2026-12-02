@@ -51,6 +51,7 @@ namespace HaulHop
             // Spacewar, Valve's test app: the game is not released on any store, so the Steam build is a development build.
             builder.UsePlatform(messagePipe, platform, new SteamPlatform(new SteamOptions { AppId = SteamPlatform.SpacewarAppId }));
             builder.RegisterEntryPoint<SteamPlayerProfile>().As<IPlayerProfile>();
+            builder.RegisterEntryPoint<SteamInputRawPadSuppressor>();
 #elif STORE_EPIC
             // Its identity is in the EOS plugin's configuration (Tools > EOS Plugin > EOS Configuration).
             builder.UsePlatform(messagePipe, platform, new EpicPlatform());
