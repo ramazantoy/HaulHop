@@ -19,3 +19,17 @@ Framework burada yamanmaz; bulunan sorun ya da eksik buraya yazılır, template'
 - **UXML Localization binding'leri doğrulanmıyor (2026-12-01):** `ReferenceValidator` serialize `LocalizedString` alanlarına bakıyor;
   UI Toolkit'te metin UXML `<Bindings>` ile bağlanınca kırık tablo/anahtar Play'e kadar görünmez. Oyun bunu testle kapattı
   (`MenuUxmlTests`). Öneri: validator `VisualTreeAsset`'leri klonlayıp `GetBindingInfos` ile `LocalizedString` binding'lerini kontrol etsin.
+- **Kontrol şeması cihaz değişimi gürültüye açık (2026-12-02):** `ControlSchemeTracker` farklı cihazdan gelen her performed action'da
+  şemayı değiştiriyor ve `InputModeService` imleci anında açıp kapatıyor. PS5 kolu boştayken bile klavye ↔ kumanda arasında
+  hızlı gidip gelme gözlendi (neden doğrulanmadı: Steam Input emülasyonu ya da kol gürültüsü). Öneri: şema değişimi için en az
+  bir bekleme süresi (yeni cihaz N ms sürekli aktif) ve eşik (UI Navigate/Point PassThrough'da küçük stick/fare değerleri
+  sayılmasın); `ControlSchemeChanged` aynı şemada cihaz değişimini de taşısın, ipucu ikonları PS ↔ Xbox ayrımı için.
+  Oyun şimdilik yalnız ipucu çubuğunda bekletiyor (`DeviceDebounce`). Aynı sorunun
+  bilinen çözümü: (1) anlamlı girdi süzgeci: buton ≥ 0,5, stick
+  işlenmiş değer ≥ 0,3, eksen (PS gyro, touchpad, pil) hiç sayılmaz, fare delta ≥ 5 px; (2) kola geçmek için art arda 2 anlamlı
+  girdi + son geçişten 0,5 sn, fareye/klavyeye dönmek için 0,8 sn; (3) Steam Input sanal XInput pad'i açıkken ham DualShock/
+  DualSense HID cihazı `InputSystem.DisableDevice` ile susturulur (Steam kolu iki cihaz olarak gösterir: çift girdi ve Xbox ↔ PS
+  titremesi), Steam Input kalkınca geri açılır.
+- **UI stack template'te yok (2026-12-02):** `HaulHop.UI.UiStack`/`IUiPanel`/`FocusRules` (push/pop, odak hatırlama, modal) pause, lobi ve
+  davet ekranlarıyla olgunlaşınca template'in UI örneğine aday. Tuş ipucu çözümleyicisi (`PromptIconResolver`: rebind'i izleyen,
+  klavye düzenine duyarlı) Input modülüne aday.

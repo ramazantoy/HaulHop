@@ -9,7 +9,7 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | `Game.Rules.md` | Çalışma kuralları: dil, kaynaklar, template, milestone, test, arayüz ve lisans kuralları |
 | `Game.Identity.md` | Amaç, oyun, platform, kimlik (company/product/identifier), lisans, namespace, template tabanı |
 | `Game.Platform.md` | Mağazalar (yayın yok, Spacewar 480), Steamworks.NET sürümü, oyuncu profili, Epic |
-| `Game.UI.md` | UI Toolkit, menü yapısı, yükleme ekranı, font |
+| `Game.UI.md` | UI Toolkit, menü yapısı, UI stack, gamepad ve tuş ipuçları, yükleme ekranı, font |
 | `Game.Intro.md` | Intro videosu ve akışı |
 | `Game.Audio.md` | Menü müziği, arayüz sesleri, ses dosyaları |
 | `Game.Settings.md` | Kalite seviyeleri, FPS sınırı, varsayılanlar |
@@ -23,3 +23,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M0 | Kimlik, ana menü (UI Toolkit), ayarlar, krediler, Steam profil adı | 2026-12-01 |
 | M1 | Intro videosu, menü müziği ve arayüz sesleri, yükleme ekranı, kalite seviyeleri ve FPS sınırı (build denemesi atlandı) | 2026-12-01 |
 | M1b | Menü ekranlarının el çizimi stili (Krita sprite hattı), sekmeli ayarlar, kayan krediler, Steam avatarı (`Game.UI.md`) | 2026-12-01 |
+| M2 | UI stack (panel push/pop, odak geri yükleme), input modları (Menu/Paused/Gameplay), gamepad ile menü, tuş ipuçları (Xbox/PS4/PS5/klavye, Kenney CC0), ayarlarda Genel sekmesi başa | 2026-12-02 |
