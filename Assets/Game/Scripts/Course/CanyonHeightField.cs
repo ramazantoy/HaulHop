@@ -1,0 +1,141 @@
+using UnityEngine;
+
+namespace HaulHop.Course
+{
+    /// <summary>
+    /// The canyon's terrain as a function of position: flat where the road is, terraced rock walls beside it, deep cuts at the
+    /// chasms and rivers. Pure computation from a <see cref="CourseLayout"/>; the terrain builder samples it into a heightmap.
+    /// </summary>
+    public sealed class CanyonHeightField
+    {
+        /// <summary>How far beyond the road the terrain extends on every side (m).</summary>
+        internal const float Margin = 100f;
+
+        private const float WallRun = 5f;
+        private const float TerraceStep = 4f;
+        private const float TerraceSoftness = 0.1f;
+        private const float WallRoughness = 0.6f;
+        private const float WallNoiseScale = 0.04f;
+        private const float DetailNoiseScale = 0.25f;
+        private const float CutNoise = 1.5f;
+        private const float EdgeBlend = 3f;
+        private const float DarkDepth = 3f;
+        private const float DarkNoise = 0.62f;
+        private const float RoadEdgeSand = 1f;
+
+        private readonly CourseLayout _layout;
+        private readonly float _halfWidth;
+        private readonly int _seed;
+
+        public CanyonHeightField(CourseLayout layout)
+        {
+            _layout = layout;
+            _halfWidth = layout.RoadHalfWidth;
+            _seed = layout.Seed;
+
+            var min = new Vector2(float.MaxValue, float.MaxValue);
+            var max = new Vector2(float.MinValue, float.MinValue);
+            MinHeight = float.MaxValue;
+            MaxHeight = float.MinValue;
+            foreach (var sample in layout.Path)
+            {
+                min = Vector2.Min(min, new Vector2(sample.Position.x, sample.Position.z));
+                max = Vector2.Max(max, new Vector2(sample.Position.x, sample.Position.z));
+                MinHeight = Mathf.Min(MinHeight, sample.Position.y - sample.Carve);
+                MaxHeight = Mathf.Max(MaxHeight, sample.Position.y);
+            }
+            foreach (var cut in layout.Cuts) MinHeight = Mathf.Min(MinHeight, cut.Center.y - cut.Depth - CutNoise);
+            MaxHeight += layout.WallHeightMax + TerraceStep + WallRoughness;
+
+            var pad = Vector2.one * (_halfWidth + Margin);
+            Area = Rect.MinMaxRect(min.x - pad.x, min.y - pad.y, max.x + pad.x, max.y + pad.y);
+        }
+
+        /// <summary>The ground the terrain covers (x, z).</summary>
+        public Rect Area { get; }
+
+        /// <summary>Lowest height the terrain reaches.</summary>
+        public float MinHeight { get; }
+
+        /// <summary>Highest height the terrain can reach.</summary>
+        public float MaxHeight { get; }
+
+        public float Height(float x, float z) => Sample(x, z).Height;
+
+        public TerrainSample Sample(float x, float z)
+        {
+            Nearest(x, z, out var distance, out var floor, out var carve);
+
+            float height;
+            if (distance <= _halfWidth)
+            {
+                var fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_halfWidth - EdgeBlend, _halfWidth, distance));
+                height = floor - carve * fade;
+            }
+            else
+            {
+                var rise = Mathf.SmoothStep(0f, 1f, (distance - _halfWidth) / WallRun);
+                var cliff = Mathf.Lerp(_layout.WallHeightMin, _layout.WallHeightMax, CourseNoise.Fbm(x * WallNoiseScale, z * WallNoiseScale, _seed));
+                var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 11) - 0.5f) * 2f * WallRoughness;
+                height = floor + Terrace(rise * cliff) + rough * rise;
+            }
+
+            var inCut = false;
+            foreach (var cut in _layout.Cuts)
+            {
+                if (!cut.Contains(x, z)) continue;
+                var bottom = cut.Center.y - cut.Depth + CourseNoise.Value(x * 0.3f, z * 0.3f, _seed + 23) * CutNoise;
+                if (bottom < height) height = bottom;
+                inCut = true;
+            }
+
+            var layers = Surface(x, z, distance, height - floor, inCut);
+            return new TerrainSample(height, layers.x, layers.y, layers.z, layers.w);
+        }
+
+        /// <summary>Layer weights (sand, light rock, mid rock, dark rock): sand on the road, rock in bands up the wall, dark in the cuts.</summary>
+        private Vector4 Surface(float x, float z, float distance, float above, bool inCut)
+        {
+            var deep = inCut && above < -DarkDepth;
+            var sand = deep ? 0f : 1f - Mathf.SmoothStep(0f, 1f, (distance - _halfWidth) / RoadEdgeSand);
+            var rock = 1f - sand;
+            var dark = deep || CourseNoise.Fbm(x * 0.08f, z * 0.08f, _seed + 31) > DarkNoise ? 1f : 0f;
+            var lightBand = Mathf.FloorToInt(Mathf.Max(0f, above) / TerraceStep) % 2 == 0;
+            var plain = rock * (1f - dark);
+            return new Vector4(sand, lightBand ? plain : 0f, lightBand ? 0f : plain, rock * dark);
+        }
+
+        private static float Terrace(float raw)
+        {
+            var step = Mathf.Floor(raw / TerraceStep);
+            var frac = raw / TerraceStep - step;
+            return (step + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - TerraceSoftness, 1f, frac))) * TerraceStep;
+        }
+
+        /// <summary>Distance to the road's middle line, and the floor height and terrain carve at the nearest point of it.</summary>
+        private void Nearest(float x, float z, out float distance, out float floor, out float carve)
+        {
+            var path = _layout.Path;
+            var best = float.MaxValue;
+            floor = 0f;
+            carve = 0f;
+            for (var i = 0; i < path.Count - 1; i++)
+            {
+                var a = path[i];
+                var b = path[i + 1];
+                var abx = b.Position.x - a.Position.x;
+                var abz = b.Position.z - a.Position.z;
+                var length = abx * abx + abz * abz;
+                var t = length < 1e-6f ? 0f : Mathf.Clamp01(((x - a.Position.x) * abx + (z - a.Position.z) * abz) / length);
+                var dx = x - (a.Position.x + abx * t);
+                var dz = z - (a.Position.z + abz * t);
+                var squared = dx * dx + dz * dz;
+                if (squared >= best) continue;
+                best = squared;
+                floor = Mathf.Lerp(a.Position.y, b.Position.y, t);
+                carve = Mathf.Lerp(a.Carve, b.Carve, t);
+            }
+            distance = Mathf.Sqrt(best);
+        }
+    }
+}

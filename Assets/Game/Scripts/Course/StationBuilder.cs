@@ -1,0 +1,182 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace HaulHop.Course
+{
+    /// <summary>
+    /// What a station shape draws on. Shapes think in the station's own frame (x right, z forward from the entry, y up from the
+    /// floor at the entry); the builder turns that into world pieces, markers, cuts and road samples.
+    /// </summary>
+    internal sealed class StationBuilder
+    {
+        /// <summary>Thickness of a floor slab (m).</summary>
+        internal const float FloorThickness = 1f;
+
+        /// <summary>How far past the road the terrain is cut at a chasm, so the cut's ends lie inside the canyon wall (m).</summary>
+        internal const float CutMargin = 4f;
+
+        /// <summary>How far under the floor the terrain sits in a station (m): the slab is the road there.</summary>
+        internal const float StationCarve = 0.6f;
+
+        private readonly int _station;
+        private readonly Vector3 _origin;
+        private readonly float _yaw;
+        private readonly Quaternion _rotation;
+        private readonly float _halfWidth;
+        private readonly List<CoursePiece> _pieces = new List<CoursePiece>();
+        private readonly List<CourseMarkerData> _markers = new List<CourseMarkerData>();
+        private readonly List<CourseCut> _cuts = new List<CourseCut>();
+        private readonly List<Vector2> _rises = new List<Vector2>();
+
+        internal StationBuilder(int station, Vector3 origin, float yaw, float roadHalfWidth)
+        {
+            _station = station;
+            _origin = origin;
+            _yaw = yaw;
+            _rotation = Quaternion.Euler(0f, yaw, 0f);
+            _halfWidth = roadHalfWidth;
+        }
+
+        internal float HalfWidth => _halfWidth;
+        internal IReadOnlyList<CoursePiece> Pieces => _pieces;
+        internal IReadOnlyList<CourseMarkerData> Markers => _markers;
+        internal IReadOnlyList<CourseCut> Cuts => _cuts;
+
+        internal Vector3 ToWorld(Vector3 local) => _origin + _rotation * local;
+
+        /// <summary>The floor's height at this point along the station (relative to the entry).</summary>
+        internal float ElevationAt(float z)
+        {
+            var y = 0f;
+            foreach (var rise in _rises)
+            {
+                if (z >= rise.x) y += rise.y;
+            }
+            return y;
+        }
+
+        /// <summary>The floor steps by this much from this point on.</summary>
+        internal void Rise(float z, float delta) => _rises.Add(new Vector2(z, delta));
+
+        /// <summary>A box in station space. A pitch tilts it around its own x axis (positive tips the far end down).</summary>
+        internal void Box(PieceKind kind, CourseSurface surface, Vector3 center, Vector3 size, float pitch = 0f) =>
+            _pieces.Add(new CoursePiece(kind, surface, ToWorld(center), size, _rotation * Quaternion.Euler(pitch, 0f, 0f), _station));
+
+        /// <summary>A box between two corners in station space.</summary>
+        internal void Block(PieceKind kind, CourseSurface surface, Vector3 min, Vector3 max) =>
+            Box(kind, surface, (min + max) * 0.5f, max - min);
+
+        /// <summary>A floor slab over the whole road width at the floor's height of the middle of the span.</summary>
+        internal void Floor(float z0, float z1) => Floor(z0, z1, -_halfWidth, _halfWidth, ElevationAt((z0 + z1) * 0.5f));
+
+        /// <summary>A floor slab whose top is at y.</summary>
+        internal void Floor(float z0, float z1, float xMin, float xMax, float y) =>
+            Block(PieceKind.Ground, CourseSurface.Sand, new Vector3(xMin, y - FloorThickness, z0), new Vector3(xMax, y, z1));
+
+        /// <summary>A solid rock block under a raised floor or ledge.</summary>
+        internal void Fill(float z0, float z1, float xMin, float xMax, float yBottom, float yTop) =>
+            Block(PieceKind.Block, CourseSurface.RockMid, new Vector3(xMin, yBottom, z0), new Vector3(xMax, yTop, z1));
+
+        /// <summary>A slab whose top runs from (z0, y0) to (z1, y1).</summary>
+        internal void Slope(float z0, float y0, float z1, float y1, float xMin, float xMax, float thickness, CourseSurface surface)
+        {
+            var run = z1 - z0;
+            var rise = y1 - y0;
+            var length = Mathf.Sqrt(run * run + rise * rise);
+            var pitch = -Mathf.Atan2(rise, run) * Mathf.Rad2Deg;
+            var normal = Quaternion.Euler(pitch, 0f, 0f) * Vector3.up;
+            var middle = new Vector3((xMin + xMax) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f);
+            Box(PieceKind.Slope, surface, middle - normal * (thickness * 0.5f), new Vector3(xMax - xMin, thickness, length), pitch);
+        }
+
+        /// <summary>A wall across the whole road with openings in it. Above an opening a lintel closes the wall again.</summary>
+        internal void Wall(float z, float thickness, float height, IReadOnlyList<WallOpening> openings, CourseSurface surface)
+        {
+            var sorted = new List<WallOpening>(openings);
+            sorted.Sort((a, b) => a.Left.CompareTo(b.Left));
+            var floor = ElevationAt(z);
+            var edge = -_halfWidth;
+            foreach (var opening in sorted)
+            {
+                AddSolid(edge, opening.Left, floor, floor + height, z, thickness, surface);
+                AddSolid(opening.Left, opening.Right, floor + opening.Height, floor + height, z, thickness, surface);
+                edge = opening.Right;
+            }
+            AddSolid(edge, _halfWidth, floor, floor + height, z, thickness, surface);
+        }
+
+        private void AddSolid(float x0, float x1, float y0, float y1, float z, float thickness, CourseSurface surface)
+        {
+            if (x1 - x0 < 0.01f || y1 - y0 < 0.01f) return;
+            Block(PieceKind.Wall, surface, new Vector3(x0, y0, z), new Vector3(x1, y1, z + thickness));
+        }
+
+        /// <summary>A marker on the floor at (x, z), or at a given height.</summary>
+        internal void Marker(MarkerKind kind, float x, float z, float radius = 0f, Vector3 size = default, float? y = null)
+        {
+            var height = y ?? ElevationAt(z);
+            _markers.Add(new CourseMarkerData(kind, ToWorld(new Vector3(x, height, z)), _yaw, radius, size, _station));
+        }
+
+        /// <summary>The two checkpoint spawn points of the station, a little behind the entry's far end.</summary>
+        internal void Checkpoints(float z = 5f)
+        {
+            Marker(MarkerKind.CheckpointTruck, -4f, z, 3f);
+            Marker(MarkerKind.CheckpointBuggy, 4f, z, 2f);
+        }
+
+        /// <summary>
+        /// Cuts the terrain away across the road from z0 to z1 (a chasm or river) and puts water at the bottom if asked.
+        /// The caller leaves the floor out of this span.
+        /// </summary>
+        internal void Cut(float z0, float z1, float depth, float waterDepth)
+        {
+            var floor = ElevationAt(z0);
+            var middle = (z0 + z1) * 0.5f;
+            _cuts.Add(new CourseCut(ToWorld(new Vector3(0f, floor, middle)), _yaw, _halfWidth + CutMargin, (z1 - z0) * 0.5f, depth, waterDepth, _station));
+            if (waterDepth <= 0f) return;
+            Box(PieceKind.Water, CourseSurface.Water, new Vector3(0f, floor - waterDepth, middle), new Vector3(2f * _halfWidth + CutMargin, 0.1f, z1 - z0));
+        }
+
+        /// <summary>Adds the station's samples of the road's middle line, one every <paramref name="step"/> metres and one at the end.</summary>
+        internal void AddPath(List<PathSample> path, float length, float step)
+        {
+            var count = Mathf.CeilToInt(length / step);
+            for (var i = 0; i <= count; i++)
+            {
+                var z = Mathf.Min(i * step, length);
+                path.Add(Sample(z, step));
+                if (i < count) AddRiseSamples(path, z, Mathf.Min((i + 1) * step, length), step);
+            }
+        }
+
+        private PathSample Sample(float z, float step) =>
+            new PathSample(ToWorld(new Vector3(0f, ElevationAt(z), z)), _yaw, _station, StationCarve + CarveNearRise(z, step));
+
+        /// <summary>The floor of the lower side of a step needs the terrain deeper, or the coarse terrain grid pokes through it.</summary>
+        private float CarveNearRise(float z, float step)
+        {
+            var extra = 0f;
+            foreach (var rise in _rises)
+            {
+                if (rise.y > 0f && z >= rise.x - step && z < rise.x) extra = Mathf.Max(extra, rise.y);
+                if (rise.y < 0f && z >= rise.x && z < rise.x + step) extra = Mathf.Max(extra, -rise.y);
+            }
+            return extra;
+        }
+
+        /// <summary>Puts a sharp step into the path where a rise falls between two samples: one sample just before it, one on it.</summary>
+        private void AddRiseSamples(List<PathSample> path, float from, float to, float step)
+        {
+            foreach (var rise in _rises)
+            {
+                if (rise.x <= from || rise.x > to) continue;
+                path.Add(Sample(rise.x - 0.01f, step));
+                path.Add(Sample(rise.x, step));
+            }
+        }
+
+        /// <summary>The world frame at a point along the station: where the next connector starts.</summary>
+        internal (Vector3 position, float yaw) FrameAt(float z) => (ToWorld(new Vector3(0f, ElevationAt(z), z)), _yaw);
+    }
+}

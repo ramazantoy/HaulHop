@@ -1,0 +1,195 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10a0d80ef9f3618468c9d8e8e8436d14, type: 3}
+  m_Name: CourseConfig
+  m_EditorClassIdentifier: Game::HaulHop.Course.CourseConfig
+  _spec:
+    _roadHalfWidth: 13
+    _wallHeightMin: 14
+    _wallHeightMax: 30
+    _seed: 7
+    _stations:
+    - rid: 3665131911117275136
+    - rid: 3665131911117275137
+    - rid: 3665131911117275138
+    - rid: 3665131911117275139
+    - rid: 3665131911117275140
+    - rid: 3665131911117275141
+    - rid: 3665131911117275142
+    - rid: 3665131911117275143
+    - rid: 3665131911117275144
+  _heightmapResolution: 1025
+  _alphamapResolution: 512
+  _pixelError: 6
+  references:
+    version: 2
+    RefIds:
+    - rid: 3665131911117275136
+      type: {class: BumpsSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: warmup
+        _length: 58
+        _connector:
+          _length: 50
+          _turnDegrees: 0
+          _climb: 0
+        _bumpCount: 5
+        _bumpHeight: 0.7
+        _bumpSpacing: 9
+        _bumpRun: 3
+    - rid: 3665131911117275137
+      type: {class: GateTunnelSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: mineGate
+        _length: 36
+        _connector:
+          _length: 50
+          _turnDegrees: 30
+          _climb: 2
+        _wallZ: 14
+        _wallThickness: 6
+        _wallHeight: 12
+        _gateWidth: 7
+        _gateHeight: 6.2
+        _tunnelX: 9
+        _tunnelWidth: 4
+        _tunnelHeight: 2.6
+        _leverX: 9
+        _leverDistance: 6
+        _leverRadius: 2.2
+    - rid: 3665131911117275138
+      type: {class: CliffLiftSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: highRock
+        _length: 52
+        _connector:
+          _length: 60
+          _turnDegrees: -40
+          _climb: 0
+        _cliffZ: 30
+        _cliffHeight: 5
+        _elevatorWidth: 8
+        _elevatorLength: 7.8
+        _elevatorX: -8
+        _leverX: 8
+        _leverDistance: 13
+        _leverRadius: 2.2
+    - rid: 3665131911117275139
+      type: {class: ChasmSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: chasm
+        _length: 54
+        _connector:
+          _length: 70
+          _turnDegrees: 20
+          _climb: 3
+        _gapZ: 30
+        _gapWidth: 8
+        _gapDepth: 20
+        _rampLength: 10
+        _rampAngle: 12
+        _rampWidth: 6
+        _plankX: 9.5
+        _plankDistance: 8
+    - rid: 3665131911117275140
+      type: {class: CrateStepSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: crateStep
+        _length: 40
+        _connector:
+          _length: 50
+          _turnDegrees: -50
+          _climb: -1
+        _ledgeZ: 22
+        _ledgeHeight: 3
+        _crateCount: 3
+        _crateSize: 1.6
+        _rampLength: 10
+        _rampWidth: 6
+        _leverX: 6
+        _leverDistance: 8
+        _leverRadius: 2
+    - rid: 3665131911117275141
+      type: {class: WeightGateSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: weightGate
+        _length: 40
+        _connector:
+          _length: 60
+          _turnDegrees: 40
+          _climb: 2
+        _wallZ: 22
+        _wallThickness: 3
+        _wallHeight: 10
+        _truckGateX: -6
+        _truckGateWidth: 6
+        _truckGateHeight: 5.5
+        _buggyGateX: 8
+        _buggyGateWidth: 3.5
+        _buggyGateHeight: 3
+        _plateZ: 10
+        _heavyPlateX: -6
+        _heavyPlateRadius: 3.6
+        _lightPlateX: 8
+        _lightPlateRadius: 2.4
+    - rid: 3665131911117275142
+      type: {class: CatapultSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: catapult
+        _length: 74
+        _connector:
+          _length: 70
+          _turnDegrees: -30
+          _climb: 4
+        _seesawZ: 27
+        _seesawLength: 10
+        _seesawWidth: 3.8
+        _ledgeZ0: 37
+        _ledgeZ1: 50
+        _ledgeInnerX: -4
+        _ledgeHeight: 8
+        _leverX: -8.5
+        _leverRadius: 1.9
+        _gapZ: 54
+        _gapWidth: 10
+        _gapDepth: 20
+    - rid: 3665131911117275143
+      type: {class: RiverCrossingSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: river
+        _length: 56
+        _connector:
+          _length: 60
+          _turnDegrees: 45
+          _climb: -3
+        _riverZ: 20
+        _riverWidth: 16
+        _riverDepth: 12
+        _waterDepth: 8
+        _leverX: 6
+        _leverDistance: 10
+        _leverRadius: 2
+    - rid: 3665131911117275144
+      type: {class: FinishSettings, ns: HaulHop.Course, asm: Game}
+      data:
+        _nameKey: summit
+        _length: 40
+        _connector:
+          _length: 80
+          _turnDegrees: -35
+          _climb: 6
+        _plateZ: 24
+        _truckPlateX: -6
+        _truckPlateRadius: 3.6
+        _buggyPlateX: 6
+        _buggyPlateRadius: 2.4
+        _endWallHeight: 14

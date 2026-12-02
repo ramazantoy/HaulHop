@@ -18,6 +18,9 @@ namespace HaulHop
         /// <summary>Driving. No UI map: the stick and A must not move a focus nobody sees. A HUD that takes input adds "UI" here.</summary>
         public static readonly InputMode Gameplay = new InputMode("gameplay", CursorState.Free, "Gameplay");
 
+        /// <summary>Flying the free camera through the course: the Gameplay map, the cursor locked so the mouse can look around.</summary>
+        public static readonly InputMode Fly = new InputMode("fly", CursorState.Locked, "Gameplay");
+
         public static InputOptions CreateOptions() =>
             new InputOptions { Paused = Paused }
                 .ForState<MenuState>(Menu)

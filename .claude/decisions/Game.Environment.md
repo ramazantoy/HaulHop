@@ -1,0 +1,32 @@
+# HaulHop — kanyon ortamı (M3, 2026-12-02)
+
+Parkur, araçlar gelmeden önce greybox + minimal stilize görünümle durur. Kod `Assets/Game/Scripts/Course/` (`HaulHop.Course`),
+serbest kamera `Scripts/Fly/`, editor kodu `Assets/Game/Editor/` (`Game.Editor`), asset `Assets/Game/Environment/`.
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Kapsam | Demo (three.js) yalnız referans: 370 m ve altı durak kısa/dummy bulundu. **Uzunluk yerine durak sayısı arttı**: GDD'nin altısı + aynı mekaniklerin üç yeni birleşimi, dokuz durak, ~1 km | Kullanıcı kararı |
+| Duraklar | Isınma (`Bumps`), Maden Kapısı (`GateTunnel`), Yüksek Kaya (`CliffLift`), Yarık (`Chasm`), **Kasa Basamağı** (`CrateStep`: kasalarla basamak, kol rampayı indirir), **Ağırlık Kapısı** (`WeightGate`: ağır+hafif plaka, geniş+dar kapı), Mancınık (`Catapult`), **Nehir Geçidi** (`RiverCrossing`: vinç buggy'yi taşır, kol salı getirir), Zirve (`Finish`). Sıra ve sayı `CourseConfig`'te; durak eklemek veri işi | Kullanıcı: "daha fazla durak" |
+| Ölçek | Metre, demo Rapier de SI: 1:1. Demoda +X sürücünün solu, Unity'de sağ: tünel/plaka yerleri x işareti çevrilerek alındı. Araç ölçüleri `VehicleSizes` SO'sunda (kamyon 3,44×3,3×6,3; buggy 2,52×1,9×3: demo `shared/vehicles.js`'ten, yer tutucu). Yol yarı genişliği 13 m | Tünel/kapı/asansör/plaka bu ölçülerden |
+| Veri | `CourseSpec` (yol, duvar yüksekliği, seed, `[SerializeReference]` durak listesi) `CourseConfig` SO'sunda. Her durak ayarı durağa göreli (x sağ, z ileri, y giriş zemininden); bir durak uzarsa sonrası rijit kayar. Durak arası `ConnectorSettings` (uzunluk, dönüş, tırmanış): parkur düz koridor değil | Araç fiziği oturunca "kamyon bu yarığı geçemiyor" tek yerden düzelir |
+| Hesap | `CourseLayout.Compute(spec)` saf: parça (`CoursePiece`), işaretçi, kesit (yarık/nehir), yol örnekleri, hash. Durak şekilleri `*Shape` sınıfları (`StationShapes` dağıtır), `StationBuilder` yerel çerçeveyi dünyaya çevirir. Basamaklı zeminlerde (`Rise`) yol örneği keskin basamak + öncesinde terrain'i derin tutar: kaba terrain ızgarası zemini delmesin | |
+| Karma yapı | Bulmaca geometrisi (zemin, duvar, rampa, tünel, platform, sınır) kutu collider. **Terrain** yalnız kanyon duvarı, dış arazi ve durak arası yol zemini: `CanyonHeightField` (saf: yol koridoru düz, durak zemininin altı `StationCarve` derin, yol kenarında zemine oturur; duvar terasları, yarık kesitleri). Terrain 513², paint 512², paralel örnekleme (~6 sn). Yol kenarında yan duvar yok: 40 m'lik görünmez `Bound` kutuları | Ölçü kesin olan yer kutu, doğal görünen yer terrain; kullanıcı: "terrain ihtiyaca göre" |
+| Kurulum | `CourseRoot` (sahnede `Course`) + inspector **Rebuild** (`CourseEditorTools.Rebuild`; Play'de de çalışır). Çocuklar atılıp yeniden kurulur: altına elle bir şey konmaz. Bayatlık: kök, kurulduğu layout hash'ini tutar; `CourseValidator` bayat/kurulmamış/kural ihlalini hata sayar. `TerrainData` asset'i (`CanyonTerrain.asset`, ~2 MB, LFS) Rebuild'de yazılır | M4'te SO'yu değiştir → Rebuild |
+| Mekanizmalar | Kapı, asansör, kalas, kasa, mancınık, köprü, sal, kol yerleri **çapa işaretçisi** (`CourseMarker`, yalnız gizmo, ölçüsü config'de). Checkpoint (durak başına kamyon + buggy) ve plakalar görünür disk, mantıksız | Mantık araç/co-op milestone'larında |
+| Kurallar | `CourseRules.Validate(spec, truck, buggy)`: tünel kamyonu durdurup buggy'yi geçirir, kapı/asansör kamyona yeter, plakalar aracı alır ve yolun içinde, açıklıklar çakışmaz, durak içeriği uzunluğa sığar, bağlantı sınırları, yol kendine katlanmaz, checkpoint'ler yol boyunca sıralı, tek Finish ve son | Araç ölçüsü değişince neyin sığmadığını söyler |
+| Görünüm | URP Lit düz renk (palet arayüzün kahve/kum/teal tonu): zemin kum `#C9A26B`, kaya katmanları `#D08A55`/`#B5532B`/`#5A3A28`, su teal, checkpoint sarı. Terrain katmanı küçük gürültülü düz renk doku (`CourseSetup.cs` üretir). Alçak sıcak yön ışığı + yumuşak gölge, Trilight ambient, `Skybox/Procedural` (`SkyCanyon.mat`), exp² sis, Global Volume (ACES, hafif renk, düşük bloom, vinyet), kamerada SMAA. Asset yok: `Credits.txt` değişmedi | "Demodan iyi ama asset beklemeyen" |
+| Serbest kamera | Kalıcı dev aracı: `GameplayScope` `FreeCamera`'yı yalnız `Debug.isDebugBuild`'de entry point yapar (alanlar hep kayıtlı: audit). `InputModes.Fly` (Gameplay map'i, imleç Locked). Move bakış yönünde dikey dahil, Look fare (derece/piksel) ve stick (derece/sn) ayrı hız, `FreeCameraConfig` SO. Pause şimdilik menüye döner (pause menüsü gelene kadar). Release'de kamera ilk noktada sabit; M4 araç kamerası getirir | Parkur ayarı, ekran görüntüsü, menü kadrajı için lazım |
+| Menü arka planı | M3'e girmedi: görünüm önce oyunda onaylanmalı, menü düz kahve zemine göre tasarlı. Sonra ucuz: Menu sahnesinde aynı config'le `Course` + sabit kamera | Kapsam |
+| Asset işi | CC0 kaynaklar (Kenney kits, Quaternius low poly, Poly Haven doku) ayrı milestone: araç ve mekanizma modelleri, kaya/bitki çeşitliliği | `Game.Rules.md` |
+
+## Araçlar ve doğrulama
+- `.claude/scripts/CourseSetup.cs` (`ClaudeCourseSetup.Assets`): materyal, terrain katmanı, palet, config, VehicleSizes, TerrainData üretir. `GameplaySceneSetup.cs` (`ClaudeGameplaySceneSetup.Run`): sahneyi kurar, Rebuild eder, kaydeder; tekrar koşulabilir.
+- Testler `Tests/Course/` (61): layout, kurallar, `CanyonHeightField`, `FlyLook`, `CourseValidator`. Her dosyada kod bir kez bilerek bozuldu, testler kırıldı.
+- Görüntü: `capture game_view --source camera --save_path <yol>` yolu `Assets/` altına yazar (`Assets/Library/...`): bakıp sil, commit'e girmesin.
+- Odaksız Editor'da Play'de girdi oyuna ulaşmaz (Input System Game view odağı bekler; fare, klavye ve sanal pad hep 0): serbest kamerayı gerçek girdiyle kullanıcı dener. Play'de scope kurulumu hatasız, imleç Locked (fly modu) doğrulandı.
+- Yeni `Game.Editor` asmdef'i ve içindeki .cs'ler Editor odaksızken yazılınca derlenmedi ("no scripts associated", `.csproj`ta 0 Compile): Editor'u kapatıp açmak çözdü.
+
+## Açık
+- Terrain duvarı kaba/yumuşak görünüyor (düşük poligon değil, terrain ızgarası); stilize kaya mesh'leri asset milestone'unda.
+- Gerçek fare/pad ile gezinti, kare hızı (terrain + ~600 kutu) ve görünüm onayı kullanıcıda.
+- Gölge mesafesi 50 m (`PC_RPAsset`) dokunulmadı; uzak gölge istenirse proje ayarı ister.
