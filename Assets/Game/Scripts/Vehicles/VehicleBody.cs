@@ -1,0 +1,118 @@
+using AF.Core;
+using UnityEngine;
+
+namespace HaulHop.Vehicles
+{
+    /// <summary>
+    /// A drivable vehicle: takes the driver's controls, runs the drivetrain and steering, and hands the result to its
+    /// WheelColliders. The buggy also gets its abilities. The body's mass and collider come from the config when it wakes.
+    /// </summary>
+    [RequireComponent(typeof(Rigidbody))]
+    public sealed class VehicleBody : MonoBehaviour
+    {
+        [SerializeField, Required, Tooltip("How this vehicle drives.")]
+        private VehicleConfig _config;
+
+        [SerializeField, Tooltip("Jump, nitro and air control. Empty for a vehicle without them.")]
+        private BuggyAbilitiesConfig _abilities;
+
+        [SerializeField, Required, Tooltip("The vehicle's rigidbody.")]
+        private Rigidbody _body;
+
+        [SerializeField, Required, Tooltip("The body's convex collider; its shape (a box with bevelled bottom edges) comes from the config.")]
+        private MeshCollider _collider;
+
+        [SerializeField, Tooltip("The wheel visuals, in the order of the config's wheels.")]
+        private Transform[] _wheelVisuals;
+
+        [SerializeField, Tooltip("Name shown in the debug display.")]
+        private string _displayName = "Vehicle";
+
+        private WheelColliderWheels _wheels;
+        private BuggyAbilities _buggy;
+        private VehicleControls _controls = VehicleControls.Parked;
+        private bool _jumpPending;
+        private float _steer;
+        private float _rpm;
+        private float _lastImpact;
+        private float _lastLanding;
+        private float _fallSpeed;
+        private Pose _spawn;
+
+        public string DisplayName => _displayName;
+        public VehicleConfig Config => _config;
+        public Rigidbody Body => _body;
+        public int WheelCount => _config.Wheels.Length;
+
+        public VehicleTelemetry Telemetry => new VehicleTelemetry(
+            ForwardSpeed, _rpm, _controls.Throttle, _steer, _wheels?.GroundedCount ?? 0, _lastImpact, _lastLanding,
+            _buggy?.Nitro ?? -1f, _buggy?.Boosting ?? false);
+
+        private float ForwardSpeed => Vector3.Dot(_body.linearVelocity, transform.forward);
+
+        public WheelState Wheel(int index) => _wheels.State(index);
+
+        /// <summary>The driver's controls; they hold until the next call. A jump waits for the next physics step.</summary>
+        public void Drive(in VehicleControls controls)
+        {
+            _controls = controls;
+            if (controls.Jump) _jumpPending = true;
+        }
+
+        /// <summary>Puts the vehicle back where the scene started it, at rest.</summary>
+        public void ResetToSpawn()
+        {
+            _body.linearVelocity = Vector3.zero;
+            _body.angularVelocity = Vector3.zero;
+            _body.position = _spawn.position;
+            _body.rotation = _spawn.rotation;
+            transform.SetPositionAndRotation(_spawn.position, _spawn.rotation);
+            _steer = 0f;
+        }
+
+        private void Awake()
+        {
+            _spawn = new Pose(transform.position, transform.rotation);
+            _body.mass = _config.Mass;
+            _body.automaticCenterOfMass = false;
+            _body.centerOfMass = _config.CenterOfMass;
+            _body.interpolation = RigidbodyInterpolation.Interpolate;
+            _body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            var shell = new PhysicsMaterial("Vehicle Shell")
+            {
+                dynamicFriction = _config.ShellFriction,
+                staticFriction = _config.ShellFriction,
+                frictionCombine = PhysicsMaterialCombine.Minimum,
+            };
+            _collider.convex = true;
+            _collider.sharedMesh = ShellShape.Mesh(_config.ColliderCenter, _config.ColliderSize, _config.Chamfer);
+            _collider.sharedMaterial = shell;
+            if (_abilities != null) _buggy = new BuggyAbilities(_abilities);
+            _wheels = new WheelColliderWheels(_body, _config, _wheelVisuals, shell);
+        }
+
+        private void FixedUpdate()
+        {
+            var dt = Time.fixedDeltaTime;
+            var speed = ForwardSpeed;
+            var drive = Drivetrain.Compute(_controls.Throttle, speed, _config.DriveForce, _config.MaxSpeed, _config.MaxReverseSpeed,
+                _config.BrakeForce, _config.RollingResistance);
+            _rpm = drive.Rpm;
+            var target = Steering.TargetAngle(_controls.Steer, speed, _config.MaxSpeed, _config.SteerAngle, _config.SteerAngleAtMaxSpeed);
+            _steer = Steering.Step(_steer, target, _config.SteerSpeed, dt);
+
+            var wasAirborne = _wheels.GroundedCount == 0;
+            _wheels.Step(new WheelCommand(_steer, drive.Drive, drive.Brake, drive.Rolling, _controls.Handbrake, _controls.Park), dt);
+            var grounded = _wheels.GroundedCount;
+            if (wasAirborne && grounded > 0) _lastLanding = _fallSpeed;
+            _fallSpeed = Mathf.Max(0f, -_body.linearVelocity.y);
+
+            _buggy?.Step(_body, _controls, _jumpPending, grounded, speed, _config.MaxSpeed, dt);
+            _jumpPending = false;
+        }
+
+        private void Update() => _wheels.UpdateVisuals();
+
+        private void OnCollisionEnter(Collision collision) => _lastImpact = collision.impulse.magnitude / _body.mass;
+    }
+}

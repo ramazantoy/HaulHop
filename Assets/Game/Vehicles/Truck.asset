@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6252e920e0da6d145b431c0ba385bb69, type: 3}
+  m_Name: Truck
+  m_EditorClassIdentifier: Game::HaulHop.Vehicles.VehicleConfig
+  _mass: 6000
+  _centerOfMass: {x: 0, y: 0.3, z: -0.4}
+  _colliderCenter: {x: 0, y: 1.375, z: 0}
+  _colliderSize: {x: 3.44, y: 2.05, z: 6.3}
+  _chamfer: 0.4
+  _shellFriction: 0.1
+  _wheels:
+  - Position: {x: -1.45, y: 0, z: 2.1}
+    Steers: 1
+    Driven: 0
+    Handbrake: 0
+  - Position: {x: 1.45, y: 0, z: 2.1}
+    Steers: 1
+    Driven: 0
+    Handbrake: 0
+  - Position: {x: -1.45, y: 0, z: -1.4}
+    Steers: 0
+    Driven: 1
+    Handbrake: 1
+  - Position: {x: 1.45, y: 0, z: -1.4}
+    Steers: 0
+    Driven: 1
+    Handbrake: 1
+  - Position: {x: -1.45, y: 0, z: -2.6}
+    Steers: 0
+    Driven: 1
+    Handbrake: 1
+  - Position: {x: 1.45, y: 0, z: -2.6}
+    Steers: 0
+    Driven: 1
+    Handbrake: 1
+  _wheelRadius: 0.6
+  _wheelWidth: 0.55
+  _bumperShare: 0.9
+  _travel: 0.5
+  _spring: 49000
+  _damper: 5000
+  _antiRoll: 40000
+  _driveForce: 15000
+  _maxSpeed: 16
+  _maxReverseSpeed: 5
+  _brakeForce: 36000
+  _rollingResistance: 1800
+  _tractionSlip: 0.3
+  _tractionCut: 20
+  _tractionRecover: 2
+  _steerAngle: 32
+  _steerAngleAtMaxSpeed: 12
+  _steerSpeed: 90
+  _handbrakeSideGrip: 0.4
+  _wheelMass: 80
+  _targetPosition: 0.5
+  _forceAppPointDistance: 0.3
+  _forwardFriction:
+    ExtremumSlip: 0.4
+    ExtremumValue: 1
+    AsymptoteSlip: 0.8
+    AsymptoteValue: 0.5
+    Stiffness: 1
+  _sidewaysFriction:
+    ExtremumSlip: 0.2
+    ExtremumValue: 1
+    AsymptoteSlip: 0.5
+    AsymptoteValue: 0.75
+    Stiffness: 1
+  _cameraDistance: 13
+  _cameraLookHeight: 2

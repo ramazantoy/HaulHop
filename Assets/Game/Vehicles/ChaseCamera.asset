@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8ccfd71f5f551948a2b5d9f836c2faa, type: 3}
+  m_Name: ChaseCamera
+  m_EditorClassIdentifier: Game::HaulHop.Vehicles.ChaseCameraConfig
+  _pitch: 14
+  _minPitch: -10
+  _maxPitch: 60
+  _yawSharpness: 5
+  _followSharpness: 10
+  _mouseDegreesPerPixel: 0.15
+  _stickDegreesPerSecond: 160
+  _returnDelay: 1.5
+  _returnSharpness: 2.5
+  _collisionRadius: 0.35
+  _minDistance: 2
