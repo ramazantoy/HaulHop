@@ -35,3 +35,6 @@ Framework burada yamanmaz; bulunan sorun ya da eksik buraya yazılır, template'
   klavye düzenine duyarlı) Input modülüne aday.
 - **Yeni asmdef + .cs Editor odaksızken yazılınca derlenmiyor (2026-12-02):** `Assets/Game/Editor/Game.Editor.asmdef` ve .cs'leri dışarıdan yazılınca `Game.Editor.dll` hiç oluşmadı (Editor.log "no scripts associated", `.csproj`ta 0 Compile, bir .cs'in importer'ı null); refresh, `ImportAsset`, asmdef taşıma ve GUID referansı işe yaramadı, Editor'u kapatıp açmak çözdü. CLAUDE.md'deki "yeni .cs derlemeye girmez" notuna eklenebilir (yeni asmdef için de geçerli, Editor yeniden başlat).
 - **`capture game_view save_path` `Assets/` altına yazıyor (2026-12-02):** yol proje köküne göre ama `Library/x.png` verince `Assets/Library/x.png` oluştu ve Unity içe aktardı. Öneri: yolu proje köküne göre ya da `Temp/`'e yazsın; şimdilik görüntü alınca silinir.
+- **Hareket eden ses kaynağı yok (2026-12-02):** `ISounds.PlayAt` sabit konumda çalar, `SoundHandle`'da konum yok; araç motoru gibi
+  bir nesneyi izleyen 3D ses yazılamıyor. M4b'de kendi aracın motoru 2D çalar; öbür oyuncunun aracı için gerekli. Öneri:
+  `ISounds.PlayAttached(cue, Transform)` ya da `SoundHandle.SetPosition`.

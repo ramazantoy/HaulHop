@@ -16,6 +16,7 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | `Game.Graphics.md` | Grafik hedefi (DX12, URP Lit, Forward+) |
 | `Game.Network.md` | Mirror ve template kurallarıyla çakışmaları |
 | `Game.Environment.md` | Kanyon ortamı: parkur verisi, durak listesi, terrain + kutu geometri, görünüm, serbest kamera |
+| `Game.Vehicles.md` | Araç fiziği: WheelCollider seçimi, config, laboratuvar sahnesi, M4a/M4b/M5 bölmesi |
 | `Game.Template.md` | Template'e gidenler |
 
 ## Milestone'lar
@@ -26,3 +27,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M1b | Menü ekranlarının el çizimi stili (Krita sprite hattı), sekmeli ayarlar, kayan krediler, Steam avatarı (`Game.UI.md`) | 2026-12-01 |
 | M2 | UI stack (panel push/pop, odak geri yükleme), input modları (Menu/Paused/Gameplay), gamepad ile menü, tuş ipuçları (Xbox/PS4/PS5/klavye, Kenney CC0), ayarlarda Genel sekmesi başa | 2026-12-02 |
 | M3 | Kanyon ortamı: dokuz duraklı parkur (SO veri, kurallar, Rebuild), terrain + greybox, minimal stilize görünüm, serbest kamera (`Game.Environment.md`) | 2026-12-02 |
+| M4a | Araç fiziği laboratuvarı: iki araç (WheelCollider, raycast'e karşı seçildi), takip kamerası, buggy yetenekleri (`Game.Vehicles.md`) | |
