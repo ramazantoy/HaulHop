@@ -21,6 +21,9 @@ namespace HaulHop
         /// <summary>Flying the free camera through the course: the Gameplay map, the cursor locked so the mouse can look around.</summary>
         public static readonly InputMode Fly = new InputMode("fly", CursorState.Locked, "Gameplay");
 
+        /// <summary>Driving with the chase camera: the Gameplay map, the cursor locked so the mouse can look around the vehicle.</summary>
+        public static readonly InputMode Drive = new InputMode("drive", CursorState.Locked, "Gameplay");
+
         public static InputOptions CreateOptions() =>
             new InputOptions { Paused = Paused }
                 .ForState<MenuState>(Menu)
