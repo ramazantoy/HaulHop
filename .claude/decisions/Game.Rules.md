@@ -25,6 +25,6 @@ Oyuna özel kalıcı kurallar. İndeks: `Game.md`.
   - Arayüz UI Toolkit ile (uGUI Canvas yok): UXML + USS, stil yalnız USS'te (inline `style` ve `element.style.*` yok,
     durum USS sınıfıyla), mantık düz C# presenter'da. Metinler UXML'de Localization binding'iyle.
   - Repo açık kaynak olacak: asset yalnız CC0 ya da kendi iş; font OFL olabilir, `OFL.txt` yanında durur. Ücretli paket
-    (Asset Store, Synty) repoya girmez. Üçüncü taraf her şeyin atfı `Assets/Game/Credits.txt`'de.
+    (Asset Store, Synty) repoya girmez. Üçüncü taraf her şeyin atfı `Assets/Game/Credits.txt`'de. Meshy ile üretilen model/doku (kullanıcının hesabında CC0) kendi iş sayılır, repoya girebilir; üretildiği araç `Credits.txt`'e yazılır (2026-12-02, kullanıcı kararı).
 - **Doküman düzeni:** CLAUDE.md ve `Game.md` şişirilmez, pointer görevi görür. Oyun kuralı `Game.Rules.md`'ye, alt sistem
   kararı kendi `Game.<Konu>.md` dosyasına yazılır; ajan yalnız işinin dosyasını okur.
