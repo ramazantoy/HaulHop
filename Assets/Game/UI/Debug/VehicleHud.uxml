@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="VehicleHud.uss" />
+    <ui:VisualElement class="vehicle-hud" picking-mode="Ignore">
+        <ui:Label name="vehicleHudText" class="vehicle-hud__text" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
