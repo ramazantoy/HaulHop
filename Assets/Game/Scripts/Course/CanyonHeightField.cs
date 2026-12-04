@@ -22,6 +22,13 @@ namespace HaulHop.Course
         private const float DarkDepth = 3f;
         private const float DarkNoise = 0.62f;
         private const float RoadEdgeSand = 1f;
+        private const float CragDepth = 1.1f;
+        private const float CragScale = 0.23f;
+        private const float CragFadeIn = 1.5f;
+        private const float TrackHalfWidth = 5f;
+        private const float TrackFade = 3f;
+        private const float TrackWander = 2f;
+        private const float TrackNoiseScale = 0.09f;
 
         private readonly CourseLayout _layout;
         private readonly float _halfWidth;
@@ -62,6 +69,13 @@ namespace HaulHop.Course
 
         public float Height(float x, float z) => Sample(x, z).Height;
 
+        /// <summary>Distance from a point to the road's middle line, seen from above.</summary>
+        public float DistanceToRoad(float x, float z)
+        {
+            Nearest(x, z, out var distance, out _, out _);
+            return distance;
+        }
+
         public TerrainSample Sample(float x, float z)
         {
             Nearest(x, z, out var distance, out var floor, out var carve);
@@ -74,7 +88,10 @@ namespace HaulHop.Course
             }
             else
             {
-                var rise = Mathf.SmoothStep(0f, 1f, (distance - _halfWidth) / WallRun);
+                // The foot of the wall wanders in and out, so it is craggy instead of one smooth face.
+                var beyond = distance - _halfWidth;
+                var crag = (CourseNoise.Value(x * CragScale, z * CragScale, _seed + 53) - 0.5f) * 2f * CragDepth * Mathf.Clamp01(beyond / CragFadeIn);
+                var rise = Mathf.SmoothStep(0f, 1f, (beyond + crag) / WallRun);
                 var cliff = Mathf.Lerp(_layout.WallHeightMin, _layout.WallHeightMax, CourseNoise.Fbm(x * WallNoiseScale, z * WallNoiseScale, _seed));
                 var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 11) - 0.5f) * 2f * WallRoughness;
                 height = floor + Terrace(rise * cliff) + rough * rise;
@@ -90,7 +107,8 @@ namespace HaulHop.Course
             }
 
             var layers = Surface(x, z, distance, height - floor, inCut);
-            return new TerrainSample(height, layers.x, layers.y, layers.z, layers.w);
+            var road = layers.x * Track(x, z, distance);
+            return new TerrainSample(height, layers.x - road, layers.y, layers.z, layers.w, road);
         }
 
         /// <summary>Layer weights (sand, light rock, mid rock, dark rock): sand on the road, rock in bands up the wall, dark in the cuts.</summary>
@@ -103,6 +121,13 @@ namespace HaulHop.Course
             var lightBand = Mathf.FloorToInt(Mathf.Max(0f, above) / TerraceStep) % 2 == 0;
             var plain = rock * (1f - dark);
             return new Vector4(sand, lightBand ? plain : 0f, lightBand ? 0f : plain, rock * dark);
+        }
+
+        /// <summary>How much of the sand here is the driven track: all of it down the middle, with a ragged edge.</summary>
+        private float Track(float x, float z, float distance)
+        {
+            var wander = (CourseNoise.Fbm(x * TrackNoiseScale, z * TrackNoiseScale, _seed + 43) - 0.5f) * 2f * TrackWander;
+            return 1f - Mathf.SmoothStep(0f, 1f, (distance + wander - TrackHalfWidth) / TrackFade);
         }
 
         private static float Terrace(float raw)

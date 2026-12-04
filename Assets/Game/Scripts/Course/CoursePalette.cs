@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace HaulHop.Course
 {
-    /// <summary>The flat-colour materials and terrain layers the course is drawn with.</summary>
+    /// <summary>The materials and terrain layers the course is drawn with.</summary>
     [CreateAssetMenu(menuName = "HaulHop/Course Palette", fileName = "CoursePalette")]
     public sealed class CoursePalette : ScriptableObject
     {
@@ -22,9 +22,13 @@ namespace HaulHop.Course
         [SerializeField] private Material _plateBuggy;
 
         [Header("Terrain")]
-        [SerializeField, Tooltip("In order: sand, light rock, mid rock, dark rock.")]
-        private TerrainLayer[] _terrainLayers = new TerrainLayer[4];
+        [SerializeField, Tooltip("In order: sand, light rock, mid rock, dark rock, road.")]
+        private TerrainLayer[] _terrainLayers = new TerrainLayer[5];
 
+        [SerializeField, Tooltip("Draws the terrain; the builder copies it and gives the copy the terrain's control maps.")]
+        private Material _terrain;
+
+        public Material Terrain => _terrain;
         public Material Checkpoint => _checkpoint;
         public Material PlateTruck => _plateTruck;
         public Material PlateBuggy => _plateBuggy;

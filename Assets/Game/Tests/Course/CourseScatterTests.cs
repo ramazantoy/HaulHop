@@ -1,0 +1,95 @@
+using System.Linq;
+using HaulHop.Course;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HaulHop.Tests.Course
+{
+    public sealed class CourseScatterTests
+    {
+        private static readonly DecorRule Boulders = new DecorRule(4f, 0.5f, 3f, 1f, 4f, 0.5f, 0.3f);
+
+        private CourseLayout _layout;
+        private CanyonHeightField _field;
+
+        [SetUp]
+        public void SetUp()
+        {
+            _layout = CourseLayout.Compute(CourseSpec.Default());
+            _field = new CanyonHeightField(_layout);
+        }
+
+        private DecorPlacement[] Strew(DecorRule rule, int seed = 1) =>
+            CourseScatter.Compute(_layout, _field, new[] { rule }, seed).ToArray();
+
+        [Test]
+        public void NothingReachesFurtherIntoTheRoadThanItsRuleAllows()
+        {
+            var rule = new DecorRule(2f, -4f, 1f, 1f, 4f, 0.5f, 0.3f);
+            var placements = Strew(rule);
+            Assert.That(placements, Is.Not.Empty);
+            foreach (var placement in placements)
+            {
+                var reach = _layout.RoadHalfWidth - (_field.DistanceToRoad(placement.Position.x, placement.Position.z) - placement.Size * 0.5f);
+                Assert.That(reach, Is.LessThanOrEqualTo(rule.Intrusion + 0.001f));
+            }
+        }
+
+        [Test]
+        public void NothingHangsOverACut()
+        {
+            foreach (var placement in Strew(new DecorRule(1f, -1f, 3f, 0.5f, 2f, 2f, 0.3f)))
+            {
+                Assert.That(_layout.Cuts.Any(c => c.Contains(placement.Position.x, placement.Position.z)), Is.False);
+            }
+        }
+
+        [Test]
+        public void NoneHangsOverTheLowSideOfASlope()
+        {
+            foreach (var placement in Strew(Boulders))
+            {
+                var reach = placement.Size * 0.5f * CourseScatter.FootprintShare;
+                var buried = placement.Position.y + Boulders.Sink * placement.Size;
+                foreach (var offset in new[] { Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down })
+                {
+                    var ground = _field.Height(placement.Position.x + offset.x * reach, placement.Position.z + offset.y * reach);
+                    Assert.That(buried, Is.LessThanOrEqualTo(ground + 0.001f));
+                }
+            }
+        }
+
+        [Test]
+        public void SizesStayWithinTheRule()
+        {
+            Assert.That(Strew(Boulders).Select(p => p.Size), Is.All.InRange(Boulders.SizeMin, Boulders.SizeMax));
+        }
+
+        [Test]
+        public void ASparserRuleGivesFewer()
+        {
+            var sparse = Boulders;
+            sparse.Spacing = 16f;
+            Assert.That(Strew(sparse).Length, Is.LessThan(Strew(Boulders).Length / 2));
+        }
+
+        [Test]
+        public void BothSidesOfTheRoadAreDressed()
+        {
+            var sample = _layout.Path.First(s => s.Station < 0);
+            var right = Quaternion.Euler(0f, sample.Yaw, 0f) * Vector3.right;
+            var near = Strew(Boulders).Where(p => Vector2.Distance(new Vector2(p.Position.x, p.Position.z),
+                new Vector2(sample.Position.x, sample.Position.z)) < 30f).ToArray();
+            Assert.That(near.Any(p => Vector3.Dot(p.Position - sample.Position, right) > 0f), Is.True);
+            Assert.That(near.Any(p => Vector3.Dot(p.Position - sample.Position, right) < 0f), Is.True);
+        }
+
+        [Test]
+        public void TheSameSeedGivesTheSamePlacesAndAnotherSeedOthers()
+        {
+            var first = Strew(Boulders).Select(p => p.Position).ToArray();
+            Assert.That(Strew(Boulders).Select(p => p.Position), Is.EqualTo(first));
+            Assert.That(Strew(Boulders, 2).Select(p => p.Position), Is.Not.EqualTo(first));
+        }
+    }
+}

@@ -13,8 +13,8 @@ namespace HaulHop.Course
             for (var i = 0; i < s.BumpCount; i++)
             {
                 var start = FirstBumpZ + i * s.BumpSpacing;
-                b.Slope(start, 0f, start + s.BumpRun, s.BumpHeight, -b.HalfWidth, b.HalfWidth, SlabThickness, CourseSurface.RockLight);
-                b.Slope(start + s.BumpRun, s.BumpHeight, start + 2f * s.BumpRun, 0f, -b.HalfWidth, b.HalfWidth, SlabThickness, CourseSurface.RockLight);
+                b.Slope(start, 0f, start + s.BumpRun, s.BumpHeight, -b.HalfWidth, b.HalfWidth, SlabThickness, CourseSurface.Sand);
+                b.Slope(start + s.BumpRun, s.BumpHeight, start + 2f * s.BumpRun, 0f, -b.HalfWidth, b.HalfWidth, SlabThickness, CourseSurface.Sand);
             }
             b.Checkpoints();
         }

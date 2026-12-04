@@ -36,7 +36,8 @@ namespace HaulHop.Course
             var markers = Group(root.transform, MARKERS);
             foreach (var marker in layout.Markers) CreateMarker(markers, marker, root.Palette);
 
-            CourseTerrainBuilder.Build(root, layout);
+            var field = CourseTerrainBuilder.Build(root, layout);
+            if (field != null && root.Decor != null) CourseDecorBuilder.Build(root, layout, field);
             root.MarkBuilt(layout.Hash);
             return layout;
         }

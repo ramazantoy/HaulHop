@@ -18,6 +18,9 @@ namespace HaulHop.Course
         /// <summary>How far under the floor the terrain sits in a station (m): the slab is the road there.</summary>
         internal const float StationCarve = 0.6f;
 
+        /// <summary>How far under the floor the terrain sits where a station meets the road: a deeper carve would leave a step there.</summary>
+        internal const float SeamCarve = 0.04f;
+
         private readonly int _station;
         private readonly Vector3 _origin;
         private readonly float _yaw;
@@ -145,7 +148,9 @@ namespace HaulHop.Course
             for (var i = 0; i <= count; i++)
             {
                 var z = Mathf.Min(i * step, length);
-                path.Add(Sample(z, step));
+                var sample = Sample(z, step);
+                if (i == 0 || i == count) sample = new PathSample(sample.Position, sample.Yaw, sample.Station, SeamCarve + CarveNearRise(z, step));
+                path.Add(sample);
                 if (i < count) AddRiseSamples(path, z, Mathf.Min((i + 1) * step, length), step);
             }
         }

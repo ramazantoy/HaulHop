@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6f8e3837fd35e4b4994665d684c0b337, type: 3}
+  m_Name: DecorSet
+  m_EditorClassIdentifier: Game::HaulHop.Course.DecorSet
+  _groups:
+  - Name: Foot boulders
+    Meshes:
+    - {fileID: 4300000, guid: 55bdb3f7bd396444ba0b556962abf8eb, type: 2}
+    - {fileID: 4300000, guid: d3c184428f578834db84775b980d0429, type: 2}
+    - {fileID: 4300000, guid: 19bc50353f41012458604d84785d62c1, type: 2}
+    - {fileID: 4300000, guid: e17b42b066c0a5f44b4c4edb051779a0, type: 2}
+    - {fileID: 4300000, guid: 02913ae6c0e14254bb75936f1ae7b688, type: 2}
+    - {fileID: 4300000, guid: 8f404c5a4faa9414f88cc757155cf855, type: 2}
+    Material: {fileID: 2100000, guid: 9d5f29ec8824fcd449eeda40efae0688, type: 2}
+    CastShadows: 1
+    Rule:
+      Spacing: 4
+      OffsetMin: -0.5
+      OffsetMax: 0.5
+      SizeMin: 1
+      SizeMax: 3.4
+      Intrusion: 1.3
+      Sink: 0.08
+  - Name: Foot rubble
+    Meshes:
+    - {fileID: 4300000, guid: 55bdb3f7bd396444ba0b556962abf8eb, type: 2}
+    - {fileID: 4300000, guid: d3c184428f578834db84775b980d0429, type: 2}
+    - {fileID: 4300000, guid: 19bc50353f41012458604d84785d62c1, type: 2}
+    - {fileID: 4300000, guid: e17b42b066c0a5f44b4c4edb051779a0, type: 2}
+    - {fileID: 4300000, guid: 02913ae6c0e14254bb75936f1ae7b688, type: 2}
+    - {fileID: 4300000, guid: 8f404c5a4faa9414f88cc757155cf855, type: 2}
+    Material: {fileID: 2100000, guid: 496f1ee0b79782945a276c8e936a9baf, type: 2}
+    CastShadows: 1
+    Rule:
+      Spacing: 3.2
+      OffsetMin: -0.6
+      OffsetMax: 0.5
+      SizeMin: 0.45
+      SizeMax: 1.2
+      Intrusion: 1.1
+      Sink: 0.2
+  - Name: Rim rocks
+    Meshes:
+    - {fileID: 4300000, guid: 55bdb3f7bd396444ba0b556962abf8eb, type: 2}
+    - {fileID: 4300000, guid: d3c184428f578834db84775b980d0429, type: 2}
+    - {fileID: 4300000, guid: 19bc50353f41012458604d84785d62c1, type: 2}
+    - {fileID: 4300000, guid: e17b42b066c0a5f44b4c4edb051779a0, type: 2}
+    - {fileID: 4300000, guid: 02913ae6c0e14254bb75936f1ae7b688, type: 2}
+    - {fileID: 4300000, guid: 8f404c5a4faa9414f88cc757155cf855, type: 2}
+    Material: {fileID: 2100000, guid: 496f1ee0b79782945a276c8e936a9baf, type: 2}
+    CastShadows: 1
+    Rule:
+      Spacing: 7
+      OffsetMin: 7
+      OffsetMax: 22
+      SizeMin: 1.5
+      SizeMax: 6
+      Intrusion: 0
+      Sink: 0.15
+  - Name: Pebbles
+    Meshes:
+    - {fileID: 4300000, guid: fae480e3d167d6a4b8c20189ca16485b, type: 2}
+    - {fileID: 4300000, guid: 077d963dcf71a0f4891e52b4c271286f, type: 2}
+    - {fileID: 4300000, guid: 8e898f7db68645e45a8444d2d91fb477, type: 2}
+    Material: {fileID: 2100000, guid: cfce71a304655bd4a9e4a7f84d89dfd6, type: 2}
+    CastShadows: 0
+    Rule:
+      Spacing: 1.5
+      OffsetMin: -1.8
+      OffsetMax: 0.3
+      SizeMin: 0.12
+      SizeMax: 0.45
+      Intrusion: 2.2
+      Sink: 0.3

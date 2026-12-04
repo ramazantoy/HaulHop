@@ -28,3 +28,5 @@ MonoBehaviour:
   - {fileID: 8574412962073106934, guid: 2c512639d0a4d384da7742274884522f, type: 2}
   - {fileID: 8574412962073106934, guid: 2128725dd4fbae44e8c363f46d337dd4, type: 2}
   - {fileID: 8574412962073106934, guid: f7ae0dc1f6369ad47a122b1aadc40fe1, type: 2}
+  - {fileID: 8574412962073106934, guid: aa5a8a736cca96f45ba801220261d370, type: 2}
+  _terrain: {fileID: 2100000, guid: ad4fae86eef09bb4eb1318de33fa7823, type: 2}

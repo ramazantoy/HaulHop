@@ -10,8 +10,9 @@ namespace HaulHop.Editor
     {
         private const string MARKERS = "Markers";
 
-        private const StaticEditorFlags StaticFlags = StaticEditorFlags.ContributeGI | StaticEditorFlags.OccluderStatic |
-                                                      StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic |
+        // No ContributeGI: the course is lit in real time, and baking the sky must not lightmap it. No BatchingStatic: the
+        // floor shader places the road's track in the slab's own space, which batching would bake away (the SRP Batcher batches).
+        private const StaticEditorFlags StaticFlags = StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic |
                                                       StaticEditorFlags.ReflectionProbeStatic;
 
         public static CourseLayout Rebuild(CourseRoot root)

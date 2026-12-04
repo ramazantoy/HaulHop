@@ -15,6 +15,9 @@ namespace HaulHop.Course
         [SerializeField, Required, Tooltip("What to build it with.")]
         private CoursePalette _palette;
 
+        [SerializeField, Required, Tooltip("What to dress it with.")]
+        private DecorSet _decor;
+
         [SerializeField, Required, Tooltip("The vehicles the course is checked against.")]
         private VehicleSizes _vehicles;
 
@@ -30,6 +33,7 @@ namespace HaulHop.Course
         public CourseConfig Config => _config;
         public CoursePalette Palette => _palette;
         public VehicleSizes Vehicles => _vehicles;
+        public DecorSet Decor => _decor;
         public TerrainData TerrainData => _terrainData;
 
         /// <summary>True once the children have been built from a config.</summary>

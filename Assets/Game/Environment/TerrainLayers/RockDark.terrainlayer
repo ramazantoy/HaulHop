@@ -7,17 +7,17 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: RockDark
-  m_DiffuseTexture: {fileID: 2800000, guid: d67a9ffceae246849b2f1c0fb097f4c9, type: 3}
-  m_NormalMapTexture: {fileID: 0}
-  m_MaskMapTexture: {fileID: 0}
-  m_TileSize: {x: 24, y: 24}
+  m_DiffuseTexture: {fileID: 2800000, guid: ef664b1694739544ea5dd12211a2fef7, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 6953306027779e14d8b0793098f93be5, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: 3af377e381776c4439277caa966caa4c, type: 3}
+  m_TileSize: {x: 11, y: 11}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
   m_Metallic: 0
-  m_Smoothness: 0.05
+  m_Smoothness: 0.2
   m_NormalScale: 1
   m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
-  m_DiffuseRemapMax: {x: 1, y: 1, z: 1, w: 1}
+  m_DiffuseRemapMax: {x: 1.0151252, y: 0.85454345, z: 0.8729889, w: 1}
   m_MaskMapRemapMin: {x: 0, y: 0, z: 0, w: 0}
-  m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 1}
+  m_MaskMapRemapMax: {x: 0, y: 1, z: 1, w: 0.55}
   m_SmoothnessSource: 1

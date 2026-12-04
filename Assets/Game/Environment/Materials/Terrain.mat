@@ -1,0 +1,109 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Terrain
+  m_Shader: {fileID: 4800000, guid: 207f499d24e5baf489298428f40cfb0c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Albedo0:
+        m_Texture: {fileID: 2800000, guid: c86e6a8ee854b114d9732d64273933e0, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Albedo1:
+        m_Texture: {fileID: 2800000, guid: 12d77136e58feeb4093c67191b9302e6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Albedo2:
+        m_Texture: {fileID: 2800000, guid: 887c5c58867a3c940b2dbd1c8c9211fe, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Albedo3:
+        m_Texture: {fileID: 2800000, guid: ef664b1694739544ea5dd12211a2fef7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Albedo4:
+        m_Texture: {fileID: 2800000, guid: afe0bb8250fc0de47b1b7913ab6e31c6, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Bump0:
+        m_Texture: {fileID: 2800000, guid: e8143f360cb49fd4cb4eb96474111606, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Bump1:
+        m_Texture: {fileID: 2800000, guid: 3c6a8d84582862e4ea363de1b520b5cc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Bump2:
+        m_Texture: {fileID: 2800000, guid: eb57feb65d571944ab910f594b03b39e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Bump3:
+        m_Texture: {fileID: 2800000, guid: 6953306027779e14d8b0793098f93be5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Bump4:
+        m_Texture: {fileID: 2800000, guid: 2ac9ba415951775498fb62f048452e71, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Control0:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Control1:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask0:
+        m_Texture: {fileID: 2800000, guid: 7562ea8b4aa2fc3499cbc3cd64f20d09, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask1:
+        m_Texture: {fileID: 2800000, guid: 37c43b137acc19d49bd567b7dd5769a5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask2:
+        m_Texture: {fileID: 2800000, guid: f3edc8559c9b0df479bfe926a2fbd77b, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask3:
+        m_Texture: {fileID: 2800000, guid: 3af377e381776c4439277caa966caa4c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Mask4:
+        m_Texture: {fileID: 2800000, guid: 69cb1cb8dd93271419ac614962b8c1cf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Macro: 0.35
+    - _NormalStrength: 1
+    - _RoadTileSize: 5
+    - _Smoothness: 0.35
+    m_Colors:
+    - _AreaOrigin: {r: 0, g: 0, b: 1, a: 1}
+    - _TileSizes: {r: 5, g: 9, b: 12, a: 11}
+    - _Tint0: {r: 1.0726674, g: 1.099305, b: 1.0385572, a: 1}
+    - _Tint1: {r: 0.98389715, g: 0.92658764, b: 0.8830671, a: 1}
+    - _Tint2: {r: 1.2133206, g: 0.99620897, b: 0.98103863, a: 1}
+    - _Tint3: {r: 1.0068469, g: 0.93311685, b: 0.94194853, a: 1}
+    - _Tint4: {r: 0.9481855, g: 0.9192093, b: 0.9311223, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
