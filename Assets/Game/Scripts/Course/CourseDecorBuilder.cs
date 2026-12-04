@@ -40,6 +40,10 @@ namespace HaulHop.Course
                 var renderer = go.AddComponent<MeshRenderer>();
                 renderer.sharedMaterial = group.Material;
                 renderer.shadowCastingMode = group.CastShadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                if (group.CullBelow <= 0f) continue;
+                var lods = go.AddComponent<LODGroup>();
+                lods.SetLODs(new[] { new LOD(group.CullBelow, new Renderer[] { renderer }) });
+                lods.RecalculateBounds();
             }
         }
     }

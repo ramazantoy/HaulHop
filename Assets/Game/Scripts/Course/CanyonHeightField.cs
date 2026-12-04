@@ -11,7 +11,6 @@ namespace HaulHop.Course
         /// <summary>How far beyond the road the terrain extends on every side (m).</summary>
         internal const float Margin = 100f;
 
-        private const float WallRun = 5f;
         private const float TerraceStep = 4f;
         private const float TerraceSoftness = 0.1f;
         private const float WallRoughness = 0.6f;
@@ -22,7 +21,7 @@ namespace HaulHop.Course
         private const float DarkDepth = 3f;
         private const float DarkNoise = 0.62f;
         private const float RoadEdgeSand = 1f;
-        private const float CragDepth = 1.1f;
+        private const float CragDepth = 0.4f;
         private const float CragScale = 0.23f;
         private const float CragFadeIn = 1.5f;
         private const float TrackHalfWidth = 5f;
@@ -31,12 +30,14 @@ namespace HaulHop.Course
         private const float TrackNoiseScale = 0.09f;
 
         private readonly CourseLayout _layout;
+        private readonly CanyonWall _wall;
         private readonly float _halfWidth;
         private readonly int _seed;
 
         public CanyonHeightField(CourseLayout layout)
         {
             _layout = layout;
+            _wall = new CanyonWall(layout);
             _halfWidth = layout.RoadHalfWidth;
             _seed = layout.Seed;
 
@@ -76,11 +77,31 @@ namespace HaulHop.Course
             return distance;
         }
 
+        /// <summary>The ground as it is seen: on the road the floor itself, not the terrain sunk under a station's slabs.</summary>
+        internal float SurfaceHeight(float x, float z)
+        {
+            Nearest(x, z, out var distance, out var floor, out _);
+            if (distance > _halfWidth) return Height(x, z);
+            foreach (var cut in _layout.Cuts)
+            {
+                if (cut.Contains(x, z)) return Height(x, z);
+            }
+            return floor;
+        }
+
+        /// <summary>The road's floor height at the nearest point of its middle line.</summary>
+        internal float RoadFloor(float x, float z)
+        {
+            Nearest(x, z, out _, out var floor, out _);
+            return floor;
+        }
+
         public TerrainSample Sample(float x, float z)
         {
             Nearest(x, z, out var distance, out var floor, out var carve);
 
             float height;
+            var recess = 0f;
             if (distance <= _halfWidth)
             {
                 var fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_halfWidth - EdgeBlend, _halfWidth, distance));
@@ -91,7 +112,9 @@ namespace HaulHop.Course
                 // The foot of the wall wanders in and out, so it is craggy instead of one smooth face.
                 var beyond = distance - _halfWidth;
                 var crag = (CourseNoise.Value(x * CragScale, z * CragScale, _seed + 53) - 0.5f) * 2f * CragDepth * Mathf.Clamp01(beyond / CragFadeIn);
-                var rise = Mathf.SmoothStep(0f, 1f, (beyond + crag) / WallRun);
+                var openness = _wall.Openness(x, z);
+                recess = _wall.Recess(x, z, openness);
+                var rise = _wall.Rise(x, z, beyond + crag - recess, openness);
                 var cliff = Mathf.Lerp(_layout.WallHeightMin, _layout.WallHeightMax, CourseNoise.Fbm(x * WallNoiseScale, z * WallNoiseScale, _seed));
                 var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 11) - 0.5f) * 2f * WallRoughness;
                 height = floor + Terrace(rise * cliff) + rough * rise;
@@ -106,7 +129,7 @@ namespace HaulHop.Course
                 inCut = true;
             }
 
-            var layers = Surface(x, z, distance, height - floor, inCut);
+            var layers = Surface(x, z, distance - recess, height - floor, inCut);
             var road = layers.x * Track(x, z, distance);
             return new TerrainSample(height, layers.x - road, layers.y, layers.z, layers.w, road);
         }

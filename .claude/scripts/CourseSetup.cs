@@ -23,7 +23,7 @@ public static class ClaudeCourseSetup
 
         var sand = Surface("Sand", "#AD8759");
         var road = Surface("Road", "#866044");
-        var rockLight = Surface("RockLight", "#CC8D5C");
+        var rockLight = Surface("RockLight", "#BC7D50");
         var rockMid = Surface("RockMid", "#AA5532");
         var rockDark = Surface("RockDark", "#633D2C");
         var wood = Surface("Wood", "#8C603C");
@@ -237,20 +237,50 @@ public static class ClaudeCourseSetup
         var pebbles = new Mesh[3];
         for (var i = 0; i < pebbles.Length; i++) pebbles[i] = RockMesh($"{Folder}/Art/Rocks/Pebble{i + 1}.asset", 211 + i * 13, 1);
 
+        var boulder = Model(Folder + "/Art/Rocks/Boulder01.fbx");
+        var buttress = Model(Folder + "/Art/Rocks/Buttress01.fbx");
+        var outcrop = Model(Folder + "/Art/Rocks/Outcrop01.fbx");
+        var spire = Model(Folder + "/Art/Rocks/Spire01.fbx");
+        var rockfall = Model(Folder + "/Art/Rocks/Rockfall01.fbx");
+        var shrub = Model(Folder + "/Art/Plants/Shrub01.fbx");
+        var deadTree = Model(Folder + "/Art/Plants/DeadTree01.fbx");
+        var juniper = Model(Folder + "/Art/Plants/Juniper01.fbx");
+        var tuft = TuftMesh(Folder + "/Art/Plants/GrassTuft.asset", 5);
+
+        var shrubLook = Plant("Shrub", "Shrub01", new Color(1f, 0.97f, 0.9f));
+        var deadLook = Plant("DeadTree", "DeadTree01", new Color(0.82f, 0.68f, 0.55f));
+        var juniperLook = Plant("Juniper", "Juniper01", Color.white);
+        var straw = Mat("DryGrass", "#8A8042", 0.05f);
+        straw.SetFloat("_Cull", 0f);
+        straw.doubleSidedGI = true;
+        Save(straw);
+
         var set = Load<DecorSet>(Folder + "/DecorSet.asset", CreateInstance<DecorSet>);
         var so = new SerializedObject(set);
         var groups = so.FindProperty("_groups");
-        groups.arraySize = 4;
-        Group(groups, 0, "Foot boulders", rocks, mid, true, new DecorRule(4f, -0.5f, 0.5f, 1f, 3.4f, 1.3f, 0.08f));
-        Group(groups, 1, "Foot rubble", rocks, light, true, new DecorRule(3.2f, -0.6f, 0.5f, 0.45f, 1.2f, 1.1f, 0.2f));
-        Group(groups, 2, "Rim rocks", rocks, light, true, new DecorRule(7f, 7f, 22f, 1.5f, 6f, 0f, 0.15f));
-        Group(groups, 3, "Pebbles", pebbles, dark, false, new DecorRule(1.5f, -1.8f, 0.3f, 0.12f, 0.45f, 2.2f, 0.3f));
+        groups.arraySize = 15;
+        Group(groups, 0, "Foot boulders", new[] { boulder }, mid, true, new DecorRule(5f, -0.8f, 0.2f, 1.4f, 3.6f, 1.6f, -0.2f), 0.008f);
+        Group(groups, 1, "Foot rubble", rocks, light, true, new DecorRule(3.2f, -0.6f, 0.5f, 0.45f, 1.2f, 1.1f, 0.2f), 0.008f);
+        Group(groups, 2, "Rim rocks", rocks, light, true, new DecorRule(7f, 14f, 30f, 1.5f, 6f, 0f, 0.15f), 0.008f);
+        Group(groups, 3, "Pebbles", pebbles, dark, false, new DecorRule(1.5f, -1.8f, 0.3f, 0.12f, 0.45f, 2.2f, 0.3f), 0.01f);
+        Group(groups, 4, "Scree", new[] { boulder, rocks[1], rocks[4] }, mid, true, new DecorRule(4.5f, 0.8f, 4.5f, 0.8f, 3.2f, 0.4f, 0f, false, 2.5f), 0.008f);
+        Group(groups, 5, "Buttresses", new[] { buttress }, mid, true, new DecorRule(18f, 2f, 7f, 7f, 13f, 1.5f, Seated(1f, 0.14f), true, 1.5f), 0f);
+        Group(groups, 6, "Outcrops", new[] { outcrop }, mid, true, new DecorRule(15f, 1.5f, 6f, 4f, 8f, 1.5f, Seated(0.61f, 0.12f), false, 1.5f), 0f);
+        Group(groups, 7, "Spires", new[] { spire }, light, true, new DecorRule(32f, 18f, 42f, 9f, 18f, 0f, Seated(1f, 0.1f), true), 0f);
+        Group(groups, 8, "Rockfalls", new[] { rockfall }, mid, true, new DecorRule(27f, 0.4f, 3f, 3f, 6f, 1.4f, Seated(0.38f, 0.06f)), 0.008f);
+        Group(groups, 9, "Road shrubs", new[] { shrub }, shrubLook, true, new DecorRule(4.5f, -1.3f, 1.2f, 0.9f, 2.2f, 1.9f, Seated(0.77f, 0.1f), true), 0.012f);
+        Group(groups, 10, "Rim shrubs", new[] { shrub }, shrubLook, false, new DecorRule(6f, 9f, 40f, 1.4f, 3.2f, 0f, Seated(0.77f, 0.15f), true), 0.012f);
+        Group(groups, 11, "Dead trees", new[] { deadTree }, deadLook, true, new DecorRule(30f, -0.6f, 1.8f, 3.5f, 6.5f, 1.8f, Seated(1f, 0.04f), true), 0.012f);
+        Group(groups, 12, "Junipers", new[] { juniper }, juniperLook, true, new DecorRule(22f, -0.4f, 2.2f, 2.8f, 5f, 1.8f, Seated(1f, 0.14f), true), 0.012f);
+        Group(groups, 13, "Rim junipers", new[] { juniper }, juniperLook, true, new DecorRule(11f, 10f, 36f, 3f, 6f, 0f, Seated(1f, 0.16f), true), 0.012f);
+        Group(groups, 14, "Grass tufts", new[] { tuft }, straw, false, new DecorRule(1.5f, -2.8f, 0.8f, 0.5f, 1.1f, 3.4f, Seated(1f, 0.08f), true), 0.012f);
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(set);
         AssetDatabase.SaveAssetIfDirty(set);
     }
 
-    private static void Group(SerializedProperty groups, int index, string name, Mesh[] meshes, Material material, bool shadows, DecorRule rule)
+    private static void Group(SerializedProperty groups, int index, string name, Mesh[] meshes, Material material, bool shadows, DecorRule rule,
+        float cullBelow)
     {
         var group = groups.GetArrayElementAtIndex(index);
         group.FindPropertyRelative("Name").stringValue = name;
@@ -259,6 +289,7 @@ public static class ClaudeCourseSetup
         for (var i = 0; i < meshes.Length; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = meshes[i];
         group.FindPropertyRelative("Material").objectReferenceValue = material;
         group.FindPropertyRelative("CastShadows").boolValue = shadows;
+        group.FindPropertyRelative("CullBelow").floatValue = cullBelow;
         var target = group.FindPropertyRelative("Rule");
         target.FindPropertyRelative("Spacing").floatValue = rule.Spacing;
         target.FindPropertyRelative("OffsetMin").floatValue = rule.OffsetMin;
@@ -267,6 +298,92 @@ public static class ClaudeCourseSetup
         target.FindPropertyRelative("SizeMax").floatValue = rule.SizeMax;
         target.FindPropertyRelative("Intrusion").floatValue = rule.Intrusion;
         target.FindPropertyRelative("Sink").floatValue = rule.Sink;
+        target.FindPropertyRelative("Upright").boolValue = rule.Upright;
+        target.FindPropertyRelative("MaxClimb").floatValue = rule.MaxClimb;
+    }
+
+    /// <summary>How a rule seats a model of this height (share of its longest side, pivot in the middle) with this much buried.</summary>
+    private static float Seated(float height, float buried) => buried - height * 0.5f;
+
+    private static Material Plant(string name, string texture, Color tint)
+    {
+        var path = $"{Folder}/Art/Plants/{texture}_BaseColor.png";
+        var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+        if (importer == null) throw new FileNotFoundException("Plant texture missing.", path);
+        if (importer.maxTextureSize != 1024)
+        {
+            importer.maxTextureSize = 1024;
+            importer.SaveAndReimport();
+        }
+        var material = MaterialAt(name, "Universal Render Pipeline/Lit");
+        material.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
+        material.SetColor("_BaseColor", tint);
+        material.SetFloat("_Smoothness", 0.05f);
+        material.SetFloat("_Cull", 0f);
+        material.doubleSidedGI = true;
+        return Save(material);
+    }
+
+    /// <summary>A clump of dry grass one metre high: thin bent blades fanning out from the middle of the ground.</summary>
+    private static Mesh TuftMesh(string path, int seed)
+    {
+        const int blades = 26;
+        var random = new System.Random(seed);
+        float Next() => (float)random.NextDouble();
+        var vertices = new Vector3[blades * 5];
+        var normals = new Vector3[blades * 5];
+        var indices = new int[blades * 9];
+        for (var i = 0; i < blades; i++)
+        {
+            var outward = Quaternion.Euler(0f, Next() * 360f, 0f) * Vector3.forward;
+            var side = Vector3.Cross(Vector3.up, outward) * 0.025f;
+            var foot = outward * (Next() * 0.16f) + Vector3.down * 0.5f;
+            var height = 0.5f + 0.5f * Next();
+            var lean = 0.15f + 0.4f * Next();
+            var knee = foot + Vector3.up * (height * 0.65f) + outward * (lean * 0.35f);
+            var tip = foot + Vector3.up * height + outward * lean;
+            var v = i * 5;
+            vertices[v] = foot - side;
+            vertices[v + 1] = foot + side;
+            vertices[v + 2] = knee - side * 0.7f;
+            vertices[v + 3] = knee + side * 0.7f;
+            vertices[v + 4] = tip;
+            for (var k = 0; k < 5; k++) normals[v + k] = (Vector3.up * 2f + outward).normalized;
+            new[] { v, v + 2, v + 1, v + 1, v + 2, v + 3, v + 2, v + 4, v + 3 }.CopyTo(indices, i * 9);
+        }
+        var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        var isNew = mesh == null;
+        if (isNew) mesh = new Mesh();
+        mesh.Clear();
+        mesh.vertices = vertices;
+        mesh.normals = normals;
+        mesh.triangles = indices;
+        mesh.RecalculateBounds();
+        mesh.name = Path.GetFileNameWithoutExtension(path);
+        if (isNew) AssetDatabase.CreateAsset(mesh, path);
+        EditorUtility.SetDirty(mesh);
+        AssetDatabase.SaveAssetIfDirty(mesh);
+        return mesh;
+    }
+
+    /// <summary>A model's mesh, imported so it is one metre at its longest, like the generated rocks the rules size.</summary>
+    private static Mesh Model(string path)
+    {
+        var importer = (ModelImporter)AssetImporter.GetAtPath(path);
+        if (importer == null) throw new FileNotFoundException("Model missing.", path);
+        var mesh = AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshFilter>().sharedMesh;
+        var size = mesh.bounds.size;
+        var longest = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+        if (Mathf.Abs(longest - 1f) < 0.001f && importer.materialImportMode == ModelImporterMaterialImportMode.None && importer.generateMeshLods) return mesh;
+        importer.globalScale /= longest;
+        importer.materialImportMode = ModelImporterMaterialImportMode.None;
+        importer.importAnimation = false;
+        importer.animationType = ModelImporterAnimationType.None;
+        importer.importCameras = false;
+        importer.importLights = false;
+        importer.generateMeshLods = true;
+        importer.SaveAndReimport();
+        return AssetDatabase.LoadAssetAtPath<GameObject>(path).GetComponentInChildren<MeshFilter>().sharedMesh;
     }
 
     /// <summary>

@@ -11,6 +11,7 @@ namespace HaulHop.Course
     {
         private const float SpacingJitter = 0.5f;
         private const float MaxTilt = 12f;
+        private const float UprightTilt = 3f;
         private const float MinSpacing = 0.5f;
 
         /// <summary>How far from its middle, as a share of its radius, the ground under a decoration is felt out.</summary>
@@ -48,12 +49,15 @@ namespace HaulHop.Course
                     var small = Next(random);
                     var size = Mathf.Lerp(rule.SizeMin, rule.SizeMax, small * small);
                     var point = from + along * t + right * (side * offset);
-                    var rotation = Quaternion.Euler((Next(random) - 0.5f) * 2f * MaxTilt, Next(random) * 360f, (Next(random) - 0.5f) * 2f * MaxTilt);
+                    var tilt = rule.Upright ? UprightTilt : MaxTilt;
+                    var rotation = Quaternion.Euler((Next(random) - 0.5f) * 2f * tilt, Next(random) * 360f, (Next(random) - 0.5f) * 2f * tilt);
                     var variant = random.Next(1024);
                     next += spacing * (1f + (Next(random) - 0.5f) * 2f * SpacingJitter);
 
                     if (!Fits(layout, field, rule, point.x, point.z, size)) continue;
-                    var position = new Vector3(point.x, Ground(field, point.x, point.z, size) - rule.Sink * size, point.z);
+                    var ground = Ground(field, point.x, point.z, size);
+                    if (rule.MaxClimb > 0f && ground - field.RoadFloor(point.x, point.z) > rule.MaxClimb) continue;
+                    var position = new Vector3(point.x, ground - rule.Sink * size, point.z);
                     into.Add(new DecorPlacement(index, variant, position, rotation, size));
                 }
                 travelled += length;
@@ -64,6 +68,13 @@ namespace HaulHop.Course
         {
             var radius = size * 0.5f;
             if (field.DistanceToRoad(x, z) - radius < layout.RoadHalfWidth - rule.Intrusion) return false;
+            foreach (var marker in layout.Markers)
+            {
+                var keep = Mathf.Max(marker.Radius, Mathf.Max(marker.Size.x, marker.Size.z) * 0.5f) + radius;
+                var dx = x - marker.Position.x;
+                var dz = z - marker.Position.z;
+                if (dx * dx + dz * dz < keep * keep) return false;
+            }
             foreach (var cut in layout.Cuts)
             {
                 var local = cut.ToLocal(x, z);
@@ -76,11 +87,11 @@ namespace HaulHop.Course
         private static float Ground(CanyonHeightField field, float x, float z, float size)
         {
             var reach = size * 0.5f * FootprintShare;
-            var low = field.Height(x, z);
-            low = Mathf.Min(low, field.Height(x - reach, z));
-            low = Mathf.Min(low, field.Height(x + reach, z));
-            low = Mathf.Min(low, field.Height(x, z - reach));
-            return Mathf.Min(low, field.Height(x, z + reach));
+            var low = field.SurfaceHeight(x, z);
+            low = Mathf.Min(low, field.SurfaceHeight(x - reach, z));
+            low = Mathf.Min(low, field.SurfaceHeight(x + reach, z));
+            low = Mathf.Min(low, field.SurfaceHeight(x, z - reach));
+            return Mathf.Min(low, field.SurfaceHeight(x, z + reach));
         }
 
         private static float Next(System.Random random) => (float)random.NextDouble();

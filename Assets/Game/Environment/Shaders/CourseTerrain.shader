@@ -157,7 +157,11 @@ Shader "HaulHop/Course Terrain"
             i.dx = ddx(positionWS);
             i.dy = ddy(positionWS);
             i.normal = normalWS;
-            i.weights = TriplanarWeights(normalWS);
+            // The projection follows the triangle's own slope: the smoothed vertex normal at the foot of a wall still points
+            // half upwards, and projecting from above there drags the texture into streaks down the face.
+            float3 face = normalize(cross(i.dy, i.dx));
+            face *= dot(face, normalWS) < 0 ? -1 : 1;
+            i.weights = TriplanarWeights(normalize(lerp(normalWS, face, 0.75)));
 
             TerrainSurface s = (TerrainSurface)0;
             AddLayer(s, _Albedo0, _Bump0, _Mask0, _Tint0.rgb, _TileSizes.x, first.r, i);

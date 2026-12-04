@@ -15,22 +15,20 @@ MonoBehaviour:
   _groups:
   - Name: Foot boulders
     Meshes:
-    - {fileID: 4300000, guid: 55bdb3f7bd396444ba0b556962abf8eb, type: 2}
-    - {fileID: 4300000, guid: d3c184428f578834db84775b980d0429, type: 2}
-    - {fileID: 4300000, guid: 19bc50353f41012458604d84785d62c1, type: 2}
-    - {fileID: 4300000, guid: e17b42b066c0a5f44b4c4edb051779a0, type: 2}
-    - {fileID: 4300000, guid: 02913ae6c0e14254bb75936f1ae7b688, type: 2}
-    - {fileID: 4300000, guid: 8f404c5a4faa9414f88cc757155cf855, type: 2}
+    - {fileID: -8524547844719368960, guid: 6ec0252258550f84b8e41ecd457ee36d, type: 3}
     Material: {fileID: 2100000, guid: 9d5f29ec8824fcd449eeda40efae0688, type: 2}
     CastShadows: 1
+    CullBelow: 0.008
     Rule:
-      Spacing: 4
-      OffsetMin: -0.5
-      OffsetMax: 0.5
-      SizeMin: 1
-      SizeMax: 3.4
-      Intrusion: 1.3
-      Sink: 0.08
+      Spacing: 5
+      OffsetMin: -0.8
+      OffsetMax: 0.2
+      SizeMin: 1.4
+      SizeMax: 3.6
+      Intrusion: 1.6
+      Sink: -0.2
+      Upright: 0
+      MaxClimb: 0
   - Name: Foot rubble
     Meshes:
     - {fileID: 4300000, guid: 55bdb3f7bd396444ba0b556962abf8eb, type: 2}
@@ -41,6 +39,7 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 8f404c5a4faa9414f88cc757155cf855, type: 2}
     Material: {fileID: 2100000, guid: 496f1ee0b79782945a276c8e936a9baf, type: 2}
     CastShadows: 1
+    CullBelow: 0.008
     Rule:
       Spacing: 3.2
       OffsetMin: -0.6
@@ -49,6 +48,8 @@ MonoBehaviour:
       SizeMax: 1.2
       Intrusion: 1.1
       Sink: 0.2
+      Upright: 0
+      MaxClimb: 0
   - Name: Rim rocks
     Meshes:
     - {fileID: 4300000, guid: 55bdb3f7bd396444ba0b556962abf8eb, type: 2}
@@ -59,14 +60,17 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 8f404c5a4faa9414f88cc757155cf855, type: 2}
     Material: {fileID: 2100000, guid: 496f1ee0b79782945a276c8e936a9baf, type: 2}
     CastShadows: 1
+    CullBelow: 0.008
     Rule:
       Spacing: 7
-      OffsetMin: 7
-      OffsetMax: 22
+      OffsetMin: 14
+      OffsetMax: 30
       SizeMin: 1.5
       SizeMax: 6
       Intrusion: 0
       Sink: 0.15
+      Upright: 0
+      MaxClimb: 0
   - Name: Pebbles
     Meshes:
     - {fileID: 4300000, guid: fae480e3d167d6a4b8c20189ca16485b, type: 2}
@@ -74,6 +78,7 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 8e898f7db68645e45a8444d2d91fb477, type: 2}
     Material: {fileID: 2100000, guid: cfce71a304655bd4a9e4a7f84d89dfd6, type: 2}
     CastShadows: 0
+    CullBelow: 0.01
     Rule:
       Spacing: 1.5
       OffsetMin: -1.8
@@ -82,3 +87,183 @@ MonoBehaviour:
       SizeMax: 0.45
       Intrusion: 2.2
       Sink: 0.3
+      Upright: 0
+      MaxClimb: 0
+  - Name: Scree
+    Meshes:
+    - {fileID: -8524547844719368960, guid: 6ec0252258550f84b8e41ecd457ee36d, type: 3}
+    - {fileID: 4300000, guid: d3c184428f578834db84775b980d0429, type: 2}
+    - {fileID: 4300000, guid: 02913ae6c0e14254bb75936f1ae7b688, type: 2}
+    Material: {fileID: 2100000, guid: 9d5f29ec8824fcd449eeda40efae0688, type: 2}
+    CastShadows: 1
+    CullBelow: 0.008
+    Rule:
+      Spacing: 4.5
+      OffsetMin: 0.8
+      OffsetMax: 4.5
+      SizeMin: 0.8
+      SizeMax: 3.2
+      Intrusion: 0.4
+      Sink: 0
+      Upright: 0
+      MaxClimb: 2.5
+  - Name: Buttresses
+    Meshes:
+    - {fileID: -8524547844719368960, guid: 8925fb8561ecff94b8cb659ce4da5a5b, type: 3}
+    Material: {fileID: 2100000, guid: 9d5f29ec8824fcd449eeda40efae0688, type: 2}
+    CastShadows: 1
+    CullBelow: 0
+    Rule:
+      Spacing: 18
+      OffsetMin: 2
+      OffsetMax: 7
+      SizeMin: 7
+      SizeMax: 13
+      Intrusion: 1.5
+      Sink: -0.36
+      Upright: 1
+      MaxClimb: 1.5
+  - Name: Outcrops
+    Meshes:
+    - {fileID: -8524547844719368960, guid: 5286a4bc3fdcb8441b54cc6f326bb26b, type: 3}
+    Material: {fileID: 2100000, guid: 9d5f29ec8824fcd449eeda40efae0688, type: 2}
+    CastShadows: 1
+    CullBelow: 0
+    Rule:
+      Spacing: 15
+      OffsetMin: 1.5
+      OffsetMax: 6
+      SizeMin: 4
+      SizeMax: 8
+      Intrusion: 1.5
+      Sink: -0.185
+      Upright: 0
+      MaxClimb: 1.5
+  - Name: Spires
+    Meshes:
+    - {fileID: -8524547844719368960, guid: 014d8af40fe80064698a7cd0f2e2a052, type: 3}
+    Material: {fileID: 2100000, guid: 496f1ee0b79782945a276c8e936a9baf, type: 2}
+    CastShadows: 1
+    CullBelow: 0
+    Rule:
+      Spacing: 32
+      OffsetMin: 18
+      OffsetMax: 42
+      SizeMin: 9
+      SizeMax: 18
+      Intrusion: 0
+      Sink: -0.4
+      Upright: 1
+      MaxClimb: 0
+  - Name: Rockfalls
+    Meshes:
+    - {fileID: -8524547844719368960, guid: 6a3ad1e52c915164f82b5d63c67f305d, type: 3}
+    Material: {fileID: 2100000, guid: 9d5f29ec8824fcd449eeda40efae0688, type: 2}
+    CastShadows: 1
+    CullBelow: 0.008
+    Rule:
+      Spacing: 27
+      OffsetMin: 0.4
+      OffsetMax: 3
+      SizeMin: 3
+      SizeMax: 6
+      Intrusion: 1.4
+      Sink: -0.13
+      Upright: 0
+      MaxClimb: 0
+  - Name: Road shrubs
+    Meshes:
+    - {fileID: 5461320835613783329, guid: 56f28e83396c6ac4ca819b583cdb24ce, type: 3}
+    Material: {fileID: 2100000, guid: 5262fd1019e2c954894334eb68349176, type: 2}
+    CastShadows: 1
+    CullBelow: 0.012
+    Rule:
+      Spacing: 4.5
+      OffsetMin: -1.3
+      OffsetMax: 1.2
+      SizeMin: 0.9
+      SizeMax: 2.2
+      Intrusion: 1.9
+      Sink: -0.285
+      Upright: 1
+      MaxClimb: 0
+  - Name: Rim shrubs
+    Meshes:
+    - {fileID: 5461320835613783329, guid: 56f28e83396c6ac4ca819b583cdb24ce, type: 3}
+    Material: {fileID: 2100000, guid: 5262fd1019e2c954894334eb68349176, type: 2}
+    CastShadows: 0
+    CullBelow: 0.012
+    Rule:
+      Spacing: 6
+      OffsetMin: 9
+      OffsetMax: 40
+      SizeMin: 1.4
+      SizeMax: 3.2
+      Intrusion: 0
+      Sink: -0.23499998
+      Upright: 1
+      MaxClimb: 0
+  - Name: Dead trees
+    Meshes:
+    - {fileID: 5461320835613783329, guid: b4679eca94a94fa4c8e204a8daccb3fa, type: 3}
+    Material: {fileID: 2100000, guid: 5ffb5156c294bea4691233d8e6948b78, type: 2}
+    CastShadows: 1
+    CullBelow: 0.012
+    Rule:
+      Spacing: 30
+      OffsetMin: -0.6
+      OffsetMax: 1.8
+      SizeMin: 3.5
+      SizeMax: 6.5
+      Intrusion: 1.8
+      Sink: -0.46
+      Upright: 1
+      MaxClimb: 0
+  - Name: Junipers
+    Meshes:
+    - {fileID: 5461320835613783329, guid: 862a860a13ab57440aef44cb742f561d, type: 3}
+    Material: {fileID: 2100000, guid: a43600c83fbd0124d851bb38e2a64b5e, type: 2}
+    CastShadows: 1
+    CullBelow: 0.012
+    Rule:
+      Spacing: 22
+      OffsetMin: -0.4
+      OffsetMax: 2.2
+      SizeMin: 2.8
+      SizeMax: 5
+      Intrusion: 1.8
+      Sink: -0.36
+      Upright: 1
+      MaxClimb: 0
+  - Name: Rim junipers
+    Meshes:
+    - {fileID: 5461320835613783329, guid: 862a860a13ab57440aef44cb742f561d, type: 3}
+    Material: {fileID: 2100000, guid: a43600c83fbd0124d851bb38e2a64b5e, type: 2}
+    CastShadows: 1
+    CullBelow: 0.012
+    Rule:
+      Spacing: 11
+      OffsetMin: 10
+      OffsetMax: 36
+      SizeMin: 3
+      SizeMax: 6
+      Intrusion: 0
+      Sink: -0.34
+      Upright: 1
+      MaxClimb: 0
+  - Name: Grass tufts
+    Meshes:
+    - {fileID: 4300000, guid: 6b5b8e1f2c2543f4d8ae8fad0cab680e, type: 2}
+    Material: {fileID: 2100000, guid: 286d4c6df61d97c4d97bd2a19f2334d3, type: 2}
+    CastShadows: 0
+    CullBelow: 0.012
+    Rule:
+      Spacing: 1.5
+      OffsetMin: -2.8
+      OffsetMax: 0.8
+      SizeMin: 0.5
+      SizeMax: 1.1
+      Intrusion: 3.4
+      Sink: -0.42000002
+      Upright: 1
+      MaxClimb: 0

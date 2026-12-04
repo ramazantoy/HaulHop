@@ -226,7 +226,7 @@ public static class ClaudeGameplaySceneSetup
         tonemapping.mode.Override(TonemappingMode.ACES);
 
         var colors = AddTo<ColorAdjustments>(profile);
-        colors.postExposure.Override(-0.05f);
+        colors.postExposure.Override(-0.3f);
         colors.contrast.Override(0f);
         colors.saturation.Override(-4f);
 

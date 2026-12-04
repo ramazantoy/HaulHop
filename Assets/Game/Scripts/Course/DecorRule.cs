@@ -25,10 +25,17 @@ namespace HaulHop.Course
         [Tooltip("How far into the road one may reach (m). The decoration has no colliders.")]
         public float Intrusion;
 
-        [Tooltip("How deep it is buried, as a share of its size.")]
+        [Tooltip("How far its middle sits under the ground, as a share of its size; negative lifts it.")]
         public float Sink;
 
-        public DecorRule(float spacing, float offsetMin, float offsetMax, float sizeMin, float sizeMax, float intrusion, float sink)
+        [Tooltip("Hardly leans: for trees and tall rocks.")]
+        public bool Upright;
+
+        [Tooltip("Highest above the road's floor it may stand (m), so big shapes are not perched on ledges; 0 is no limit.")]
+        public float MaxClimb;
+
+        public DecorRule(float spacing, float offsetMin, float offsetMax, float sizeMin, float sizeMax, float intrusion, float sink,
+            bool upright = false, float maxClimb = 0f)
         {
             Spacing = spacing;
             OffsetMin = offsetMin;
@@ -37,6 +44,8 @@ namespace HaulHop.Course
             SizeMax = sizeMax;
             Intrusion = intrusion;
             Sink = sink;
+            Upright = upright;
+            MaxClimb = maxClimb;
         }
     }
 }

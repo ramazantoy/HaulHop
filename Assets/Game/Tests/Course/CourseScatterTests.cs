@@ -53,10 +53,57 @@ namespace HaulHop.Tests.Course
                 var buried = placement.Position.y + Boulders.Sink * placement.Size;
                 foreach (var offset in new[] { Vector2.zero, Vector2.left, Vector2.right, Vector2.up, Vector2.down })
                 {
-                    var ground = _field.Height(placement.Position.x + offset.x * reach, placement.Position.z + offset.y * reach);
+                    var ground = _field.SurfaceHeight(placement.Position.x + offset.x * reach, placement.Position.z + offset.y * reach);
                     Assert.That(buried, Is.LessThanOrEqualTo(ground + 0.001f));
                 }
             }
+        }
+
+        [Test]
+        public void AnUprightRuleHardlyLeans()
+        {
+            var rule = Boulders;
+            rule.Upright = true;
+            Assert.That(Strew(rule).Select(p => Vector3.Angle(p.Rotation * Vector3.up, Vector3.up)), Is.All.LessThan(5f));
+            Assert.That(Strew(Boulders).Max(p => Vector3.Angle(p.Rotation * Vector3.up, Vector3.up)), Is.GreaterThan(5f));
+        }
+
+        [Test]
+        public void AClimbLimitKeepsShapesNearTheRoadsFloor()
+        {
+            var rule = new DecorRule(3f, 4f, 20f, 1f, 2f, 0f, 0f, false, 2f);
+            var free = rule;
+            free.MaxClimb = 0f;
+            var limited = Strew(rule);
+            Assert.That(limited, Is.Not.Empty);
+            Assert.That(limited.Length, Is.LessThan(Strew(free).Length));
+            foreach (var placement in limited)
+            {
+                Assert.That(placement.Position.y - _field.RoadFloor(placement.Position.x, placement.Position.z), Is.LessThanOrEqualTo(2.001f));
+            }
+        }
+
+        [Test]
+        public void NothingStandsOnAMarker()
+        {
+            var placements = Strew(new DecorRule(0.5f, -12f, 0f, 0.5f, 1.5f, 14f, 0f));
+            Assert.That(placements, Is.Not.Empty);
+            foreach (var marker in _layout.Markers)
+            {
+                var keep = Mathf.Max(marker.Radius, Mathf.Max(marker.Size.x, marker.Size.z) * 0.5f);
+                foreach (var placement in placements)
+                {
+                    var apart = Vector2.Distance(new Vector2(placement.Position.x, placement.Position.z), new Vector2(marker.Position.x, marker.Position.z));
+                    Assert.That(apart, Is.GreaterThanOrEqualTo(keep + placement.Size * 0.5f - 0.001f));
+                }
+            }
+        }
+
+        [Test]
+        public void AStationFloorIsGroundToStandOnNotTheTerrainSunkUnderIt()
+        {
+            var middle = CourseTestHelper.World(_layout, 1, 0f, 0f, 20f);
+            Assert.That(_field.SurfaceHeight(middle.x, middle.z), Is.EqualTo(middle.y).Within(0.01f));
         }
 
         [Test]
