@@ -3,8 +3,8 @@ using UnityEngine;
 namespace HaulHop.Course
 {
     /// <summary>
-    /// The size of the two vehicles the course is measured against. Placeholders from the prototype until the vehicles exist;
-    /// the vehicle milestone sets them from the real models, and <see cref="CourseRules"/> then says what no longer fits.
+    /// The size of the two vehicles the course is measured against, taken from their models: height from the ground to the
+    /// highest part, length of what stands on the ground (the folded crane reaches past the truck's nose, above head height).
     /// </summary>
     [CreateAssetMenu(menuName = "HaulHop/Vehicle Sizes", fileName = "VehicleSizes")]
     public sealed class VehicleSizes : ScriptableObject

@@ -1,4 +1,4 @@
-// Builds the vehicle lab: vehicle configs and materials, then the VehicleLab scene with its test ground, both vehicles,
+// Builds the vehicle lab: vehicle configs, then the VehicleLab scene with its test ground, both vehicle prefabs,
 // camera, light, volume, debug display and scope. Configs that already exist keep their tuned numbers; the scene is rebuilt.
 // Run: unity command script run --file .claude/scripts/VehicleLabSetup.cs --entry ClaudeVehicleLabSetup.Run --timeout 300
 using HaulHop.VehicleLab;
@@ -21,15 +21,10 @@ public static class ClaudeVehicleLabSetup
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         // Assets after the scene: opening a scene unloads assets nothing references.
-        var truckConfig = TruckConfig();
-        var buggyConfig = BuggyConfig();
-        var abilities = LoadOrCreate<BuggyAbilitiesConfig>(Folder + "/BuggyAbilities.asset", out _);
+        TruckConfig();
+        BuggyConfig();
+        LoadOrCreate<BuggyAbilitiesConfig>(Folder + "/BuggyAbilities.asset", out _);
         var chase = LoadOrCreate<ChaseCameraConfig>(Folder + "/ChaseCamera.asset", out _);
-        var truckPaint = Material(Folder + "/Materials/TruckPaint.mat", new Color(0.85f, 0.51f, 0.17f));
-        var buggyPaint = Material(Folder + "/Materials/BuggyPaint.mat", new Color(0.18f, 0.55f, 0.55f));
-        var tyre = Material(Folder + "/Materials/Tyre.mat", new Color(0.16f, 0.14f, 0.13f));
-        var glass = Material(Folder + "/Materials/Glass.mat", new Color(0.2f, 0.25f, 0.3f));
-
         var light = new GameObject("Sun").AddComponent<Light>();
         light.type = LightType.Directional;
         light.color = new Color(1f, 0.85f, 0.66f);
@@ -58,8 +53,8 @@ public static class ClaudeVehicleLabSetup
 
         Ground();
 
-        var truck = Vehicle("Truck", truckConfig, null, truckPaint, tyre, glass, new Vector3(-6f, 1.1f, 0f));
-        var buggy = Vehicle("Buggy", buggyConfig, abilities, buggyPaint, tyre, glass, new Vector3(6f, 0.9f, 0f));
+        var truck = Vehicle("Truck", new Vector3(-6f, 1.1f, 0f));
+        var buggy = Vehicle("Buggy", new Vector3(6f, 0.9f, 0f));
 
         var hud = new GameObject("Vehicle Hud").AddComponent<UIDocument>();
         hud.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/Game/UI/HaulHopPanel.asset");
@@ -183,55 +178,15 @@ public static class ClaudeVehicleLabSetup
 
     // ---- vehicles ------------------------------------------------------------------------------------------------------
 
-    private static VehicleBody Vehicle(string name, VehicleConfig config, BuggyAbilitiesConfig abilities, Material paint, Material tyre,
-        Material glass, Vector3 position)
+    /// <summary>The vehicle prefabs come from VehicleArtSetup.cs.</summary>
+    private static VehicleBody Vehicle(string name, Vector3 position)
     {
-        var root = new GameObject(name);
-        root.SetActive(false);
-        root.transform.position = position;
-        var body = root.AddComponent<Rigidbody>();
-        // VehicleBody gives it the bevelled shell mesh when it wakes.
-        var collider = root.AddComponent<MeshCollider>();
-        collider.convex = true;
-
-        var shell = Box("Body", root.transform, config.ColliderCenter, config.ColliderSize, paint);
-        var size = config.ColliderSize;
-        Box("Windshield", shell.transform.parent,
-            config.ColliderCenter + new Vector3(0f, size.y * 0.2f, size.z * 0.5f),
-            new Vector3(size.x * 0.8f, size.y * 0.4f, 0.05f), glass);
-
-        var wheelRoot = new GameObject("Wheels").transform;
-        wheelRoot.SetParent(root.transform, false);
-        var visuals = new Transform[config.Wheels.Length];
-        for (var i = 0; i < visuals.Length; i++)
-        {
-            var wheel = new GameObject("Wheel " + i).transform;
-            wheel.SetParent(wheelRoot, false);
-            wheel.localPosition = config.Wheels[i].Position + Vector3.down * config.Travel * 0.5f;
-            var mesh = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-            Object.DestroyImmediate(mesh.GetComponent<Collider>());
-            mesh.name = "Mesh";
-            mesh.transform.SetParent(wheel, false);
-            mesh.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-            mesh.transform.localScale = new Vector3(config.WheelRadius * 2f, config.WheelWidth * 0.5f, config.WheelRadius * 2f);
-            mesh.GetComponent<MeshRenderer>().sharedMaterial = tyre;
-            visuals[i] = wheel;
-        }
-
-        var vehicle = root.AddComponent<VehicleBody>();
-        var so = new SerializedObject(vehicle);
-        so.FindProperty("_config").objectReferenceValue = config;
-        so.FindProperty("_abilities").objectReferenceValue = abilities;
-        so.FindProperty("_body").objectReferenceValue = body;
-        so.FindProperty("_collider").objectReferenceValue = collider;
-        so.FindProperty("_displayName").stringValue = name;
-        var list = so.FindProperty("_wheelVisuals");
-        list.arraySize = visuals.Length;
-        for (var i = 0; i < visuals.Length; i++)
-            list.GetArrayElementAtIndex(i).objectReferenceValue = visuals[i];
-        so.ApplyModifiedPropertiesWithoutUndo();
-        root.SetActive(true);
-        return vehicle;
+        var path = $"{Folder}/Prefabs/{name}.prefab";
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) throw new System.IO.FileNotFoundException("Vehicle prefab missing: run VehicleArtSetup.cs.", path);
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        instance.transform.position = position;
+        return instance.GetComponent<VehicleBody>();
     }
 
     // ---- test ground ---------------------------------------------------------------------------------------------------
@@ -350,27 +305,10 @@ public static class ClaudeVehicleLabSetup
         box.transform.localPosition = localPosition;
         box.transform.localScale = size;
         box.GetComponent<MeshRenderer>().sharedMaterial = material;
-        // Vehicle visuals carry no colliders; the body's own box collider stands in for them.
-        if (parent.GetComponentInParent<Rigidbody>(true) != null) Object.DestroyImmediate(box.GetComponent<Collider>());
         return box;
     }
 
     private static void Static(GameObject go) => GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
-
-    private static Material Material(string path, Color color)
-    {
-        var material = AssetDatabase.LoadAssetAtPath<Material>(path);
-        if (material == null)
-        {
-            if (!AssetDatabase.IsValidFolder(Folder + "/Materials")) AssetDatabase.CreateFolder(Folder, "Materials");
-            material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            AssetDatabase.CreateAsset(material, path);
-        }
-        material.SetColor("_BaseColor", color);
-        material.SetFloat("_Smoothness", 0.25f);
-        Save(material);
-        return material;
-    }
 
     private static T LoadOrCreate<T>(string path, out bool created) where T : ScriptableObject
     {

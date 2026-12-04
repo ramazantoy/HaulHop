@@ -20,7 +20,24 @@ Araç fiziği parkurdan, ağdan, modelden ve sesten bağımsız, izole bir labor
 | Tırmanma sınırı | Ölçülen: kamyon (r 0,6) 0,6 m basamağa çıkar, 1 m'de düz durur (gövde binmez); buggy (r 0,45) 0,3 m'yi hızla geçer, 0,6 m'de önü çıkar arkası kalır, geri çıkabilir. Parkurda buggy'nin sürerek çıkacağı basamak ≤ ~0,4 m, kamyonunki ≤ ~0,6 m; yükseği zıplama/rampa/kol ister (Kasa Basamağı 1,6 m kasa: zıplama) | Gerçekçi: teker yarıçapından yüksek basamak sürerek çıkılmaz |
 | Kurulum | `.claude/scripts/VehicleLabSetup.cs` (`ClaudeVehicleLabSetup.Run`): sahneyi baştan kurar; var olan config'lere dokunmaz (ayarlanmış sayılar kalır) | |
 
+## Model (2026-12-05)
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Kaynak | Konsept görseller kullanıcıdan (Gemini), parça görselleri ve modeller Meshy: kamyon gövdesi, tekeri, vinç tablası, kolu, mıknatıs, buggy gövdesi ve tekeri. Meshy topluluk galerisi kullanılmadı | Ücretsiz plan üretimleri CC BY 4.0 (repo kuralı CC0 ya da kendi iş) ve tek parça: teker ve kol ayrı dönmeli |
+| Asset | `Vehicles/Art/{Truck,Buggy}/` (FBX + BaseColor, Normal, Mask), `Vehicles/Materials/` (URP Lit), `Vehicles/Prefabs/{Truck,Buggy}.prefab` | |
+| Kurulum | `.claude/scripts/VehicleArtSetup.cs`: `Assets` (import, mask paketleme, materyal), `Prefabs`; sonra `VehicleLabSetup.Run` (prefab yeniden yazılınca sahne de yeniden kurulur). Ölçek ve yerleşim sayıları betikte | Model fiziğe oturtulur, `VehicleConfig` değişmedi |
+| Teker | "Wheel i" boş transform'u `GetWorldPose` sürer; altında "Mesh" (yön) > "Fit" (ölçek). Arka akslar modelde ~0,4 m önde ama uzun çamurluk config noktalarını örtüyor | |
+| Vinç | Yalnız görsel: `Crane/CraneTurret` (yaw) > `CraneBoom` (pitch, 14°) > `BoomTip` > `Cable` + `CraneMagnet` (dik asılı). İp M5'te kendimizin: fizik eklemde, görünen halat çizilir | Hazır halat modeli uzayıp sallanamaz |
+| Jantlar | İki aracın tekerlerinde Meshy'nin metal maskesi kullanılmaz (boya). Jantın ön yüzü modelde +Z | Kum rengi jant kanyon göğü altında koyu aynaya dönüyordu |
+| Buggy göbekleri | Gövde modelindeki süspansiyon ucu göbek diskleri (ayrık mesh adaları) `Prefabs` adımında kesilip tekerlerin altına alınır (aks boyunca yarıya basık, jantın arkasında): `BuggyBodyTrimmed.asset`, `BuggyHub0-3.asset` | Kullanıcı: gövdedeki sabit göbek, süspansiyonla inip çıkan ve dönen tekerden ayrı kalıyordu |
+| `VehicleSizes` | Kamyon 3,45 × 4,2 × 6,4; buggy 2,45 × 2,1 × 3,5. Kamyon boyu yere basan kısım: kol burnu ~1,1 m taşar (yerden ~3 m yukarıda) | Kol boya katılınca (7,45) asansör ve iki ağır plaka küçük kalıyordu |
+| Level (kullanıcı, 2026-12-05) | Parkur ayrı bir bağlamda araçlara göre yeniden tasarlanacak: mevcut hali fazla dar ve düz; daha geniş, tırmanan bir parkur. Araç ölçüleri laboratuvarda onaylandı, parkur için küçültülmez | |
+
+Üçgen (tam detay): kamyon ~43.800, buggy ~26.000.
+
 ## Doğrulama
+- Model (2026-12-05): Play'de iki araç oturuyor (hız 0), teker merkezi y buggy -0,23 / kamyon -0,25; `ClaudeValidate.All`
+  0/0, `Game.Tests` 226/226.
 - Play + Step: iki backend'de de iki araç 2 sn içinde dengede oturuyor (hız < 0,01 m/s), hata yok. Kontrol doğrudan
   verilerek 2 sn tam gaz: WheelCollider buggy 5,8 / kamyon 4,7 m/s; raycast buggy 9,0 m/s. Çekiş kontrolünden sonra buggy
   10,0 m/s.

@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: VehicleSizes
   m_EditorClassIdentifier: Game::HaulHop.Course.VehicleSizes
   _truck:
-    width: 3.44
-    height: 3.3
-    length: 6.3
+    width: 3.45
+    height: 4.2
+    length: 6.4
   _buggy:
-    width: 2.52
-    height: 1.9
-    length: 3
+    width: 2.45
+    height: 2.1
+    length: 3.5
