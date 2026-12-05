@@ -21,10 +21,17 @@ namespace HaulHop.Vehicles
         public bool Boosting => _nitro.Boosting;
 
         public void Step(Rigidbody body, in VehicleControls controls, bool jumpPressed, int groundedWheels, float forwardSpeed, float maxSpeed,
-            float deltaTime)
+            bool carried, float deltaTime)
         {
             var transform = body.transform;
             _jump.Tick(deltaTime);
+            if (carried)
+            {
+                // Hanging from the crane: no jump, boost or air control to fight it with. The tank still refills.
+                _nitro.Tick(false, deltaTime);
+                _airTime = 0f;
+                return;
+            }
             if (jumpPressed && _jump.TryJump(groundedWheels))
                 body.AddForce(transform.up * _config.JumpSpeed, ForceMode.VelocityChange);
 

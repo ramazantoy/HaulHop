@@ -4,6 +4,7 @@
 using System.IO;
 using System.Reflection;
 using HaulHop.Course;
+using HaulHop.Crane;
 using HaulHop.Drive;
 using HaulHop.Editor;
 using HaulHop.Fly;
@@ -138,6 +139,7 @@ public static class ClaudeGameplaySceneSetup
         so.FindProperty("_drive").objectReferenceValue = drive;
         so.FindProperty("_truck").objectReferenceValue = truck;
         so.FindProperty("_buggy").objectReferenceValue = buggy;
+        so.FindProperty("_crane").objectReferenceValue = truck.GetComponent<TruckCrane>();
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

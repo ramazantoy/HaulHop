@@ -7,6 +7,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using HaulHop.Crane;
 using HaulHop.Vehicles;
 using UnityEditor;
 using UnityEngine;
@@ -89,18 +90,19 @@ public static class ClaudeVehicleArtSetup
             body.localPosition = _truckBodyPosition;
             Crane(root, body);
             Wheels(root, config, "Truck", "TruckWheel");
-        });
+        }, WireCrane);
         var buggy = Vehicle("Buggy", Vehicles + "/Buggy.asset", Vehicles + "/BuggyAbilities.asset", (root, config) =>
         {
             var body = Part("Body", root, "Buggy", "BuggyBody", _buggyBodyPivot, _buggyBodyScale, BodyYaw);
             body.localPosition = _buggyBodyPosition;
             Wheels(root, config, "Buggy", "BuggyWheel");
             MoveHubs(root, body);
-        });
+        }, MakeMagnetic);
         return truck + "\n" + buggy;
     }
 
-    private static string Vehicle(string name, string configPath, string abilitiesPath, System.Action<Transform, VehicleConfig> look)
+    private static string Vehicle(string name, string configPath, string abilitiesPath, System.Action<Transform, VehicleConfig> look,
+        System.Action<GameObject, VehicleBody> equip)
     {
         var config = AssetDatabase.LoadAssetAtPath<VehicleConfig>(configPath);
         if (config == null) throw new FileNotFoundException("Vehicle config missing.", configPath);
@@ -125,6 +127,7 @@ public static class ClaudeVehicleArtSetup
         list.arraySize = wheels.childCount;
         for (var i = 0; i < wheels.childCount; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = wheels.GetChild(i);
         so.ApplyModifiedPropertiesWithoutUndo();
+        equip(root, vehicle);
 
         var bounds = Bounds(root);
         root.SetActive(true);
@@ -288,7 +291,7 @@ public static class ClaudeVehicleArtSetup
         return mesh;
     }
 
-    /// <summary>Visual only; turning, raising and the magnet come with the crane's rules.</summary>
+    /// <summary>The crane's parts; <see cref="WireCrane"/> makes them work once the truck has its VehicleBody.</summary>
     private static void Crane(Transform root, Transform body)
     {
         var crane = new GameObject("Crane").transform;
@@ -303,15 +306,68 @@ public static class ClaudeVehicleArtSetup
         tip.localPosition = _boomHead;
         // The magnet hangs plumb whatever the boom's pitch.
         tip.localRotation = Quaternion.Euler(BoomPitch, 0f, 0f);
-        var cable = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-        Object.DestroyImmediate(cable.GetComponent<Collider>());
-        cable.name = "Cable";
-        cable.transform.SetParent(tip, false);
-        cable.transform.localPosition = Vector3.down * CableLength * 0.5f;
-        cable.transform.localScale = new Vector3(0.07f, CableLength * 0.5f, 0.07f);
-        cable.GetComponent<MeshRenderer>().sharedMaterial = Cable();
         var magnet = Part("CraneMagnet", tip, "Truck", "CraneMagnet", _magnetRing, Vector3.one * MagnetScale, 0f);
         magnet.localPosition = Vector3.down * CableLength;
+    }
+
+    /// <summary>The magnet's body, the cable and marker lines and the TruckCrane that runs them.</summary>
+    private static void WireCrane(GameObject root, VehicleBody vehicle)
+    {
+        var config = AssetDatabase.LoadAssetAtPath<CraneConfig>(Vehicles + "/Crane.asset");
+        if (config == null)
+        {
+            config = ScriptableObject.CreateInstance<CraneConfig>();
+            AssetDatabase.CreateAsset(config, Vehicles + "/Crane.asset");
+        }
+        var turret = root.transform.Find("Crane/CraneTurret");
+        var boom = turret.Find("CraneBoom");
+        var tip = boom.Find("BoomTip");
+        var magnet = tip.Find("CraneMagnet");
+
+        // The magnet hangs upright with the truck at the origin, so its renderers' world box is its own box.
+        var renderers = magnet.GetComponentsInChildren<MeshRenderer>(true);
+        var bounds = renderers[0].bounds;
+        foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+        var magnetBody = magnet.gameObject.AddComponent<Rigidbody>();
+        var box = magnet.gameObject.AddComponent<BoxCollider>();
+        box.center = magnet.InverseTransformPoint(bounds.center);
+        box.size = bounds.size;
+
+        var crane = root.AddComponent<TruckCrane>();
+        Wire(crane, ("_config", config), ("_vehicle", vehicle), ("_turret", turret), ("_boom", boom), ("_tip", tip),
+            ("_magnet", magnetBody), ("_magnetCollider", box));
+
+        var parent = root.transform.Find("Crane");
+        var rope = Line("Cable", parent, Flat("Cable", new Color(0.16f, 0.14f, 0.13f)));
+        Wire(rope.gameObject.AddComponent<CraneRope>(), ("_crane", crane), ("_line", rope));
+        var ring = Line("Drop Marker", parent, Flat("CraneMarker", new Color(1f, 0.78f, 0.1f)));
+        Wire(ring.gameObject.AddComponent<MagnetDropMarker>(), ("_crane", crane), ("_line", ring));
+    }
+
+    private static void MakeMagnetic(GameObject root, VehicleBody vehicle)
+    {
+        var magnetic = root.AddComponent<Magnetic>();
+        Wire(magnetic, ("_body", root.GetComponent<Rigidbody>()), ("_vehicle", vehicle));
+    }
+
+    private static void Wire(Object target, params (string Field, Object Value)[] fields)
+    {
+        var so = new SerializedObject(target);
+        foreach (var field in fields) so.FindProperty(field.Field).objectReferenceValue = field.Value;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    private static LineRenderer Line(string name, Transform parent, Material material)
+    {
+        var line = new GameObject(name).AddComponent<LineRenderer>();
+        line.transform.SetParent(parent, false);
+        line.sharedMaterial = material;
+        line.useWorldSpace = true;
+        line.generateLightingData = true;
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        line.numCornerVertices = 2;
+        line.positionCount = 0;
+        return line;
     }
 
     /// <summary>The cargo bed's floor under this point of the truck, found on the body mesh itself.</summary>
@@ -331,15 +387,14 @@ public static class ClaudeVehicleArtSetup
         return info.point.y;
     }
 
-    private static Material Cable()
+    /// <summary>An unlit one-colour material for a line; an existing one is left as it is.</summary>
+    private static Material Flat(string name, Color color)
     {
-        const string path = Materials + "/Cable.mat";
+        var path = $"{Materials}/{name}.mat";
         var material = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (material != null) return material;
-        material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        material.SetColor("_BaseColor", new Color(0.16f, 0.14f, 0.13f));
-        material.SetFloat("_Smoothness", 0.25f);
-        material.enableInstancing = true;
+        material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        material.SetColor("_BaseColor", color);
         AssetDatabase.CreateAsset(material, path);
         return material;
     }

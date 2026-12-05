@@ -17,6 +17,7 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | `Game.Network.md` | Mirror ve template kurallarıyla çakışmaları |
 | `Game.Environment.md` | Kanyon ortamı: parkur verisi, durak listesi, terrain + kutu geometri, görünüm, serbest kamera |
 | `Game.Vehicles.md` | Araç fiziği: WheelCollider seçimi, config, laboratuvar sahnesi, M4a/M4b/M5 bölmesi |
+| `Game.Crane.md` | Vinç ve mıknatıs: eklemler, halat görseli, ağa hazırlık, tuşlar, erişim ölçümü, yön kararı (co-op sırası) |
 | `Game.Template.md` | Template'e gidenler |
 
 ## Milestone'lar
@@ -29,3 +30,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M3 | Kanyon ortamı: dokuz duraklı parkur (SO veri, kurallar, Rebuild), terrain + greybox, minimal stilize görünüm, serbest kamera (`Game.Environment.md`) | 2026-12-02 |
 | M4a | Araç fiziği laboratuvarı: iki araç (WheelCollider, raycast'e karşı seçildi), takip kamerası, buggy yetenekleri (`Game.Vehicles.md`) | 2026-12-05 |
 | M4c | Araç modelleri: Vinç Kamyon ve Buggy (Meshy), ayrı teker ve vinç parçaları, prefab'lar, `VehicleSizes` modellerden (`Game.Vehicles.md` "Model") | 2026-12-05 |
+| M5 | Çalışan vinç ve mıknatıs: tabla, kol, halat, yük eklemde, kendi halat görseli, renkli bırakma halkası (`Game.Crane.md`) | 2026-12-05 |

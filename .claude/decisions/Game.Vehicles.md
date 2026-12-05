@@ -28,7 +28,7 @@ Araç fiziği parkurdan, ağdan, modelden ve sesten bağımsız, izole bir labor
 | Asset | `Vehicles/Art/{Truck,Buggy}/` (FBX + BaseColor, Normal, Mask), `Vehicles/Materials/` (URP Lit), `Vehicles/Prefabs/{Truck,Buggy}.prefab` | |
 | Kurulum | `.claude/scripts/VehicleArtSetup.cs`: `Assets` (import, mask paketleme, materyal), `Prefabs`; sonra `VehicleLabSetup.Run` (prefab yeniden yazılınca sahne de yeniden kurulur). Ölçek ve yerleşim sayıları betikte | Model fiziğe oturtulur, `VehicleConfig` değişmedi |
 | Teker | "Wheel i" boş transform'u `GetWorldPose` sürer; altında "Mesh" (yön) > "Fit" (ölçek). Arka akslar modelde ~0,4 m önde ama uzun çamurluk config noktalarını örtüyor | |
-| Vinç | Yalnız görsel: `Crane/CraneTurret` (yaw) > `CraneBoom` (pitch, 14°) > `BoomTip` > `Cable` + `CraneMagnet` (dik asılı). İp M5'te kendimizin: fizik eklemde, görünen halat çizilir | Hazır halat modeli uzayıp sallanamaz |
+| Vinç | ~~Yalnız görsel (`Cable` silindiri)~~ Çalışan vinç (2026-12-05): `Game.Crane.md` | |
 | Jantlar | İki aracın tekerlerinde Meshy'nin metal maskesi kullanılmaz (boya). Jantın ön yüzü modelde +Z | Kum rengi jant kanyon göğü altında koyu aynaya dönüyordu |
 | Buggy göbekleri | Gövde modelindeki süspansiyon ucu göbek diskleri (ayrık mesh adaları) `Prefabs` adımında kesilip tekerlerin altına alınır (aks boyunca yarıya basık, jantın arkasında): `BuggyBodyTrimmed.asset`, `BuggyHub0-3.asset` | Kullanıcı: gövdedeki sabit göbek, süspansiyonla inip çıkan ve dönen tekerden ayrı kalıyordu |
 | `VehicleSizes` | Kamyon 3,45 × 4,2 × 6,4; buggy 2,45 × 2,1 × 3,5. Kamyon boyu yere basan kısım: kol burnu ~1,1 m taşar (yerden ~3 m yukarıda) | Kol boya katılınca (7,45) asansör ve iki ağır plaka küçük kalıyordu |

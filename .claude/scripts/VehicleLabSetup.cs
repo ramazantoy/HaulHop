@@ -1,6 +1,7 @@
 // Builds the vehicle lab: vehicle configs, then the VehicleLab scene with its test ground, both vehicle prefabs,
 // camera, light, volume, debug display and scope. Configs that already exist keep their tuned numbers; the scene is rebuilt.
 // Run: unity command script run --file .claude/scripts/VehicleLabSetup.cs --entry ClaudeVehicleLabSetup.Run --timeout 300
+using HaulHop.Crane;
 using HaulHop.VehicleLab;
 using HaulHop.Vehicles;
 using UnityEditor;
@@ -68,6 +69,7 @@ public static class ClaudeVehicleLabSetup
         so.FindProperty("_chaseCamera").objectReferenceValue = chase;
         so.FindProperty("_truck").objectReferenceValue = truck;
         so.FindProperty("_buggy").objectReferenceValue = buggy;
+        so.FindProperty("_crane").objectReferenceValue = truck.GetComponent<TruckCrane>();
         so.FindProperty("_hud").objectReferenceValue = hud;
         so.ApplyModifiedPropertiesWithoutUndo();
         host.SetActive(true);
@@ -245,6 +247,22 @@ public static class ClaudeVehicleLabSetup
         Static(slope);
 
         Measure(root, rock, light, dark, metal);
+        CraneYard(root, light, hazard);
+    }
+
+    /// <summary>Beside the start: ledges to set the buggy on and a crate to pick up.</summary>
+    private static void CraneYard(Transform root, Material ledge, Material cargo)
+    {
+        var yard = Group(root, "Crane Yard");
+        Block(yard, "Ledge 3", 30f, 8f, -10f, 2f, 3f, ledge);
+        Block(yard, "Ledge 5", 46f, 8f, -10f, 2f, 5f, ledge);
+
+        var crate = Box("Crate", yard, new Vector3(18f, 0.75f, 8f), Vector3.one * 1.5f, cargo);
+        var body = crate.AddComponent<Rigidbody>();
+        body.mass = 300f;
+        var so = new SerializedObject(crate.AddComponent<Magnetic>());
+        so.FindProperty("_body").objectReferenceValue = body;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // ---- course measurements, behind the start -------------------------------------------------------------------------

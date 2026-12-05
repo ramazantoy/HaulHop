@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff37a9a05b9181c4e80933cdcea663a1, type: 3}
+  m_Name: Crane
+  m_EditorClassIdentifier: Game::HaulHop.Crane.CraneConfig
+  _yawRate: 40
+  _boomRate: 20
+  _winchRate: 1.5
+  _minPitch: 14
+  _maxPitch: 60
+  _minCable: 0.35
+  _maxCable: 9
+  _magnetMass: 150
+  _magnetRadius: 0.6
+  _magnetAngle: 60
+  _magnetAngularDamping: 2
+  _swingDamping: 0.6
+  _solverIterations: 30
+  _cableMassScale: 1
+  _gripMassScale: 1
+  _ropePoints: 24
+  _ropeWidth: 0.07
+  _ropeTolerance: 0.02
+  _ropeFullSlack: 0.6
+  _swayStiffness: 20
+  _swayDamping: 2.5
+  _swayTautReturn: 12
+  _swayLimit: 0.8
+  _markerRadius: 0.8
+  _markerWidth: 0.12
+  _markerPoints: 32
+  _markerRange: 30
+  _markerOff: {r: 1, g: 1, b: 1, a: 1}
+  _markerOn: {r: 1, g: 0.78, b: 0.1, a: 1}
+  _markerHolding: {r: 0.2, g: 0.9, b: 0.3, a: 1}

@@ -1,5 +1,6 @@
 using AF.Core;
 using HaulHop.Course;
+using HaulHop.Crane;
 using HaulHop.Drive;
 using HaulHop.Vehicles;
 using MessagePipe;
@@ -33,6 +34,9 @@ namespace HaulHop.Fly
         [SerializeField, Required, Tooltip("The buggy.")]
         private VehicleBody _buggy;
 
+        [SerializeField, Required, Tooltip("The truck's crane.")]
+        private TruckCrane _crane;
+
         protected override void ConfigureScene(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
             builder.RegisterComponent(_camera);
@@ -42,6 +46,8 @@ namespace HaulHop.Fly
             builder.RegisterInstance(_drive);
             builder.RegisterInstance(new VehicleRoster(_truck, _buggy));
             builder.Register<IVehicleInput, VehicleInputReader>(Lifetime.Singleton);
+            builder.RegisterComponent(_crane);
+            builder.Register<ICraneInput, CraneInputReader>(Lifetime.Singleton);
             builder.Register<FreeCamera>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             builder.RegisterEntryPoint<CourseDrive>();

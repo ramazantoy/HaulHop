@@ -1,4 +1,5 @@
 using AF.Core;
+using HaulHop.Crane;
 using HaulHop.Vehicles;
 using MessagePipe;
 using UnityEngine;
@@ -26,6 +27,9 @@ namespace HaulHop.VehicleLab
         [SerializeField, Required, Tooltip("The buggy.")]
         private VehicleBody _buggy;
 
+        [SerializeField, Required, Tooltip("The truck's crane.")]
+        private TruckCrane _crane;
+
         [SerializeField, Required, Tooltip("The debug display.")]
         private UIDocument _hud;
 
@@ -36,6 +40,8 @@ namespace HaulHop.VehicleLab
             builder.RegisterInstance(_chaseCamera);
             builder.RegisterInstance(new VehicleRoster(_truck, _buggy));
             builder.Register<IVehicleInput, VehicleInputReader>(Lifetime.Singleton);
+            builder.RegisterComponent(_crane);
+            builder.Register<ICraneInput, CraneInputReader>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             builder.RegisterEntryPoint<VehicleLab>();
             builder.RegisterEntryPoint<VehicleHud>();

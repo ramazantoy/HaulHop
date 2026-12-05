@@ -1,3 +1,4 @@
+using System;
 using AF.Core;
 using UnityEngine;
 
@@ -44,6 +45,12 @@ namespace HaulHop.Vehicles
         public Rigidbody Body => _body;
         public int WheelCount => _config.Wheels.Length;
 
+        /// <summary>Held off the ground by something else: the buggy's abilities are off.</summary>
+        public bool Carried { get; set; }
+
+        /// <summary>The vehicle was put somewhere else, at rest.</summary>
+        public event Action Placed;
+
         public VehicleTelemetry Telemetry => new VehicleTelemetry(
             ForwardSpeed, _rpm, _controls.Throttle, _steer, _wheels?.GroundedCount ?? 0, _lastImpact, _lastLanding,
             _buggy?.Nitro ?? -1f, _buggy?.Boosting ?? false);
@@ -71,6 +78,7 @@ namespace HaulHop.Vehicles
             _body.rotation = pose.rotation;
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             _steer = 0f;
+            Placed?.Invoke();
         }
 
         private void Awake()
@@ -110,7 +118,7 @@ namespace HaulHop.Vehicles
             if (wasAirborne && grounded > 0) _lastLanding = _fallSpeed;
             _fallSpeed = Mathf.Max(0f, -_body.linearVelocity.y);
 
-            _buggy?.Step(_body, _controls, _jumpPending, grounded, speed, _config.MaxSpeed, dt);
+            _buggy?.Step(_body, _controls, _jumpPending, grounded, speed, _config.MaxSpeed, Carried, dt);
             _jumpPending = false;
         }
 

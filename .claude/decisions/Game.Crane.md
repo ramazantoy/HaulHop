@@ -1,0 +1,34 @@
+# HaulHop — vinç ve mıknatıs (M5)
+
+Kod `Assets/Game/Scripts/Crane/` (`HaulHop.Crane`), config `Assets/Game/Vehicles/Crane.asset`, testler `Tests/Crane/`.
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Sıra (2026-12-05) | Vinç → küçük sahnede Mirror denemesi → plaka/kol/kapı/asansörle durak 1-2 → Steam daveti ve parkurda co-op. Kalas, mancınık, durak 3-5 sonra; F5 ayrı tur değil | Kullanıcı: showcase, amaç Steam co-op'u göstermek |
+| Yük | Mıknatıs ayrı Rigidbody; kamyona yalnız mesafe sınırlayan `ConfigurableJoint` (halat boyu), yüke `FixedJoint`. Halat eklemi `TruckCrane.Awake`'te eklenir | Gevşeyebilir, uzayamaz; sallanma bedava |
+| Halat görseli | Kendi kodumuz, LineRenderer: `RopeShape` (gevşekte parabol), `RopeSway` (ortanın gecikmeli sallanması). Fiziğe dokunmaz; tam halat simülasyonu, çarpışma, paket yok | Kullanıcı kararı (2026-12-05) |
+| Salınım sönümü | Gergin asılı mıknatıs ve yükün kol ucuna göre yatay hızı `SwingDamping` ile alınır (0 kapatır) | Hassas bırakma; dünya sönümü sürüşte yükü geride sürüklerdi |
+| Ağa hazırlık | `CraneControls` (komut) → `CraneRules.Step` → `CraneState` (eşlenecek durum). `TruckCrane`'de simülasyon (eklem, tutma) ve görünüm (tabla/kol) ayrı | Mirror'da sunucu yetkili |
+| Taşınan buggy | `VehicleBody.Carried`: zıplama, nitro, havada kontrol kapalı. Buggy ya da kamyon ışınlanınca (`VehicleBody.Placed`) yük hemen bırakılır (`DestroyImmediate`) | Ertelenen yok etmede eklem bir fizik adımı yaşayıp kamyonu savurdu (ölçüldü) |
+| Tuşlar | Q/E tabla, Z/X kol, F/R halat sal/sar, Space mıknatıs; gamepad D-pad tabla ve kol, LB/RB halat, A mıknatıs | Space buggy'nin zıplamasıyla aynı: her araç kendi action'ını okur |
+| Halka (2026-12-05) | Mıknatısın altındaki halka: beyaz kapalı, sarı açık, yeşil yük tutuyor (renkler config'te, MaterialPropertyBlock). Yalnız halat salınmışken ya da mıknatıs açıkken görünür. Tutma menzili 0,6 m kaldı | Kullanıcı Space'e bastı, mıknatıs 0,75 m yukarıdaydı ve ekranda hiçbir şey söylemiyordu; menzili büyütmek yükü boşlukla astırırdı |
+| Laboratuvar | "Crane Yard": 3 m ve 5 m set, 300 kg manyetik kasa (başlangıcın sağında) | |
+
+## Ölçüm (2026-12-05, laboratuvar, fizik elle adımlandı)
+| Kol açısı | Uç yüksekliği (m) | Yan erişim, kamyon ortasından (m) | Taşınan buggy'nin teker altı, yaklaşık (m) |
+|---|---|---|---|
+| 14° | 3,6 | 5,1 | 0,4 (ölçülen) |
+| 30° | 5,0 | 4,7 | 2,2 |
+| 45° | 6,2 | 3,9 | 3,3 |
+| 60° (en yüksek) | 7,1 | 2,8 | 4,1 (ölçülen) |
+
+- Buggy yüküyle halat uzaması 0,00 m, kamyonun en büyük yatması 3,4°, titreme görülmedi (eklem kütle ölçekleri 1).
+- **5 m set (Yüksek Set) erişilemiyor.** 3 m erişilir. 60°'de buggy kamyonun yanına değecek kadar yakın (gereken ~2,95).
+- 60°'de yükle dönüşten 4 sn sonra salınım sürüyor (mıknatıs 0,5 m/s): `SwingDamping` sürülerek ayarlanır.
+
+## Açık
+- 5 m set: parkurda set alçaltma, kamyonu yüksekten yükletme ya da teleskop kol (durak 1-2 milestone'unda karar).
+- Katlı duruşta mıknatıs kabinin önünde asılı; sürerken sallanıp kamyonun içinden geçebilir (çarpışma kapalı).
+- Kullanıcı sürdü: "fena değil" (2026-12-05). Gevşek halatın görünümü ayrıca doğrulanmadı.
+- Tuş ipucu/HUD, üstten bırakma kamerası, ses yok.
+- Kullanıcı fikri (2026-12-05): tutma/bırakma için mıknatıs VFX'i. Planlanmadı.

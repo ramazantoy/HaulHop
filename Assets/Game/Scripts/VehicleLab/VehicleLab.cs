@@ -1,6 +1,7 @@
 using System;
 using AF.Core;
 using AF.Input;
+using HaulHop.Crane;
 using HaulHop.Vehicles;
 using MessagePipe;
 using UnityEngine.InputSystem;
@@ -22,6 +23,8 @@ namespace HaulHop.VehicleLab
 
         private readonly VehicleRoster _vehicles;
         private readonly IVehicleInput _input;
+        private readonly TruckCrane _crane;
+        private readonly ICraneInput _craneInput;
         private readonly ChaseCamera _camera;
         private readonly IInputModeService _modes;
         private readonly InputAction _switchVehicle;
@@ -29,10 +32,13 @@ namespace HaulHop.VehicleLab
         private IDisposable _subscriptions;
         private IDisposable _mode;
 
-        public VehicleLab(VehicleRoster vehicles, IVehicleInput input, ChaseCamera camera, InputActionAsset actions, IInputModeService modes)
+        public VehicleLab(VehicleRoster vehicles, IVehicleInput input, TruckCrane crane, ICraneInput craneInput, ChaseCamera camera,
+            InputActionAsset actions, IInputModeService modes)
         {
             _vehicles = vehicles;
             _input = input;
+            _crane = crane;
+            _craneInput = craneInput;
             _camera = camera;
             _modes = modes;
             _switchVehicle = actions.FindAction(SWITCH_VEHICLE, throwIfNotFound: true);
@@ -52,6 +58,7 @@ namespace HaulHop.VehicleLab
         public void Tick()
         {
             var controls = _input.Read();
+            _crane.Operate(_vehicles.Active.gameObject == _crane.gameObject ? _craneInput.Read() : CraneControls.Idle);
             foreach (var vehicle in _vehicles.All)
             {
                 vehicle.Drive(vehicle == _vehicles.Active ? controls : VehicleControls.Parked);

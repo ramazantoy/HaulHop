@@ -3,6 +3,7 @@ using AF.Core;
 using AF.Input;
 using Cysharp.Threading.Tasks;
 using HaulHop.Course;
+using HaulHop.Crane;
 using HaulHop.Fly;
 using HaulHop.Vehicles;
 using MessagePipe;
@@ -28,6 +29,8 @@ namespace HaulHop.Drive
         private readonly VehicleRoster _vehicles;
         private readonly CourseDriveConfig _config;
         private readonly IVehicleInput _input;
+        private readonly TruckCrane _crane;
+        private readonly ICraneInput _craneInput;
         private readonly ChaseCamera _chase;
         private readonly FreeCamera _free;
         private readonly IInputModeService _modes;
@@ -49,12 +52,15 @@ namespace HaulHop.Drive
 
         /// <summary>The roster has to hold the truck first and the buggy second.</summary>
         public CourseDrive(CourseRoot course, VehicleRoster vehicles, CourseDriveConfig config, IVehicleInput input,
-            ChaseCamera chase, FreeCamera free, InputActionAsset actions, IInputModeService modes, ISceneLoader scenes)
+            TruckCrane crane, ICraneInput craneInput, ChaseCamera chase, FreeCamera free, InputActionAsset actions,
+            IInputModeService modes, ISceneLoader scenes)
         {
             _course = course;
             _vehicles = vehicles;
             _config = config;
             _input = input;
+            _crane = crane;
+            _craneInput = craneInput;
             _chase = chase;
             _free = free;
             _modes = modes;
@@ -85,6 +91,8 @@ namespace HaulHop.Drive
         {
             if (_flying) _free.Tick();
             var controls = _flying ? VehicleControls.Parked : _input.Read();
+            var operating = !_flying && _vehicles.Active.gameObject == _crane.gameObject;
+            _crane.Operate(operating ? _craneInput.Read() : CraneControls.Idle);
             for (var i = 0; i < _vehicles.All.Length; i++)
             {
                 var vehicle = _vehicles.All[i];
