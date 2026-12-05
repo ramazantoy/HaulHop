@@ -24,12 +24,14 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
-        public void ItHasFiveSquaresBetweenTheStartAndTheFinish()
+        public void ItHasFiveStationsBetweenTheStartAndTheFinish()
         {
             var kinds = Layout().Stations.Select(s => s.Kind).ToArray();
-            Assert.That(kinds.Length, Is.EqualTo(7));
-            Assert.That(kinds.Take(6), Is.All.EqualTo(StationKind.Square));
-            Assert.That(kinds.Last(), Is.EqualTo(StationKind.Finish));
+            Assert.That(kinds, Is.EqualTo(new[]
+            {
+                StationKind.Square, StationKind.GateTunnel, StationKind.HighLedge, StationKind.Square, StationKind.Square,
+                StationKind.Square, StationKind.Finish,
+            }));
         }
 
         [Test]

@@ -20,5 +20,11 @@ namespace HaulHop.Course
         LaunchTarget,
         Bridge,
         Raft,
+
+        /// <summary>A checkpoint partway through a station, for the truck.</summary>
+        MidpointTruck,
+
+        /// <summary>A checkpoint partway through a station, for the buggy.</summary>
+        MidpointBuggy,
     }
 }

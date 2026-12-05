@@ -19,6 +19,7 @@ namespace HaulHop.Course
                 case RiverCrossingSettings s: RiverCrossingShape.Build(s, builder); break;
                 case FinishSettings s: FinishShape.Build(s, builder); break;
                 case SquareSettings s: SquareShape.Build(s, builder); break;
+                case HighLedgeSettings s: HighLedgeShape.Build(s, builder); break;
                 default: throw new ArgumentException($"No shape for {settings?.GetType().Name ?? "null"}.", nameof(settings));
             }
         }
@@ -38,6 +39,7 @@ namespace HaulHop.Course
                 case RiverCrossingSettings s: return RiverCrossingShape.RequiredLength(s);
                 case FinishSettings s: return FinishShape.RequiredLength(s);
                 case SquareSettings s: return SquareShape.RequiredLength(s);
+                case HighLedgeSettings s: return HighLedgeShape.RequiredLength(s);
                 default: throw new ArgumentException($"No shape for {settings?.GetType().Name ?? "null"}.", nameof(settings));
             }
         }

@@ -54,8 +54,10 @@ namespace HaulHop.Course
             switch (kind)
             {
                 case MarkerKind.CheckpointTruck:
+                case MarkerKind.MidpointTruck:
                 case MarkerKind.PlateTruck: return new Color(1f, 0.55f, 0.1f);
                 case MarkerKind.CheckpointBuggy:
+                case MarkerKind.MidpointBuggy:
                 case MarkerKind.PlateBuggy: return new Color(0.2f, 0.65f, 1f);
                 case MarkerKind.Lever: return Color.yellow;
                 default: return new Color(0.8f, 0.8f, 0.8f);

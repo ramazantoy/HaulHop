@@ -23,21 +23,22 @@ MonoBehaviour:
     _wallHeightMin: 14
     _wallHeightMax: 30
     _seed: 7
+    _solved: 1
     _stations:
-    - rid: 3665131976523251812
-    - rid: 3665131976523251813
-    - rid: 3665131976523251814
-    - rid: 3665131976523251815
-    - rid: 3665131976523251816
-    - rid: 3665131976523251817
-    - rid: 3665131976523251818
+    - rid: 3665131976523251841
+    - rid: 3665131976523251842
+    - rid: 3665131976523251843
+    - rid: 3665131976523251844
+    - rid: 3665131976523251845
+    - rid: 3665131976523251846
+    - rid: 3665131976523251847
   _heightmapResolution: 1025
   _alphamapResolution: 512
   _pixelError: 6
   references:
     version: 2
     RefIds:
-    - rid: 3665131976523251812
+    - rid: 3665131976523251841
       type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: start
@@ -59,8 +60,8 @@ MonoBehaviour:
         _rise: 0
         _rampStart: 12
         _rampLength: 34
-    - rid: 3665131976523251813
-      type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
+    - rid: 3665131976523251842
+      type: {class: GateTunnelSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: riverGate
         _length: 45
@@ -78,14 +79,22 @@ MonoBehaviour:
           _openSide: 2
           _ledgeSide: 0
           _ledgeWidth: 8
-        _rise: 0
-        _rampStart: 12
-        _rampLength: 34
-    - rid: 3665131976523251814
-      type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
+        _wallZ: 14
+        _wallThickness: 6
+        _wallHeight: 12
+        _gateWidth: 7
+        _gateHeight: 6.2
+        _tunnelX: 9
+        _tunnelWidth: 4
+        _tunnelHeight: 2.6
+        _leverX: 9
+        _leverDistance: 6
+        _leverRadius: 2.2
+    - rid: 3665131976523251843
+      type: {class: HighLedgeSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: highLedge
-        _length: 55
+        _length: 60
         _connector:
           _length: 130
           _turnDegrees: 45
@@ -100,10 +109,24 @@ MonoBehaviour:
           _openSide: 2
           _ledgeSide: 0
           _ledgeWidth: 8
-        _rise: 5
-        _rampStart: 12
-        _rampLength: 34
-    - rid: 3665131976523251815
+        _gateZ: 13
+        _gateThickness: 2
+        _gateWidth: 7
+        _gateHeight: 6.2
+        _wallHeight: 12
+        _ledgeWidth: 8
+        _ledgeZ: 24
+        _plateZ: 34
+        _plateRadius: 2.2
+        _cliffZ: 49
+        _cliffHeight: 5
+        _elevatorWidth: 8
+        _elevatorLength: 7.8
+        _leverZ: 55
+        _leverRadius: 2.2
+        _truckRampWidth: 8
+        _buggyRampZ: 4
+    - rid: 3665131976523251844
       type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: chasm
@@ -125,7 +148,7 @@ MonoBehaviour:
         _rise: 0
         _rampStart: 12
         _rampLength: 34
-    - rid: 3665131976523251816
+    - rid: 3665131976523251845
       type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: catapult
@@ -147,7 +170,7 @@ MonoBehaviour:
         _rise: 5
         _rampStart: 12
         _rampLength: 34
-    - rid: 3665131976523251817
+    - rid: 3665131976523251846
       type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: mine
@@ -169,7 +192,7 @@ MonoBehaviour:
         _rise: 5
         _rampStart: 12
         _rampLength: 34
-    - rid: 3665131976523251818
+    - rid: 3665131976523251847
       type: {class: FinishSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: finish

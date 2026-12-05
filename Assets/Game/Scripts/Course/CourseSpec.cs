@@ -41,6 +41,10 @@ namespace HaulHop.Course
         [SerializeField, Tooltip("Seed of the canyon's noise.")]
         private int _seed = 7;
 
+        [SerializeField, Tooltip("Build the puzzles as solved (doors gone, ramps where mechanisms will be), so the course can be driven " +
+                                 "through while there are no mechanisms. Off shows them as the players will find them.")]
+        private bool _solved = true;
+
         [SerializeReference]
         private List<StationSettings> _stations = new List<StationSettings>();
 
@@ -54,6 +58,7 @@ namespace HaulHop.Course
         public float WallHeightMin => _wallHeightMin;
         public float WallHeightMax => _wallHeightMax;
         public int Seed => _seed;
+        public bool Solved => _solved;
         public IReadOnlyList<StationSettings> Stations => _stations;
 
         /// <summary>The nine stations of the first course: the six of the design plus three new mixes of the same mechanics.</summary>
@@ -77,7 +82,7 @@ namespace HaulHop.Course
 
         /// <summary>
         /// The course being built: a horseshoe around a basin, climbing from the river to the mine, with five squares joined by
-        /// narrow passages. The squares are still empty; the inner side of each looks down into the basin.
+        /// narrow passages. The inner side of each square looks down into the basin; the last three are still empty.
         /// </summary>
         public static CourseSpec Horseshoe() => new CourseSpec
         {
@@ -85,8 +90,8 @@ namespace HaulHop.Course
             _stations = new List<StationSettings>
             {
                 Square("start", 25f, 30f, 0f, new ConnectorSettings(0f, 0f, 0f)),
-                Square("riverGate", 45f, 45f, 0f, Passage(70f, -15f, 3f)),
-                Square("highLedge", 55f, 55f, 5f, Passage(130f, 45f, 10f)),
+                Open<GateTunnelSettings>("riverGate", 45f, 45f, Passage(70f, -15f, 3f)),
+                Open<HighLedgeSettings>("highLedge", 60f, 55f, Passage(130f, 45f, 10f)),
                 Square("chasm", 55f, 50f, 0f, Passage(90f, 60f, -5f)),
                 Square("catapult", 60f, 60f, 5f, Passage(160f, 60f, 12f)),
                 Square("mine", 60f, 55f, 5f, Passage(150f, 60f, 10f)),
@@ -100,6 +105,14 @@ namespace HaulHop.Course
         private static StationSettings Square(string nameKey, float length, float width, float rise, ConnectorSettings connector)
         {
             var station = new SquareSettings(rise);
+            station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
+            return station;
+        }
+
+        /// <summary>A station of the horseshoe: its right side is open to the basin.</summary>
+        private static T Open<T>(string nameKey, float length, float width, ConnectorSettings connector) where T : StationSettings, new()
+        {
+            var station = new T();
             station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
             return station;
         }

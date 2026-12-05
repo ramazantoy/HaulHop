@@ -13,5 +13,6 @@ namespace HaulHop.Course
         RiverCrossing,
         Finish,
         Square,
+        HighLedge,
     }
 }

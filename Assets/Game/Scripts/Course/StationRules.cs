@@ -15,7 +15,13 @@ namespace HaulHop.Course
         private const float PlankReach = 2f;
         private const float PlankHalfWidth = 1.15f;
 
-        internal static void Check(StationSettings station, int index, float halfWidth, Vehicles vehicles, List<CourseIssue> issues)
+        /// <summary>The ramp that stands in for the crane carries only the buggy, so it may be steeper than a road.</summary>
+        private const float MaxBuggyRampGrade = 0.25f;
+
+        private const float GradeTolerance = 0.001f;
+
+        internal static void Check(StationSettings station, int index, float halfWidth, Vehicles vehicles, CourseLimits limits,
+            List<CourseIssue> issues)
         {
             var context = new Context(index, halfWidth, vehicles, issues);
             switch (station)
@@ -28,6 +34,44 @@ namespace HaulHop.Course
                 case CatapultSettings s: Catapult(s, context); break;
                 case RiverCrossingSettings s: River(s, context); break;
                 case FinishSettings s: Finish(s, context); break;
+                case HighLedgeSettings s: HighLedge(s, limits, context); break;
+            }
+        }
+
+        private static void HighLedge(HighLedgeSettings s, CourseLimits limits, Context c)
+        {
+            if (s.GateWidth < c.Vehicles.Truck.width + GateTruckClearance || s.GateHeight < c.Vehicles.Truck.height + GateTruckClearance)
+            {
+                c.Add(CourseIssueKind.GateTooSmallForTruck, "The truck does not fit through the gate.");
+            }
+            if (s.GateWidth * 0.5f > c.HalfWidth - s.LedgeWidth) c.Add(CourseIssueKind.ObjectOutsideRoad, "The gate reaches into the ledge.");
+            if (s.ElevatorWidth < c.Vehicles.Truck.width + GateTruckClearance || s.ElevatorLength < c.Vehicles.Truck.length + ElevatorLengthClearance)
+            {
+                c.Add(CourseIssueKind.ElevatorTooSmall, "The truck does not fit on the elevator.");
+            }
+            if (s.LedgeWidth < limits.MinLedgeWidth)
+            {
+                c.Add(CourseIssueKind.LedgeTooNarrow, $"The ledge is {s.LedgeWidth} m wide, at least {limits.MinLedgeWidth} m.");
+            }
+            c.OnLedge("plate", s.PlateRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
+            c.OnLedge("lever", s.LeverRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
+
+            var ordered = s.GateBack < s.LedgeZ && s.BuggyRampZ < s.LedgeZ && s.LedgeZ <= s.PlateZ - s.PlateRadius
+                          && s.PlateZ + s.PlateRadius <= s.CliffZ && s.CliffZ <= s.LeverZ - s.LeverRadius;
+            if (!ordered)
+            {
+                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: gate, start of the ledge, plate on it, cliff, lever.");
+                return;
+            }
+            var truckGrade = s.CliffHeight / (s.CliffZ - s.GateBack);
+            if (truckGrade > limits.MaxGrade + GradeTolerance)
+            {
+                c.Add(CourseIssueKind.RampTooSteep, $"The truck's ramp climbs {truckGrade:0.000} per metre, at most {limits.MaxGrade}.");
+            }
+            var buggyGrade = s.CliffHeight / (s.LedgeZ - s.BuggyRampZ);
+            if (buggyGrade > MaxBuggyRampGrade + GradeTolerance)
+            {
+                c.Add(CourseIssueKind.RampTooSteep, $"The buggy's ramp climbs {buggyGrade:0.000} per metre, at most {MaxBuggyRampGrade}.");
             }
         }
 
@@ -132,6 +176,13 @@ namespace HaulHop.Course
             {
                 if (radius < needed) Add(CourseIssueKind.PlateTooSmall, $"The {name} has radius {radius} m, its vehicle needs {needed} m.");
                 Inside(name, x, radius);
+            }
+
+            /// <summary>A plate in the middle of a ledge must hold its vehicle and not overhang it.</summary>
+            internal void OnLedge(string name, float radius, float ledgeWidth, float needed)
+            {
+                if (radius < needed) Add(CourseIssueKind.PlateTooSmall, $"The {name} has radius {radius} m, its vehicle needs {needed} m.");
+                if (radius * 2f > ledgeWidth) Add(CourseIssueKind.PlateOutsideRoad, $"The {name} overhangs the ledge.");
             }
 
             internal void Inside(string name, float x, float halfExtent)

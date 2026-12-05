@@ -14,8 +14,7 @@ namespace HaulHop.Drive
 {
     /// <summary>
     /// Drives the course on one machine until there is co-op: the player drives one vehicle while the other stays parked and
-    /// switches between them. A vehicle that falls off, or is reset, goes back to the checkpoint of the furthest station it
-    /// has reached. Development builds can leave the vehicles for the free camera. Pause goes back to the menu until there is
+    /// switches between them. A vehicle that falls off, or is reset, goes back to the furthest checkpoint it has reached. Development builds can leave the vehicles for the free camera. Pause goes back to the menu until there is
     /// a pause menu.
     /// </summary>
     internal sealed class CourseDrive : IStartable, ITickable, IDisposable
@@ -38,7 +37,7 @@ namespace HaulHop.Drive
         private readonly InputAction _freeCamera;
         private readonly InputAction _pause;
 
-        /// <summary>The checkpoint kind and the furthest station reached, in the order of the roster.</summary>
+        /// <summary>Which checkpoints are a vehicle's and the furthest one it has reached, in the order of the roster.</summary>
         private readonly MarkerKind[] _kinds = { MarkerKind.CheckpointTruck, MarkerKind.CheckpointBuggy };
 
         private readonly int[] _reached = new int[2];
@@ -91,7 +90,7 @@ namespace HaulHop.Drive
                 var vehicle = _vehicles.All[i];
                 vehicle.Drive(vehicle == _vehicles.Active ? controls : VehicleControls.Parked);
                 var position = vehicle.transform.position;
-                _reached[i] = _checkpoints.Reached(_reached[i], position);
+                _reached[i] = _checkpoints.Reached(_kinds[i], _reached[i], position);
                 if (_checkpoints.Fallen(position)) PutBack(i);
             }
         }

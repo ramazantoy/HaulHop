@@ -107,6 +107,8 @@ namespace HaulHop.Course
                 case MarkerKind.PlateBuggy: AddDisk(go.transform, data.Radius, PlateThickness, palette.PlateBuggy); break;
                 case MarkerKind.CheckpointTruck:
                 case MarkerKind.CheckpointBuggy:
+                case MarkerKind.MidpointTruck:
+                case MarkerKind.MidpointBuggy:
                     AddDisk(go.transform, data.Radius, DiskThickness, palette.Checkpoint);
                     AddPole(go.transform, palette.Checkpoint);
                     break;

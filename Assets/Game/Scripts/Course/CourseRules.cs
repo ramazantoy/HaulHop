@@ -45,7 +45,7 @@ namespace HaulHop.Course
                     CheckProfile(station.Connector.Profile, "connector", i, limits, issues);
                 }
                 CheckProfile(station.Profile, "station", i, limits, issues);
-                StationRules.Check(station, i, station.Profile.HalfWidth, new Vehicles(truck, buggy), issues);
+                StationRules.Check(station, i, station.Profile.HalfWidth, new Vehicles(truck, buggy), limits, issues);
             }
 
             var layout = CourseLayout.Compute(spec);

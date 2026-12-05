@@ -72,7 +72,8 @@ namespace HaulHop.Course
                 var profile = settings.Profile;
                 if (i > 0) layout.AddConnector(spec, i, ref position, ref yaw);
 
-                var builder = new StationBuilder(i, position, yaw, profile.HalfWidth, profile.Edge(RoadSide.Left), profile.Edge(RoadSide.Right));
+                var builder = new StationBuilder(i, position, yaw, profile.HalfWidth, profile.Edge(RoadSide.Left), profile.Edge(RoadSide.Right),
+                    spec.Solved);
                 StationShapes.Build(settings, builder);
                 var first = layout._path.Count;
                 builder.AddPath(layout._path, settings.Length, PathStep);

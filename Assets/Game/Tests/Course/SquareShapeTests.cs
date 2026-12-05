@@ -8,7 +8,7 @@ namespace HaulHop.Tests.Course
     public sealed class SquareShapeTests
     {
         /// <summary>The horseshoe's first square with a ramp.</summary>
-        private const int Ramped = 2;
+        private const int Ramped = 4;
 
         private static CourseLayout Layout() => CourseLayout.Compute(CourseSpec.Horseshoe());
 

@@ -27,6 +27,9 @@ namespace HaulHop.Course
         /// </summary>
         private const float SeamHold = 2.5f;
 
+        /// <summary>How far into a step's upper floor the terrain stays as deep as the lower one, or its teeth show out of the face.</summary>
+        private const float RiseHold = 2f;
+
         private readonly int _station;
         private readonly Vector3 _origin;
         private readonly float _yaw;
@@ -41,8 +44,10 @@ namespace HaulHop.Course
         private readonly List<Vector3> _ramps = new List<Vector3>();
         private readonly List<CourseRise> _declared = new List<CourseRise>();
 
-        internal StationBuilder(int station, Vector3 origin, float yaw, float roadHalfWidth, RoadEdge left = default, RoadEdge right = default)
+        internal StationBuilder(int station, Vector3 origin, float yaw, float roadHalfWidth, RoadEdge left = default, RoadEdge right = default,
+            bool solved = true)
         {
+            Solved = solved;
             _left = left;
             _right = right;
             _station = station;
@@ -53,6 +58,13 @@ namespace HaulHop.Course
         }
 
         internal float HalfWidth => _halfWidth;
+
+        /// <summary>
+        /// The shape draws its puzzle as solved: doors gone, ramps where mechanisms will be. Otherwise as the players find it.
+        /// Only geometry differs; the road is the same either way.
+        /// </summary>
+        internal bool Solved { get; }
+
         internal IReadOnlyList<CoursePiece> Pieces => _pieces;
         internal IReadOnlyList<CourseMarkerData> Markers => _markers;
         internal IReadOnlyList<CourseCut> Cuts => _cuts;
@@ -117,19 +129,31 @@ namespace HaulHop.Course
         }
 
         /// <summary>A wall across the whole road with openings in it. Above an opening a lintel closes the wall again.</summary>
-        internal void Wall(float z, float thickness, float height, IReadOnlyList<WallOpening> openings, CourseSurface surface)
+        internal void Wall(float z, float thickness, float height, IReadOnlyList<WallOpening> openings, CourseSurface surface) =>
+            Wall(z, thickness, height, -_halfWidth, _halfWidth, openings, surface);
+
+        /// <summary>A wall from xMin to xMax with openings in it.</summary>
+        internal void Wall(float z, float thickness, float height, float xMin, float xMax, IReadOnlyList<WallOpening> openings,
+            CourseSurface surface)
         {
             var sorted = new List<WallOpening>(openings);
             sorted.Sort((a, b) => a.Left.CompareTo(b.Left));
             var floor = ElevationAt(z);
-            var edge = -_halfWidth;
+            var edge = xMin;
             foreach (var opening in sorted)
             {
                 AddSolid(edge, opening.Left, floor, floor + height, z, thickness, surface);
                 AddSolid(opening.Left, opening.Right, floor + opening.Height, floor + height, z, thickness, surface);
                 edge = opening.Right;
             }
-            AddSolid(edge, _halfWidth, floor, floor + height, z, thickness, surface);
+            AddSolid(edge, xMax, floor, floor + height, z, thickness, surface);
+        }
+
+        /// <summary>The leaf that shuts an opening of a wall.</summary>
+        internal void Door(float z, float thickness, WallOpening opening)
+        {
+            var floor = ElevationAt(z);
+            AddSolid(opening.Left, opening.Right, floor, floor + opening.Height, z, thickness, CourseSurface.Wood);
         }
 
         private void AddSolid(float x0, float x1, float y0, float y1, float z, float thickness, CourseSurface surface)
@@ -171,6 +195,7 @@ namespace HaulHop.Course
             var count = Mathf.CeilToInt(length / step);
             var stops = new List<float> { SeamHold, length - SeamHold };
             for (var i = 0; i <= count; i++) stops.Add(Mathf.Min(i * step, length));
+            foreach (var rise in _rises) stops.Add(Mathf.Clamp(rise.x + Mathf.Sign(rise.y) * RiseHold, 0f, length));
             stops.Sort();
             for (var i = stops.Count - 1; i > 0; i--)
             {
@@ -190,14 +215,19 @@ namespace HaulHop.Course
             new PathSample(ToWorld(new Vector3(0f, ElevationAt(z), z)), _yaw, _station, StationCarve + CarveNearRise(z, step),
                 _halfWidth, _left, _right);
 
-        /// <summary>The floor of the lower side of a step needs the terrain deeper, or the coarse terrain grid pokes through it.</summary>
+        /// <summary>
+        /// Both sides of a step need the terrain deeper, or the coarse terrain grid pokes through the lower floor and out of the
+        /// step's face: the lower side by the step's height under its own carve, the upper side down to the lower floor.
+        /// </summary>
         private float CarveNearRise(float z, float step)
         {
             var extra = 0f;
             foreach (var rise in _rises)
             {
-                if (rise.y > 0f && z >= rise.x - step && z < rise.x) extra = Mathf.Max(extra, rise.y);
-                if (rise.y < 0f && z >= rise.x && z < rise.x + step) extra = Mathf.Max(extra, -rise.y);
+                var upward = (z - rise.x) * Mathf.Sign(rise.y);
+                var below = rise.y > 0f ? z >= rise.x - step && z < rise.x : z >= rise.x && z < rise.x + step;
+                var above = rise.y > 0f ? z >= rise.x && upward <= RiseHold : z < rise.x && upward <= RiseHold;
+                if (below || above) extra = Mathf.Max(extra, Mathf.Abs(rise.y));
             }
             return extra;
         }
