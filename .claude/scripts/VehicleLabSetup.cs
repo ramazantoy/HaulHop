@@ -201,7 +201,7 @@ public static class ClaudeVehicleLabSetup
         var metal = AssetDatabase.LoadAssetAtPath<Material>(Environment + "/Materials/Metal.mat");
 
         var root = new GameObject("Lab").transform;
-        Static(Box("Floor", root, new Vector3(0f, -0.5f, 100f), new Vector3(240f, 1f, 400f), sand));
+        Static(Box("Floor", root, new Vector3(0f, -0.5f, 20f), new Vector3(240f, 1f, 560f), sand));
 
         // Bumps: ridges across the lane, straight ahead of the start.
         var bumps = Group(root, "Bumps");
@@ -243,7 +243,92 @@ public static class ClaudeVehicleLabSetup
         var slope = Box("Side Slope", Group(root, "Side Slope"), new Vector3(-75f, 1.5f, 80f), new Vector3(20f, 1f, 80f), rock);
         slope.transform.rotation = Quaternion.Euler(0f, 0f, -15f);
         Static(slope);
+
+        Measure(root, rock, light, dark, metal);
     }
+
+    // ---- course measurements, behind the start -------------------------------------------------------------------------
+
+    /// <summary>
+    /// Pieces that settle the course's numbers. Built facing +z and then turned around, so a driver who heads back from the
+    /// start meets them with x growing to the right.
+    /// </summary>
+    private static void Measure(Transform root, Material rock, Material light, Material dark, Material metal)
+    {
+        var measure = Group(root, "Measure");
+
+        // Long climbs, steeper from left to right.
+        var grades = new[] { 0.10f, 0.15f, 0.20f, 0.25f, 0.30f };
+        for (var i = 0; i < grades.Length; i++)
+        {
+            var group = Group(measure, $"Grade {Mathf.RoundToInt(grades[i] * 100f)}");
+            var x = -100f + i * 14f;
+            var angle = Mathf.Atan(grades[i]);
+            var top = new Vector3(x, 60f * Mathf.Sin(angle), 60f * Mathf.Cos(angle));
+            Incline(group, "Slope", new Vector3(x, 0f, 0f), top, 10f, rock);
+            Block(group, "Plateau", x, 10f, top.z, top.z + 20f, top.y, light);
+        }
+
+        // Up 5 m, along, down again at 0.20 into the launch ramp: what the descent gives the buggy before a gap.
+        var gaps = new[] { 10f, 14f };
+        for (var i = 0; i < gaps.Length; i++)
+        {
+            var group = Group(measure, $"Descent Gap {gaps[i]}");
+            var x = i * 20f;
+            Incline(group, "Up", new Vector3(x, 0f, 0f), new Vector3(x, 5f, 25f), 8f, rock);
+            Block(group, "Top", x, 8f, 25f, 40f, 5f, light);
+            Incline(group, "Down", new Vector3(x, 5f, 40f), new Vector3(x, 0f, 65f), 8f, rock);
+            Jump(group, "Jump", new Vector3(x, 0f, 70f), gaps[i], rock, light, dark);
+        }
+
+        // Passages between high walls with a dead end, to feel the width and turn around in.
+        var widths = new[] { 14f, 16f, 18f };
+        var centres = new[] { -90f, -68f, -44f };
+        for (var i = 0; i < widths.Length; i++)
+        {
+            var group = Group(measure, $"Passage {widths[i]}");
+            var half = widths[i] * 0.5f;
+            Block(group, "Left", centres[i] - half - 0.5f, 1f, 140f, 200f, 10f, metal);
+            Block(group, "Right", centres[i] + half + 0.5f, 1f, 140f, 200f, 10f, metal);
+            Block(group, "End", centres[i], widths[i] + 2f, 200f, 201f, 10f, metal);
+        }
+
+        // A 16 m passage 6 m up with a wall on the left and a cliff on the right.
+        var edge = Group(measure, "Open Edge");
+        Incline(edge, "Up", new Vector3(-12f, 0f, 140f), new Vector3(-12f, 6f, 170f), 16f, rock);
+        Block(edge, "Road", -12f, 16f, 170f, 230f, 6f, light);
+        Block(edge, "Wall", -20.5f, 1f, 170f, 230f, 16f, metal);
+
+        // Two levels: a 12 m low road, an 8 m shelf beside it and the outer wall behind the shelf. A ramp leads up.
+        var shelves = new[] { 4f, 5f, 6f };
+        for (var i = 0; i < shelves.Length; i++)
+        {
+            var group = Group(measure, $"Shelf {shelves[i]}");
+            var left = 10f + i * 25f;
+            var height = shelves[i];
+            var start = 140f + height * 4f;
+            Block(group, "Low Road", left + 6f, 12f, start, start + 50f, 0.02f, dark);
+            Incline(group, "Up", new Vector3(left + 16f, 0f, 140f), new Vector3(left + 16f, height, start), 8f, rock);
+            Block(group, "Shelf", left + 16f, 8f, start, start + 50f, height, light);
+            Block(group, "Outer Wall", left + 20.5f, 1f, start, start + 50f, height + 8f, metal);
+        }
+
+        measure.SetPositionAndRotation(new Vector3(0f, 0f, -15f), Quaternion.Euler(0f, 180f, 0f));
+    }
+
+    /// <summary>A slab whose top surface runs from one point to another.</summary>
+    private static void Incline(Transform parent, string name, Vector3 from, Vector3 to, float width, Material material)
+    {
+        var along = to - from;
+        var slab = Box(name, parent, Vector3.zero, new Vector3(width, 1f, along.magnitude), material);
+        slab.transform.rotation = Quaternion.LookRotation(along);
+        slab.transform.position = (from + to) * 0.5f - slab.transform.up * 0.5f;
+        Static(slab);
+    }
+
+    /// <summary>A box standing on the ground, given by its centre line, width, z range and height.</summary>
+    private static void Block(Transform parent, string name, float x, float width, float fromZ, float toZ, float height, Material material) =>
+        Static(Box(name, parent, new Vector3(x, height * 0.5f, (fromZ + toZ) * 0.5f), new Vector3(width, height, toZ - fromZ), material));
 
     private static void Ramp(Transform parent, string name, Vector3 start, float angle, float length, float width, Material slope, Material top)
     {
