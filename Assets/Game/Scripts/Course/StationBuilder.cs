@@ -215,17 +215,12 @@ namespace HaulHop.Course
             Marker(MarkerKind.CheckpointBuggy, 4f, z, 2f);
         }
 
-        /// <summary>
-        /// Cuts the terrain away across the road from z0 to z1 (a chasm or river) and puts water at the bottom if asked.
-        /// The caller leaves the floor out of this span.
-        /// </summary>
-        internal void Cut(float z0, float z1, float depth, float waterDepth)
+        /// <summary>Cuts the terrain away across the road from z0 to z1 (a ravine). The caller leaves the floor out of this span.</summary>
+        internal void Cut(float z0, float z1, float depth)
         {
             var floor = ElevationAt(z0);
             var middle = (z0 + z1) * 0.5f;
-            _cuts.Add(new CourseCut(ToWorld(new Vector3(0f, floor, middle)), _yaw, _halfWidth + CutMargin, (z1 - z0) * 0.5f, depth, waterDepth, _station));
-            if (waterDepth <= 0f) return;
-            Box(PieceKind.Water, CourseSurface.Water, new Vector3(0f, floor - waterDepth, middle), new Vector3(2f * _halfWidth + CutMargin, 0.1f, z1 - z0));
+            _cuts.Add(new CourseCut(ToWorld(new Vector3(0f, floor, middle)), _yaw, _halfWidth + CutMargin, (z1 - z0) * 0.5f, depth, _station));
         }
 
         /// <summary>Adds the station's samples of the road's middle line, one every <paramref name="step"/> metres and one at the end.</summary>

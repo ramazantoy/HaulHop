@@ -15,7 +15,7 @@ namespace HaulHop.Tests.Course
         [SetUp]
         public void SetUp()
         {
-            _layout = CourseLayout.Compute(CourseSpec.Default());
+            _layout = CourseLayout.Compute(CourseSpec.Horseshoe());
             _field = new CanyonHeightField(_layout);
         }
 
@@ -30,7 +30,8 @@ namespace HaulHop.Tests.Course
             Assert.That(placements, Is.Not.Empty);
             foreach (var placement in placements)
             {
-                var reach = CourseTestHelper.HalfWidth - (_field.DistanceToRoad(placement.Position.x, placement.Position.z) - placement.Size * 0.5f);
+                var spot = _field.Nearest(placement.Position.x, placement.Position.z);
+                var reach = spot.Reach - (spot.Distance - placement.Size * 0.5f);
                 Assert.That(reach, Is.LessThanOrEqualTo(rule.Intrusion + 0.001f));
             }
         }
@@ -123,7 +124,7 @@ namespace HaulHop.Tests.Course
         [Test]
         public void BothSidesOfTheRoadAreDressed()
         {
-            var sample = _layout.Path.First(s => s.Station < 0);
+            var sample = CourseTestHelper.MidPassage(_layout);
             var right = Quaternion.Euler(0f, sample.Yaw, 0f) * Vector3.right;
             var near = Strew(Boulders).Where(p => Vector2.Distance(new Vector2(p.Position.x, p.Position.z),
                 new Vector2(sample.Position.x, sample.Position.z)) < 30f).ToArray();

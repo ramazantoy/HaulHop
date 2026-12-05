@@ -34,11 +34,11 @@ namespace HaulHop.Tests.Course
             var layout = CourseLayout.Compute(Spec(false));
             Assert.That(Top(layout, LedgeMiddle, 30f), Is.EqualTo(5f).Within(0.01f), "before the jump");
             Assert.That(Top(layout, LedgeMiddle, 49f), Is.EqualTo(0f).Within(0.01f), "the jumped gap");
-            Assert.That(Top(layout, LedgeMiddle, 58f), Is.EqualTo(5f).Within(0.01f), "the plate's stretch");
-            Assert.That(Top(layout, LedgeMiddle, 66f), Is.EqualTo(0f).Within(0.01f), "the plank gap");
-            Assert.That(Top(layout, LedgeMiddle, 74f), Is.EqualTo(5f).Within(0.01f), "on top");
-            Assert.That(Top(layout, 0f, 69.9f), Is.EqualTo(0f).Within(0.01f), "the road under the cliff");
-            Assert.That(Top(layout, 0f, 70.1f), Is.EqualTo(5f).Within(0.01f), "the cliff");
+            Assert.That(Top(layout, LedgeMiddle, 64f), Is.EqualTo(5f).Within(0.01f), "the plate's stretch");
+            Assert.That(Top(layout, LedgeMiddle, 78f), Is.EqualTo(0f).Within(0.01f), "the plank gap");
+            Assert.That(Top(layout, LedgeMiddle, 86f), Is.EqualTo(5f).Within(0.01f), "on top");
+            Assert.That(Top(layout, 0f, 81.9f), Is.EqualTo(0f).Within(0.01f), "the road under the cliff");
+            Assert.That(Top(layout, 0f, 82.1f), Is.EqualTo(5f).Within(0.01f), "the cliff");
         }
 
         [Test]
@@ -47,8 +47,8 @@ namespace HaulHop.Tests.Course
             var layout = CourseLayout.Compute(Spec());
             Assert.That(Inside(layout, PieceKind.Wall, 0f, 3f, 14f), Is.False, "the gate");
             Assert.That(Inside(layout, PieceKind.Slope, LedgeMiddle, 2.4f, 12f), Is.True, "the buggy's ramp");
-            Assert.That(Inside(layout, PieceKind.Slope, 0f, 2.4f, 42.5f), Is.True, "the truck's ramp");
-            Assert.That(Inside(layout, PieceKind.Slope, LedgeMiddle, 4.9f, 66f), Is.True, "the plank");
+            Assert.That(Inside(layout, PieceKind.Slope, 0f, 2.4f, 48.5f), Is.True, "the truck's ramp");
+            Assert.That(Inside(layout, PieceKind.Slope, LedgeMiddle, 4.9f, 78f), Is.True, "the plank");
             Assert.That(Inside(layout, PieceKind.Slope, LedgeMiddle, 4.9f, 49f), Is.False, "the jump stays a jump");
         }
 
@@ -67,10 +67,10 @@ namespace HaulHop.Tests.Course
             var layout = CourseLayout.Compute(Spec());
             var floor = layout.Stations[Station].Entry.y;
             var finish = layout.Markers.Where(m => m.Station == Station && (m.Kind == MarkerKind.PlateTruck || m.Kind == MarkerKind.PlateBuggy))
-                .Where(m => UnityEngine.Vector3.Distance(m.Position, CourseTestHelper.World(layout, Station, 0f, 5f, 80f)) < 17f).ToArray();
+                .Where(m => UnityEngine.Vector3.Distance(m.Position, CourseTestHelper.World(layout, Station, 0f, 5f, 92f)) < 17f).ToArray();
             Assert.That(finish.Select(m => m.Kind), Is.EquivalentTo(new[] { MarkerKind.PlateTruck, MarkerKind.PlateBuggy }));
             Assert.That(finish.All(m => UnityEngine.Mathf.Abs(m.Position.y - floor - 5f) < 0.01f), Is.True);
-            Assert.That(Inside(layout, PieceKind.Wall, 0f, 12f, 87f), Is.True);
+            Assert.That(Inside(layout, PieceKind.Wall, 0f, 12f, 99f), Is.True);
         }
 
         [Test]
@@ -86,11 +86,12 @@ namespace HaulHop.Tests.Course
         [TestCase("_gateWidth", 4f, CourseIssueKind.GateTooSmallForTruck)]
         [TestCase("_elevatorLength", 5f, CourseIssueKind.ElevatorTooSmall)]
         [TestCase("_jumpGap", 19f, CourseIssueKind.GapTooWide)]
-        [TestCase("_plankZ", 60.5f, CourseIssueKind.GapTooWide)]
+        [TestCase("_plankZ", 72.5f, CourseIssueKind.GapTooWide)]
+        [TestCase("_plankZ", 72f, CourseIssueKind.LandingTooShort)]
         [TestCase("_lipAngle", 28f, CourseIssueKind.RampTooSteep)]
         [TestCase("_gateZ", 40f, CourseIssueKind.LedgeOutOfOrder)]
         [TestCase("_lipLength", 24f, CourseIssueKind.LedgeOutOfOrder)]
-        [TestCase("_finishZ", 72f, CourseIssueKind.LedgeOutOfOrder)]
+        [TestCase("_finishZ", 84f, CourseIssueKind.LedgeOutOfOrder)]
         [TestCase("_gateZ", 20f, CourseIssueKind.LedgeOutOfOrder)]
         [TestCase("_buggyRampZ", 6f, CourseIssueKind.RampTooSteep)]
         [TestCase("_cliffHeight", 9f, CourseIssueKind.RampTooSteep)]

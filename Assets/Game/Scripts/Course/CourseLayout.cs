@@ -217,7 +217,6 @@ namespace HaulHop.Course
                     h = Mix(h, cut.HalfWidth);
                     h = Mix(h, cut.HalfLength);
                     h = Mix(h, cut.Depth);
-                    h = Mix(h, cut.WaterDepth);
                 }
                 foreach (var sample in _path)
                 {

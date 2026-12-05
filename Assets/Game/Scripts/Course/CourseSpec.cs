@@ -61,23 +61,6 @@ namespace HaulHop.Course
         public bool Solved => _solved;
         public IReadOnlyList<StationSettings> Stations => _stations;
 
-        /// <summary>The nine stations of the first course: the six of the design plus three new mixes of the same mechanics.</summary>
-        public static CourseSpec Default() => new CourseSpec
-        {
-            _stations = new List<StationSettings>
-            {
-                Station<BumpsSettings>("warmup", 58f, new ConnectorSettings(50f, 0f, 0f)),
-                Station<GateTunnelSettings>("mineGate", 36f, new ConnectorSettings(50f, 30f, 2f)),
-                Station<CliffLiftSettings>("highRock", 52f, new ConnectorSettings(60f, -40f, 0f)),
-                Station<ChasmSettings>("chasm", 54f, new ConnectorSettings(70f, 20f, 3f)),
-                Station<CrateStepSettings>("crateStep", 40f, new ConnectorSettings(50f, -50f, -1f)),
-                Station<WeightGateSettings>("weightGate", 40f, new ConnectorSettings(60f, 40f, 2f)),
-                Station<CatapultSettings>("catapult", 74f, new ConnectorSettings(70f, -30f, 4f)),
-                Station<RiverCrossingSettings>("river", 56f, new ConnectorSettings(60f, 45f, -3f)),
-                Station<FinishSettings>("summit", 40f, new ConnectorSettings(80f, -35f, 6f)),
-            },
-        };
-
         private const float PassageWidth = 16f;
 
         /// <summary>
@@ -94,7 +77,7 @@ namespace HaulHop.Course
                 Open<HighLedgeSettings>("highLedge", 60f, 55f, Passage(130f, 45f, 10f)),
                 Open<RavineSettings>("chasm", 60f, 50f, Passage(85f, 60f, -5f)),
                 Open<SeesawSettings>("catapult", 60f, 60f, Passage(160f, 60f, 12f)),
-                Open<MineSettings>("mine", 86f, 55f, Passage(120f, 60f, 10f)),
+                Open<MineSettings>("mine", 98f, 55f, Passage(120f, 60f, 10f)),
             },
         };
 
@@ -113,13 +96,6 @@ namespace HaulHop.Course
         {
             var station = new T();
             station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
-            return station;
-        }
-
-        private static T Station<T>(string nameKey, float length, ConnectorSettings connector) where T : StationSettings, new()
-        {
-            var station = new T();
-            station.Configure(nameKey, length, connector);
             return station;
         }
     }

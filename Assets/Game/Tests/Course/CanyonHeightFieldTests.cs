@@ -7,20 +7,11 @@ namespace HaulHop.Tests.Course
 {
     public sealed class CanyonHeightFieldTests
     {
-        private static CourseLayout Layout() => CourseLayout.Compute(CourseSpec.Default());
+        private static CourseLayout Layout() => CourseLayout.Compute(CourseSpec.Horseshoe());
 
-        /// <summary>A point beside the road, <paramref name="offset"/> metres to the side of a road sample.</summary>
-        private static Vector2 Beside(PathSample sample, float offset)
-        {
-            var right = Quaternion.Euler(0f, sample.Yaw, 0f) * Vector3.right;
-            return new Vector2(sample.Position.x + right.x * offset, sample.Position.z + right.z * offset);
-        }
+        private static Vector2 Beside(PathSample sample, float offset) => CourseTestHelper.Beside(sample, offset);
 
-        private static PathSample MidConnector(CourseLayout layout)
-        {
-            var connector = layout.Path.Where(s => s.Station < 0).ToArray();
-            return connector[connector.Length / 2];
-        }
+        private static PathSample MidConnector(CourseLayout layout) => CourseTestHelper.MidPassage(layout);
 
         [Test]
         public void TheRoadBetweenStationsIsAtFloorHeight()
@@ -48,7 +39,7 @@ namespace HaulHop.Tests.Course
             var layout = Layout();
             var field = new CanyonHeightField(layout);
             var sample = MidConnector(layout);
-            var edge = Beside(sample, CourseTestHelper.HalfWidth - 0.05f);
+            var edge = Beside(sample, sample.HalfWidth - 0.05f);
             Assert.That(field.Height(edge.x, edge.y), Is.EqualTo(sample.Position.y).Within(0.2f));
         }
 
@@ -83,20 +74,21 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
-        public void TheWallsRiseAboveTheRoad()
+        public void TheWallsRiseOnBothSidesOfARoadWithoutABasin()
         {
-            var layout = Layout();
+            var layout = CourseLayout.Compute(CourseTestHelper.WithConnector(new RoadProfile(16f)));
             var field = new CanyonHeightField(layout);
-            var sample = MidConnector(layout);
+            var samples = CourseTestHelper.Connector(layout);
+            var sample = samples[samples.Length / 2];
             foreach (var side in new[] { -1f, 1f })
             {
-                var far = Beside(sample, side * (CourseTestHelper.HalfWidth + 30f));
-                Assert.That(field.Height(far.x, far.y) - sample.Position.y, Is.GreaterThan(layout.WallHeightMin - 2f));
+                var far = Beside(sample, side * (sample.HalfWidth + 30f));
+                Assert.That(field.Height(far.x, far.y) - sample.Position.y, Is.GreaterThan(layout.WallHeightMin - 2f), $"side {side}");
             }
         }
 
         [Test]
-        public void TheChasmIsCutDeep()
+        public void TheRavineIsCutDeep()
         {
             var layout = Layout();
             var field = new CanyonHeightField(layout);
@@ -110,17 +102,17 @@ namespace HaulHop.Tests.Course
         {
             var layout = Layout();
             var sample = MidConnector(layout);
-            var far = Beside(sample, CourseTestHelper.HalfWidth + 20f);
+            var far = Beside(sample, -(sample.HalfWidth + 20f));
             Assert.That(new CanyonHeightField(layout).Height(far.x, far.y), Is.EqualTo(new CanyonHeightField(Layout()).Height(far.x, far.y)));
         }
 
         [Test]
         public void AnotherSeedGivesAnotherCanyon()
         {
-            var spec = CourseSpec.Default();
+            var spec = CourseSpec.Horseshoe();
             var layout = CourseLayout.Compute(spec);
             var sample = MidConnector(layout);
-            var far = Beside(sample, CourseTestHelper.HalfWidth + 20f);
+            var far = Beside(sample, -(sample.HalfWidth + 20f));
             var before = new CanyonHeightField(layout).Height(far.x, far.y);
             CourseTestHelper.Set(spec, "_seed", 99);
             Assert.That(new CanyonHeightField(CourseLayout.Compute(spec)).Height(far.x, far.y), Is.Not.EqualTo(before));
@@ -147,20 +139,19 @@ namespace HaulHop.Tests.Course
             var field = new CanyonHeightField(layout);
             var sample = MidConnector(layout);
             var road = field.Sample(sample.Position.x, sample.Position.z);
-            var wallPoint = Beside(sample, CourseTestHelper.HalfWidth + 30f);
+            var wallPoint = Beside(sample, -(sample.HalfWidth + 30f));
             var wall = field.Sample(wallPoint.x, wallPoint.y);
             Assert.That(road.Sand + road.Road, Is.EqualTo(1f).Within(0.001f));
             Assert.That(wall.Sand + wall.Road, Is.EqualTo(0f).Within(0.001f));
         }
 
         [Test]
-        public void TheTrackRunsDownTheMiddleAndLeavesSandAtTheEdges()
+        public void TheTrackRunsDownTheMiddleAndLeavesSandAtTheEdgesOfAWideRoad()
         {
-            var layout = Layout();
-            var field = new CanyonHeightField(layout);
-            var sample = MidConnector(layout);
+            // A passage is narrower than the track and its fade: only a wide road has sand left beside it.
+            var (_, field, sample) = Course(new RoadProfile(26f));
             var middle = field.Sample(sample.Position.x, sample.Position.z);
-            var edge = Beside(sample, CourseTestHelper.HalfWidth - 0.5f);
+            var edge = Beside(sample, sample.HalfWidth - 0.5f);
             var side = field.Sample(edge.x, edge.y);
             Assert.That(middle.Road, Is.EqualTo(1f).Within(0.001f));
             Assert.That(side.Road, Is.EqualTo(0f).Within(0.001f));
@@ -232,9 +223,8 @@ namespace HaulHop.Tests.Course
         /// <summary>The horseshoe, with a sample from the middle of its longest passage.</summary>
         private static (CourseLayout layout, CanyonHeightField field, PathSample middle) Horseshoe()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Horseshoe());
-            var passage = layout.Path.SkipWhile(s => s.Station != 3).SkipWhile(s => s.Station == 3).TakeWhile(s => s.Station < 0).ToArray();
-            return (layout, new CanyonHeightField(layout), passage[passage.Length / 2]);
+            var layout = Layout();
+            return (layout, new CanyonHeightField(layout), MidConnector(layout));
         }
 
         [Test]
@@ -280,8 +270,8 @@ namespace HaulHop.Tests.Course
             var field = new CanyonHeightField(layout);
             foreach (var sample in layout.Path)
             {
-                Assert.That(field.Area.Contains(new Vector2(sample.Position.x - CourseTestHelper.HalfWidth, sample.Position.z - CourseTestHelper.HalfWidth)), Is.True);
-                Assert.That(field.Area.Contains(new Vector2(sample.Position.x + CourseTestHelper.HalfWidth, sample.Position.z + CourseTestHelper.HalfWidth)), Is.True);
+                Assert.That(field.Area.Contains(new Vector2(sample.Position.x - sample.HalfWidth, sample.Position.z - sample.HalfWidth)), Is.True);
+                Assert.That(field.Area.Contains(new Vector2(sample.Position.x + sample.HalfWidth, sample.Position.z + sample.HalfWidth)), Is.True);
             }
         }
 

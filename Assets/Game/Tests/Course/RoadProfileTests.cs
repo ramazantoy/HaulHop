@@ -24,18 +24,6 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
-        public void TheDefaultCourseIsOneWidthWithoutLedgesOrOpenSides()
-        {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            foreach (var sample in layout.Path)
-            {
-                Assert.That(sample.HalfWidth, Is.EqualTo(CourseTestHelper.HalfWidth));
-                Assert.That(sample.Left.Ledge + sample.Left.Open + sample.Right.Ledge + sample.Right.Open, Is.EqualTo(0f));
-            }
-            Assert.That(layout.Strips, Is.Empty);
-        }
-
-        [Test]
         public void AConnectorTakesItsOwnWidthBetweenTheWidthsOfItsStations()
         {
             var spec = CourseTestHelper.WithConnector(new RoadProfile(16f));
@@ -57,7 +45,7 @@ namespace HaulHop.Tests.Course
         [Test]
         public void AStationKeepsItsOwnWidthAndItsFloorSpansIt()
         {
-            var spec = CourseSpec.Default();
+            var spec = CourseSpec.Horseshoe();
             CourseTestHelper.Set(spec.Stations[0].Profile, "_width", 50f);
             var layout = CourseLayout.Compute(spec);
             Assert.That(layout.Path.Where(s => s.Station == 0).Select(s => s.HalfWidth), Is.All.EqualTo(25f));

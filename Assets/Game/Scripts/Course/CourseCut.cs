@@ -2,20 +2,19 @@ using UnityEngine;
 
 namespace HaulHop.Course
 {
-    /// <summary>A chasm or river bed: the terrain is cut this deep inside a rectangle across the road.</summary>
+    /// <summary>A ravine: the terrain is cut this deep inside a rectangle across the road.</summary>
     public readonly struct CourseCut
     {
         private readonly float _sin;
         private readonly float _cos;
 
-        public CourseCut(Vector3 center, float yaw, float halfWidth, float halfLength, float depth, float waterDepth, int station)
+        public CourseCut(Vector3 center, float yaw, float halfWidth, float halfLength, float depth, int station)
         {
             Center = center;
             Yaw = yaw;
             HalfWidth = halfWidth;
             HalfLength = halfLength;
             Depth = depth;
-            WaterDepth = waterDepth;
             Station = station;
             _sin = Mathf.Sin(yaw * Mathf.Deg2Rad);
             _cos = Mathf.Cos(yaw * Mathf.Deg2Rad);
@@ -33,9 +32,6 @@ namespace HaulHop.Course
         public float HalfLength { get; }
 
         public float Depth { get; }
-
-        /// <summary>How far below the floor the water surface is; zero when there is no water.</summary>
-        public float WaterDepth { get; }
 
         public int Station { get; }
 

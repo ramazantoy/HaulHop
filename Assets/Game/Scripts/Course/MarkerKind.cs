@@ -15,11 +15,8 @@ namespace HaulHop.Course
         Elevator,
         Plank,
         Crate,
-        TruckRamp,
         Seesaw,
         LaunchTarget,
-        Bridge,
-        Raft,
 
         /// <summary>A checkpoint partway through a station, for the truck.</summary>
         MidpointTruck,

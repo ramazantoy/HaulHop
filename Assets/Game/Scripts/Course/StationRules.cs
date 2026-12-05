@@ -27,13 +27,6 @@ namespace HaulHop.Course
             switch (station)
             {
                 case GateTunnelSettings s: GateTunnel(s, context); break;
-                case CliffLiftSettings s: CliffLift(s, context); break;
-                case ChasmSettings s: Chasm(s, context); break;
-                case CrateStepSettings s: context.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(vehicles.Buggy)); break;
-                case WeightGateSettings s: WeightGate(s, context); break;
-                case CatapultSettings s: Catapult(s, context); break;
-                case RiverCrossingSettings s: River(s, context); break;
-                case FinishSettings s: Finish(s, context); break;
                 case HighLedgeSettings s: HighLedge(s, limits, context); break;
                 case RavineSettings s: Ravine(s, limits, context); break;
                 case SeesawSettings s: Seesaw(s, limits, context); break;
@@ -118,6 +111,11 @@ namespace HaulHop.Course
             {
                 c.Add(CourseIssueKind.GapTooWide, $"The gap in the ledge is {s.JumpGap} m, the buggy jumps {limits.MaxJumpGap} m.");
             }
+            var landing = s.PlankZ - s.LandingZ;
+            if (landing < limits.MinJumpLanding)
+            {
+                c.Add(CourseIssueKind.LandingTooShort, $"{landing} m of ledge past the gap, at least {limits.MinJumpLanding} m.");
+            }
             c.Bridged(s.CliffZ - s.PlankZ);
             c.Lip(s.LipAngle);
             c.OnLedge("plate", s.PlateRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
@@ -154,66 +152,6 @@ namespace HaulHop.Course
             }
             c.Openings(new[] { (0f, s.GateWidth), (s.TunnelX, s.TunnelWidth) });
             c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-        }
-
-        private static void CliffLift(CliffLiftSettings s, Context c)
-        {
-            if (s.ElevatorWidth < c.Vehicles.Truck.width + GateTruckClearance || s.ElevatorLength < c.Vehicles.Truck.length + ElevatorLengthClearance)
-            {
-                c.Add(CourseIssueKind.ElevatorTooSmall, "The truck does not fit on the elevator.");
-            }
-            c.Inside("elevator", s.ElevatorX, s.ElevatorWidth * 0.5f);
-            c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-        }
-
-        private static void Chasm(ChasmSettings s, Context c)
-        {
-            if (s.RampAngle > MaxRampAngle) c.Add(CourseIssueKind.RampTooSteep, $"Ramp {s.RampAngle} degrees, at most {MaxRampAngle}.");
-            if (s.RampLength > s.GapZ - 5f) c.Add(CourseIssueKind.RampOutsideStation, "The ramp starts before the station does.");
-            if (s.GapWidth > PlankLength - PlankReach) c.Add(CourseIssueKind.GapTooWide, $"The chasm is wider than a plank bridges ({PlankLength - PlankReach} m).");
-            c.Inside("plank", -s.PlankX, PlankHalfWidth);
-            c.Inside("plank", s.PlankX, PlankHalfWidth);
-            if (s.PlankX - PlankHalfWidth < s.RampWidth * 0.5f) c.Add(CourseIssueKind.ObjectOutsideRoad, "A plank lies on the launch ramp.");
-        }
-
-        private static void WeightGate(WeightGateSettings s, Context c)
-        {
-            if (s.TruckGateWidth < c.Vehicles.Truck.width + GateTruckClearance || s.TruckGateHeight < c.Vehicles.Truck.height + GateTruckClearance)
-            {
-                c.Add(CourseIssueKind.GateTooSmallForTruck, "The truck does not fit through its gate.");
-            }
-            if (s.BuggyGateWidth >= c.Vehicles.Truck.width && s.BuggyGateHeight >= c.Vehicles.Truck.height)
-            {
-                c.Add(CourseIssueKind.GateFitsTruck, "The buggy's gate is big enough for the truck.");
-            }
-            if (s.BuggyGateWidth < c.Vehicles.Buggy.width + TunnelBuggySideClearance || s.BuggyGateHeight < c.Vehicles.Buggy.height + TunnelBuggyClearance)
-            {
-                c.Add(CourseIssueKind.TunnelTooSmallForBuggy, "The buggy does not fit through its gate.");
-            }
-            c.Openings(new[] { (s.TruckGateX, s.TruckGateWidth), (s.BuggyGateX, s.BuggyGateWidth) });
-            c.Plate("heavy plate", s.HeavyPlateX, s.HeavyPlateRadius, Vehicles.Footprint(c.Vehicles.Truck));
-            c.Plate("light plate", s.LightPlateX, s.LightPlateRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-            c.PlatesApart(s.HeavyPlateX, s.HeavyPlateRadius, s.LightPlateX, s.LightPlateRadius);
-        }
-
-        private static void Catapult(CatapultSettings s, Context c)
-        {
-            if (s.LedgeZ0 >= s.LedgeZ1 || s.LedgeZ1 >= s.GapZ) c.Add(CourseIssueKind.LedgeOutOfOrder, "The ledge must run forward and end before the second chasm.");
-            if (s.LedgeInnerX <= -c.HalfWidth) c.Add(CourseIssueKind.ObjectOutsideRoad, "The ledge has no width inside the road.");
-            c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-        }
-
-        private static void River(RiverCrossingSettings s, Context c)
-        {
-            if (s.WaterDepth > s.RiverDepth) c.Add(CourseIssueKind.WaterAboveBed, "The water surface is below the river bed.");
-            c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-        }
-
-        private static void Finish(FinishSettings s, Context c)
-        {
-            c.Plate("truck plate", s.TruckPlateX, s.TruckPlateRadius, Vehicles.Footprint(c.Vehicles.Truck));
-            c.Plate("buggy plate", s.BuggyPlateX, s.BuggyPlateRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-            c.PlatesApart(s.TruckPlateX, s.TruckPlateRadius, s.BuggyPlateX, s.BuggyPlateRadius);
         }
 
         private readonly struct Context

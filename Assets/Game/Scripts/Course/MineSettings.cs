@@ -45,16 +45,16 @@ namespace HaulHop.Course
         private float _lipAngle = 12f;
 
         [SerializeField, Tooltip("Where the buggy's plate lies on the ledge, along the station (m).")]
-        private float _plateZ = 58f;
+        private float _plateZ = 64f;
 
         [SerializeField, Range(1f, 5f), Tooltip("Radius of the plate (m).")]
         private float _plateRadius = 2.2f;
 
         [SerializeField, Tooltip("Where the ledge ends before the gap the truck bridges with a plank (m).")]
-        private float _plankZ = 62f;
+        private float _plankZ = 74f;
 
         [SerializeField, Min(8f), Tooltip("Where the cliff face is along the station (m).")]
-        private float _cliffZ = 70f;
+        private float _cliffZ = 82f;
 
         [SerializeField, Range(2f, 12f), Tooltip("Height of the cliff and of the ledge (m). The rest of the station is this much higher.")]
         private float _cliffHeight = 5f;
@@ -66,14 +66,14 @@ namespace HaulHop.Course
         private float _elevatorLength = 7.8f;
 
         [SerializeField, Tooltip("Where the lever plate lies on top, in line with the ledge (m).")]
-        private float _leverZ = 74f;
+        private float _leverZ = 86f;
 
         [SerializeField, Range(1f, 5f), Tooltip("Radius of the lever plate (m).")]
         private float _leverRadius = 2.2f;
 
         [Header("Finish")]
         [SerializeField, Tooltip("Where the two finish plates lie along the station (m).")]
-        private float _finishZ = 80f;
+        private float _finishZ = 92f;
 
         [SerializeField, Tooltip("Middle of the truck's finish plate.")]
         private float _truckPlateX;

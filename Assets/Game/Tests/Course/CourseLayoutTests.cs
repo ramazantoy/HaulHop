@@ -7,20 +7,15 @@ namespace HaulHop.Tests.Course
 {
     public sealed class CourseLayoutTests
     {
-        private static readonly StationKind[] DefaultOrder =
-        {
-            StationKind.Bumps, StationKind.GateTunnel, StationKind.CliffLift, StationKind.Chasm, StationKind.CrateStep,
-            StationKind.WeightGate, StationKind.Catapult, StationKind.RiverCrossing, StationKind.Finish,
-        };
+        private const int Gate = 1;
+        private const int Ravine = 3;
 
-        [Test]
-        public void TheDefaultCourseHasNineStationsInOrder() =>
-            Assert.That(CourseLayout.Compute(CourseSpec.Default()).Stations.Select(s => s.Kind), Is.EqualTo(DefaultOrder));
+        private static CourseLayout Layout() => CourseLayout.Compute(CourseSpec.Horseshoe());
 
         [Test]
         public void EveryStationHasOneTruckAndOneBuggyCheckpointInItself()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
+            var layout = Layout();
             foreach (var station in layout.Stations)
             {
                 Assert.That(layout.Markers.Count(m => m.Kind == MarkerKind.CheckpointTruck && m.Station == station.Index), Is.EqualTo(1));
@@ -31,7 +26,7 @@ namespace HaulHop.Tests.Course
         [Test]
         public void TheCheckpointsFollowTheRoadInOrder()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
+            var layout = Layout();
             var progress = layout.Markers.Where(m => m.Kind == MarkerKind.CheckpointTruck)
                 .Select(m => Enumerable.Range(0, layout.Path.Count).OrderBy(i => (layout.Path[i].Position - m.Position).sqrMagnitude).First())
                 .ToArray();
@@ -42,38 +37,38 @@ namespace HaulHop.Tests.Course
         [Test]
         public void LengtheningAStationMovesEverythingAfterItAsOne()
         {
-            var spec = CourseSpec.Default();
+            var spec = CourseSpec.Horseshoe();
             var before = CourseLayout.Compute(spec);
-            var chasm = CourseTestHelper.Station<ChasmSettings>(spec);
-            CourseTestHelper.Set(chasm, "_length", chasm.Length + 10f);
+            var ravine = CourseTestHelper.Station<RavineSettings>(spec);
+            CourseTestHelper.Set(ravine, "_length", ravine.Length + 10f);
             var after = CourseLayout.Compute(spec);
 
             var shift = after.Stations[4].Entry - before.Stations[4].Entry;
             Assert.That(shift.magnitude, Is.EqualTo(10f).Within(0.01f));
-            Assert.That((after.Stations[8].Entry - before.Stations[8].Entry - shift).magnitude, Is.LessThan(0.01f));
-            Assert.That(after.Stations[3].Entry, Is.EqualTo(before.Stations[3].Entry));
+            Assert.That((after.Stations[5].Entry - before.Stations[5].Entry - shift).magnitude, Is.LessThan(0.01f));
+            Assert.That(after.Stations[Ravine].Entry, Is.EqualTo(before.Stations[Ravine].Entry));
         }
 
         [Test]
         public void AConnectorTurnsTheNextStation()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            Assert.That(layout.Stations[1].Yaw, Is.EqualTo(30f).Within(0.01f));
-            Assert.That(layout.Stations[2].Yaw, Is.EqualTo(-10f).Within(0.01f));
+            var layout = Layout();
+            Assert.That(layout.Stations[1].Yaw, Is.EqualTo(-15f).Within(0.01f));
+            Assert.That(layout.Stations[2].Yaw, Is.EqualTo(30f).Within(0.01f));
         }
 
         [Test]
         public void AConnectorClimbsToTheNextStation()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            Assert.That(layout.Stations[1].Entry.y, Is.EqualTo(2f).Within(0.01f));
-            Assert.That(layout.Stations[2].Entry.y, Is.EqualTo(2f).Within(0.01f));
+            var layout = Layout();
+            Assert.That(layout.Stations[1].Entry.y, Is.EqualTo(3f).Within(0.01f));
+            Assert.That(layout.Stations[2].Entry.y, Is.EqualTo(13f).Within(0.01f));
         }
 
         [Test]
         public void EveryPlateLeverAndCheckpointStandsOnAFloor()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
+            var layout = Layout();
             var onFloor = layout.Markers.Where(m =>
                 m.Kind == MarkerKind.PlateTruck || m.Kind == MarkerKind.PlateBuggy || m.Kind == MarkerKind.Lever ||
                 m.Kind == MarkerKind.CheckpointTruck || m.Kind == MarkerKind.CheckpointBuggy);
@@ -97,58 +92,43 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
-        public void TheMineWallLeavesTheGateAndTheTunnelOpen()
+        public void TheGateWallLeavesTheGateAndTheTunnelOpen()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            var wall = 14f + 1f;
-            Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, CourseTestHelper.World(layout, 1, 0f, 3f, wall)), Is.False, "gate");
-            Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, CourseTestHelper.World(layout, 1, 9f, 1f, wall)), Is.False, "tunnel");
-            Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, CourseTestHelper.World(layout, 1, 0f, 8f, wall)), Is.True, "above the gate");
-            Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, CourseTestHelper.World(layout, 1, 9f, 3.5f, wall)), Is.True, "above the tunnel");
-            Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, CourseTestHelper.World(layout, 1, -8f, 1f, wall)), Is.True, "beside the gate");
+            var layout = Layout();
+            const float wall = 14f + 3f;
+            bool Solid(float x, float y) => CourseTestHelper.Inside(layout, PieceKind.Wall, CourseTestHelper.World(layout, Gate, x, y, wall));
+            Assert.That(Solid(0f, 3f), Is.False, "gate");
+            Assert.That(Solid(9f, 1f), Is.False, "tunnel");
+            Assert.That(Solid(0f, 8f), Is.True, "above the gate");
+            Assert.That(Solid(9f, 3.5f), Is.True, "above the tunnel");
+            Assert.That(Solid(-8f, 1f), Is.True, "beside the gate");
         }
 
         [Test]
-        public void TheChasmHasNoFloorBetweenItsEdges()
+        public void TheInvisibleWallsStandJustOffTheRoadWhateverItsWidth()
         {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            Assert.That(CourseTestHelper.FloorTop(layout, CourseTestHelper.World(layout, 3, 0f, 20f, 29f)), Is.Not.Null, "before");
-            Assert.That(CourseTestHelper.FloorTop(layout, CourseTestHelper.World(layout, 3, 0f, 20f, 34f)), Is.Null, "over the chasm");
-            Assert.That(CourseTestHelper.FloorTop(layout, CourseTestHelper.World(layout, 3, 0f, 20f, 39f)), Is.Not.Null, "after");
-            Assert.That(layout.Cuts.Count(c => c.Station == 3), Is.EqualTo(1));
-        }
-
-        [Test]
-        public void TheCliffRaisesTheFloorBehindIt()
-        {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            Assert.That(CourseTestHelper.FloorTop(layout, CourseTestHelper.World(layout, 2, 0f, 20f, 10f)), Is.EqualTo(layout.Stations[2].Entry.y).Within(0.01f));
-            Assert.That(CourseTestHelper.FloorTop(layout, CourseTestHelper.World(layout, 2, 0f, 20f, 40f)), Is.EqualTo(layout.Stations[2].Entry.y + 5f).Within(0.01f));
-            Assert.That(layout.Stations[3].Entry.y - layout.Stations[2].Entry.y, Is.EqualTo(8f).Within(0.01f));
-        }
-
-        [Test]
-        public void TheBoundsRunAlongBothRoadEdges()
-        {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
+            var layout = Layout();
+            var path = layout.Path;
             var bounds = layout.Pieces.Where(p => p.Kind == PieceKind.Bound).ToArray();
-            Assert.That(bounds.Length, Is.GreaterThan(layout.Path.Count / 4));
+            Assert.That(bounds.Length, Is.GreaterThan(path.Count / 4));
             foreach (var bound in bounds)
             {
-                var nearest = layout.Path.Min(s => Vector2.Distance(new Vector2(s.Position.x, s.Position.z), new Vector2(bound.Center.x, bound.Center.z)));
-                Assert.That(nearest, Is.InRange(CourseTestHelper.HalfWidth + 0.5f, CourseTestHelper.HalfWidth + 3f));
+                var center = new Vector2(bound.Center.x, bound.Center.z);
+                float Apart(int i) => Vector2.Distance(new Vector2(path[i].Position.x, path[i].Position.z), center);
+                var nearest = Enumerable.Range(0, path.Count).OrderBy(Apart).First();
+                var around = Enumerable.Range(nearest - 4, 9).Where(i => i >= 0 && i < path.Count).Select(i => path[i].HalfWidth).ToArray();
+                Assert.That(Apart(nearest), Is.InRange(around.Min() + 0.5f, around.Max() + 3f), $"beside sample {nearest}");
                 Assert.That(bound.IsVisible, Is.False);
             }
         }
 
         [Test]
-        public void TheSameSpecGivesTheSameLayout() =>
-            Assert.That(CourseLayout.Compute(CourseSpec.Default()).Hash, Is.EqualTo(CourseLayout.Compute(CourseSpec.Default()).Hash));
+        public void TheSameSpecGivesTheSameLayout() => Assert.That(Layout().Hash, Is.EqualTo(Layout().Hash));
 
         [Test]
         public void ChangingASettingChangesTheHash()
         {
-            var spec = CourseSpec.Default();
+            var spec = CourseSpec.Horseshoe();
             var before = CourseLayout.Compute(spec).Hash;
             CourseTestHelper.Set(CourseTestHelper.Station<GateTunnelSettings>(spec), "_tunnelHeight", 2.8f);
             Assert.That(CourseLayout.Compute(spec).Hash, Is.Not.EqualTo(before));
@@ -157,19 +137,10 @@ namespace HaulHop.Tests.Course
         [Test]
         public void ChangingTheSeedChangesTheHash()
         {
-            var spec = CourseSpec.Default();
+            var spec = CourseSpec.Horseshoe();
             var before = CourseLayout.Compute(spec).Hash;
             CourseTestHelper.Set(spec, "_seed", 8);
             Assert.That(CourseLayout.Compute(spec).Hash, Is.Not.EqualTo(before));
-        }
-
-        [Test]
-        public void EveryCutWithWaterHasAWaterPieceWithoutACollider()
-        {
-            var layout = CourseLayout.Compute(CourseSpec.Default());
-            var water = layout.Pieces.Where(p => p.Kind == PieceKind.Water).ToArray();
-            Assert.That(water.Length, Is.EqualTo(layout.Cuts.Count(c => c.WaterDepth > 0f)));
-            foreach (var piece in water) Assert.That(piece.HasCollider, Is.False);
         }
     }
 }

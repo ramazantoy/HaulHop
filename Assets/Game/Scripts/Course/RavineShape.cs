@@ -22,7 +22,7 @@ namespace HaulHop.Course
         internal static void Build(RavineSettings s, StationBuilder b)
         {
             b.Floor(0f, s.GapZ);
-            b.Cut(s.GapZ, s.GapEnd, s.GapDepth, 0f);
+            b.Cut(s.GapZ, s.GapEnd, s.GapDepth);
             b.Floor(s.GapEnd, s.Length);
 
             var left = s.PierX - s.PierWidth * 0.5f;

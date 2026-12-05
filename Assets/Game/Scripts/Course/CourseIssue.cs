@@ -21,7 +21,6 @@ namespace HaulHop.Course
         TunnelFitsTruck,
         TunnelTooSmallForBuggy,
         GateTooSmallForTruck,
-        GateFitsTruck,
         OpeningsOverlap,
         ElevatorTooSmall,
         PlateTooSmall,
@@ -32,7 +31,6 @@ namespace HaulHop.Course
         RampOutsideStation,
         GapTooWide,
         LedgeOutOfOrder,
-        WaterAboveBed,
         OpenEdgeOutsideBasin,
         LandingTooShort,
     }

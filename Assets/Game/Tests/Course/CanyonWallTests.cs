@@ -13,7 +13,7 @@ namespace HaulHop.Tests.Course
         [SetUp]
         public void SetUp()
         {
-            _layout = CourseLayout.Compute(CourseSpec.Default());
+            _layout = CourseLayout.Compute(CourseSpec.Horseshoe());
             _wall = new CanyonWall(_layout);
         }
 

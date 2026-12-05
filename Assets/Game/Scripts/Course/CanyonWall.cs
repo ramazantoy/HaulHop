@@ -88,7 +88,7 @@ namespace HaulHop.Course
             private readonly CourseCut _box;
 
             internal Footprint(Vector3 center, float yaw, float halfWidth, float halfLength) =>
-                _box = new CourseCut(center, yaw, halfWidth, halfLength, 0f, 0f, -1);
+                _box = new CourseCut(center, yaw, halfWidth, halfLength, 0f, -1);
 
             internal float Distance(float x, float z)
             {

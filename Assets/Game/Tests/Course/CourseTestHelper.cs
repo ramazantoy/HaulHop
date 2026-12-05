@@ -13,17 +13,19 @@ namespace HaulHop.Tests.Course
         internal static readonly VehicleBox Truck = new VehicleBox(3.44f, 3.3f, 6.3f, 0.6f);
         internal static readonly VehicleBox Buggy = new VehicleBox(2.52f, 1.9f, 3f, 0.45f);
 
-        /// <summary>Half the width of the default course's road.</summary>
-        internal const float HalfWidth = 13f;
-
         internal static T Station<T>(CourseSpec spec) where T : StationSettings => spec.Stations.OfType<T>().Single();
 
         internal static IReadOnlyList<CourseIssue> Validate(CourseSpec spec) => CourseRules.Validate(spec, Truck, Buggy, new CourseLimits());
 
-        /// <summary>The default course with the road into the second station made 100 m, straight and with this profile.</summary>
+        /// <summary>
+        /// A plain stretch to try a road on: the course without its basin, its first two stations 26 m wide and walled, the road
+        /// between them straight, 100 m long and with this profile.
+        /// </summary>
         internal static CourseSpec WithConnector(RoadProfile profile, float length = 100f)
         {
-            var spec = CourseSpec.Default();
+            var spec = CourseSpec.Horseshoe();
+            Set(spec, "_hasBasin", false);
+            for (var i = 0; i < 2; i++) Set(spec.Stations[i], "_profile", new RoadProfile(26f));
             var connector = spec.Stations[1].Connector;
             Set(connector, "_profile", profile);
             Set(connector, "_length", length);
@@ -47,6 +49,13 @@ namespace HaulHop.Tests.Course
         /// <summary>The samples of the road between the first and the second station.</summary>
         internal static PathSample[] Connector(CourseLayout layout) =>
             layout.Path.SkipWhile(s => s.Station == 0).TakeWhile(s => s.Station < 0).ToArray();
+
+        /// <summary>The middle of the passage that leaves this station: narrow, and away from either station's width and edges.</summary>
+        internal static PathSample MidPassage(CourseLayout layout, int after = 3)
+        {
+            var passage = layout.Path.SkipWhile(s => s.Station != after).SkipWhile(s => s.Station == after).TakeWhile(s => s.Station < 0).ToArray();
+            return passage[passage.Length / 2];
+        }
 
         /// <summary>A point beside the road, <paramref name="offset"/> metres to the right of a road sample.</summary>
         internal static Vector2 Beside(PathSample sample, float offset)
