@@ -1,5 +1,6 @@
 using HaulHop.Vehicles;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace HaulHop.Tests.Vehicles
 {
@@ -8,9 +9,14 @@ namespace HaulHop.Tests.Vehicles
         private const float Target = 0.3f;
         private const float Cut = 20f;
         private const float Recover = 2f;
+        private const float MinOverrun = 1f;
 
+        /// <summary>A step with the wheel plainly outrunning the ground in the drive direction, so only the slip decides.</summary>
         private static float Step(float factor, float slip, float drive, float dt = 0.1f) =>
-            TractionControl.Step(factor, slip, drive, Target, Cut, Recover, dt);
+            Step(factor, slip, Mathf.Sign(drive) * 5f, drive, dt);
+
+        private static float Step(float factor, float slip, float overrun, float drive, float dt) =>
+            TractionControl.Step(factor, slip, overrun, drive, Target, MinOverrun, Cut, Recover, dt);
 
         [Test]
         public void SpinOverTheTargetCutsInProportion()
@@ -37,7 +43,15 @@ namespace HaulHop.Tests.Vehicles
         }
 
         [Test]
+        public void SlipAtACrawlWithoutTheWheelOutrunningTheGroundIsNotSpin()
+        {
+            Assert.That(Step(0.5f, 0.6f, 0.4f, 1f, 0.1f), Is.EqualTo(0.7f).Within(0.001f));
+            Assert.That(Step(0.5f, -0.6f, -0.4f, -1f, 0.1f), Is.EqualTo(0.7f).Within(0.001f), "the same in reverse");
+            Assert.That(Step(1f, 0.5f, 1.5f, 1f, 0.1f), Is.EqualTo(0.6f).Within(0.001f), "past the threshold it cuts");
+        }
+
+        [Test]
         public void ZeroCutTurnsItOff() =>
-            Assert.That(TractionControl.Step(0.2f, 5f, 1f, Target, 0f, Recover, 0.1f), Is.EqualTo(1f));
+            Assert.That(TractionControl.Step(0.2f, 5f, 9f, 1f, Target, MinOverrun, 0f, Recover, 0.1f), Is.EqualTo(1f));
     }
 }

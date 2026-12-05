@@ -137,9 +137,16 @@ namespace HaulHop.Vehicles
         /// <summary>This driven wheel's share of the engine after traction control.</summary>
         private float Traction(int index, WheelCollider wheel, float drive, float deltaTime)
         {
-            var slip = wheel.GetGroundHit(out var hit) ? hit.forwardSlip : 0f;
-            _traction[index] = TractionControl.Step(_traction[index], slip, drive, _config.TractionSlip, _config.TractionCut,
-                _config.TractionRecover, deltaTime);
+            var slip = 0f;
+            var overrun = 0f;
+            if (wheel.GetGroundHit(out var hit))
+            {
+                slip = hit.forwardSlip;
+                var surface = wheel.rotationSpeed * Mathf.Deg2Rad * wheel.radius;
+                overrun = surface - Vector3.Dot(_body.GetPointVelocity(hit.point), hit.forwardDir);
+            }
+            _traction[index] = TractionControl.Step(_traction[index], slip, overrun, drive, _config.TractionSlip,
+                _config.TractionMinOverrun, _config.TractionCut, _config.TractionRecover, deltaTime);
             return _traction[index];
         }
 

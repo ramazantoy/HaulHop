@@ -80,6 +80,9 @@ namespace HaulHop.Vehicles
         [SerializeField, Min(0f), Tooltip("Forward slip a driven wheel may reach before the engine is cut. Keep it under the forward friction's extremum slip.")]
         private float _tractionSlip = 0.3f;
 
+        [SerializeField, Min(0f), Tooltip("Speed the wheel's surface must outrun the ground by (m/s) before its slip counts: at a crawl the slip ratio is noise and cutting on it stalls hill starts.")]
+        private float _tractionMinOverrun = 1f;
+
         [SerializeField, Min(0f), Tooltip("Engine share cut per second per unit of slip over the target. 0 turns traction control off.")]
         private float _tractionCut = 20f;
 
@@ -147,6 +150,7 @@ namespace HaulHop.Vehicles
         public float SteerAngleAtMaxSpeed => _steerAngleAtMaxSpeed;
         public float SteerSpeed => _steerSpeed;
         public float TractionSlip => _tractionSlip;
+        public float TractionMinOverrun => _tractionMinOverrun;
         public float TractionCut => _tractionCut;
         public float TractionRecover => _tractionRecover;
         public float HandbrakeSideGrip => _handbrakeSideGrip;
