@@ -2,10 +2,9 @@
 
 Run from the project root: python -I .claude/scripts/FetchPbr.py <download cache folder>
 Per surface: <Name>_BaseColor.jpg, <Name>_Normal.jpg (OpenGL), <Name>_Mask.png (R metal, G occlusion, B 0, A smoothness).
-Also writes the tiling water normal map. Import settings are applied by ClaudeEnvironmentImport (EnvironmentImport.cs).
+Import settings are applied by ClaudeEnvironmentImport (EnvironmentImport.cs).
 """
 import json
-import math
 import os
 import shutil
 import sys
@@ -86,28 +85,6 @@ def sky(cache):
     shutil.copyfile(fetch(url, os.path.join(cache, url.rsplit("/", 1)[1])), os.path.join(target, "CanyonSky.hdr"))
 
 
-def water_normal(size=512):
-    """A seamless ripple normal map: a sum of sine waves with whole periods across the texture."""
-    waves = [(1, 3, 1.0, 0.3), (4, -2, 0.7, 1.7), (-3, 5, 0.5, 4.1), (7, 4, 0.3, 2.2), (-8, -6, 0.22, 5.3), (11, -9, 0.14, 0.9)]
-    image = Image.new("RGB", (size, size))
-    pixels = image.load()
-    strength = 0.09
-    for y in range(size):
-        for x in range(size):
-            dx = dy = 0.0
-            for kx, ky, amplitude, phase in waves:
-                slope = amplitude * math.cos(2 * math.pi * (kx * x + ky * y) / size + phase)
-                length = math.hypot(kx, ky)
-                dx += slope * kx / length
-                dy += slope * ky / length
-            nx, ny, nz = -dx * strength * 3, -dy * strength * 3, 1.0
-            norm = math.sqrt(nx * nx + ny * ny + nz * nz)
-            pixels[x, y] = tuple(int(round((c / norm * 0.5 + 0.5) * 255)) for c in (nx, ny, nz))
-    target = os.path.join(OUT, "Textures", "Water")
-    os.makedirs(target, exist_ok=True)
-    image.save(os.path.join(target, "Water_Normal.png"))
-
-
 def main():
     cache = sys.argv[1]
     os.makedirs(cache, exist_ok=True)
@@ -115,7 +92,6 @@ def main():
         surface(name, asset, cache)
         print(name, asset)
     sky(cache)
-    water_normal()
     print("done")
 
 

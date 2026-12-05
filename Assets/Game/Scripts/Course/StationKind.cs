@@ -12,5 +12,6 @@ namespace HaulHop.Course
         Catapult,
         RiverCrossing,
         Finish,
+        Square,
     }
 }

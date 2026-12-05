@@ -18,6 +18,7 @@ namespace HaulHop.Course
         private const float BoundHeight = 40f;
         private const float BoundLift = 10f;
         private const float MinBoundLength = 0.5f;
+        private const float WaterThickness = 0.1f;
 
         /// <summary>A side this open (of 1) has no invisible wall: there the drop is the way down.</summary>
         internal const float OpenFromShare = 0.5f;
@@ -54,6 +55,9 @@ namespace HaulHop.Course
         public float WallHeightMax { get; }
         public int Seed { get; }
 
+        /// <summary>The basin the course curls around, or null if it has none.</summary>
+        public CourseBasin Basin { get; private set; }
+
         /// <summary>Changes whenever anything the builder would build changes.</summary>
         public int Hash { get; private set; }
 
@@ -84,9 +88,20 @@ namespace HaulHop.Course
                 layout._rises.AddRange(builder.Rises);
                 (position, yaw) = builder.FrameAt(settings.Length);
             }
+            if (spec.HasBasin) layout.AddBasin(spec);
             layout.AddBounds();
             layout.Hash = layout.ComputeHash();
             return layout;
+        }
+
+        /// <summary>The basin inside the road, and its water: one sheet that shows wherever the ground lies below it.</summary>
+        private void AddBasin(CourseSpec spec)
+        {
+            Basin = new CourseBasin(_path, spec.BasinFloor, spec.BasinWater, spec.BasinRelief, spec.BasinRim);
+            var area = Basin.Bounds;
+            var center = new Vector3(area.center.x, Basin.Water - WaterThickness * 0.5f, area.center.y);
+            var size = new Vector3(area.width, WaterThickness, area.height);
+            _pieces.Add(new CoursePiece(PieceKind.Water, CourseSurface.Water, center, size, Quaternion.identity, -1));
         }
 
         /// <summary>The road from the station before <paramref name="next"/> up to it; its ends are the stations' own samples.</summary>
@@ -179,6 +194,7 @@ namespace HaulHop.Course
                 h = Mix(h, WallHeightMin);
                 h = Mix(h, WallHeightMax);
                 h = (h ^ Seed) * 16777619;
+                if (Basin != null) h = Mix(Mix(Mix(h, Basin.Water), Basin.Relief), Basin.Rim);
                 foreach (var piece in _pieces)
                 {
                     h = (h ^ (int)piece.Kind) * 16777619;

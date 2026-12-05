@@ -60,13 +60,16 @@ namespace HaulHop.Vehicles
         }
 
         /// <summary>Puts the vehicle back where the scene started it, at rest.</summary>
-        public void ResetToSpawn()
+        public void ResetToSpawn() => PlaceAt(_spawn);
+
+        /// <summary>Puts the vehicle at this pose, at rest.</summary>
+        public void PlaceAt(Pose pose)
         {
             _body.linearVelocity = Vector3.zero;
             _body.angularVelocity = Vector3.zero;
-            _body.position = _spawn.position;
-            _body.rotation = _spawn.rotation;
-            transform.SetPositionAndRotation(_spawn.position, _spawn.rotation);
+            _body.position = pose.position;
+            _body.rotation = pose.rotation;
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
             _steer = 0f;
         }
 

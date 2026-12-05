@@ -25,6 +25,10 @@ namespace HaulHop.Course
         [SerializeField, Range(6f, 20f), Tooltip("Height of the wall that closes the road (m).")]
         private float _endWallHeight = 14f;
 
+        public FinishSettings() { }
+
+        internal FinishSettings(float plateZ) => _plateZ = plateZ;
+
         public override StationKind Kind => StationKind.Finish;
         public float PlateZ => _plateZ;
         public float TruckPlateX => _truckPlateX;

@@ -20,6 +20,18 @@ namespace HaulHop.Course
         [SerializeField, Tooltip("World height of the basin floor below the open edges (m).")]
         private float _basinFloor = -15f;
 
+        [SerializeField, Tooltip("The course curls around a basin: its two ends are joined across, and everything open drops into it.")]
+        private bool _hasBasin;
+
+        [SerializeField, Tooltip("World height of the water in the basin.")]
+        private float _basinWater = -12f;
+
+        [SerializeField, Range(0f, 10f), Tooltip("How far the basin floor rises and falls: its high spots stand out of the water (m).")]
+        private float _basinRelief = 3f;
+
+        [SerializeField, Range(2f, 30f), Tooltip("Height of the rock ridge between a walled stretch of road and the basin, above the road (m).")]
+        private float _basinRim = 12f;
+
         [SerializeField, Min(2f), Tooltip("Lowest the canyon wall rises above the road (m).")]
         private float _wallHeightMin = 14f;
 
@@ -35,6 +47,10 @@ namespace HaulHop.Course
         public float WidthBlend => _widthBlend;
         public float LedgeHeight => _ledgeHeight;
         public float BasinFloor => _basinFloor;
+        public bool HasBasin => _hasBasin;
+        public float BasinWater => _basinWater;
+        public float BasinRelief => _basinRelief;
+        public float BasinRim => _basinRim;
         public float WallHeightMin => _wallHeightMin;
         public float WallHeightMax => _wallHeightMax;
         public int Seed => _seed;
@@ -56,6 +72,44 @@ namespace HaulHop.Course
                 Station<FinishSettings>("summit", 40f, new ConnectorSettings(80f, -35f, 6f)),
             },
         };
+
+        private const float PassageWidth = 16f;
+
+        /// <summary>
+        /// The course being built: a horseshoe around a basin, climbing from the river to the mine, with five squares joined by
+        /// narrow passages. The squares are still empty; the inner side of each looks down into the basin.
+        /// </summary>
+        public static CourseSpec Horseshoe() => new CourseSpec
+        {
+            _hasBasin = true,
+            _stations = new List<StationSettings>
+            {
+                Square("start", 25f, 30f, 0f, new ConnectorSettings(0f, 0f, 0f)),
+                Square("riverGate", 45f, 45f, 0f, Passage(70f, -15f, 3f)),
+                Square("highLedge", 55f, 55f, 5f, Passage(130f, 45f, 10f)),
+                Square("chasm", 55f, 50f, 0f, Passage(90f, 60f, -5f)),
+                Square("catapult", 60f, 60f, 5f, Passage(160f, 60f, 12f)),
+                Square("mine", 60f, 55f, 5f, Passage(150f, 60f, 10f)),
+                Summit("finish", 25f, 30f, Passage(10f, 0f, 0f)),
+            },
+        };
+
+        private static ConnectorSettings Passage(float length, float turn, float climb) =>
+            new ConnectorSettings(length, turn, climb, new RoadProfile(PassageWidth));
+
+        private static StationSettings Square(string nameKey, float length, float width, float rise, ConnectorSettings connector)
+        {
+            var station = new SquareSettings(rise);
+            station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
+            return station;
+        }
+
+        private static StationSettings Summit(string nameKey, float length, float width, ConnectorSettings connector)
+        {
+            var station = new FinishSettings(14f);
+            station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
+            return station;
+        }
 
         private static T Station<T>(string nameKey, float length, ConnectorSettings connector) where T : StationSettings, new()
         {

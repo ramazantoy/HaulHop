@@ -7,7 +7,7 @@ namespace HaulHop.Course
     public sealed class CourseConfig : ScriptableObject
     {
         [SerializeField, Tooltip("Road, canyon walls and stations.")]
-        private CourseSpec _spec = CourseSpec.Default();
+        private CourseSpec _spec = CourseSpec.Horseshoe();
 
         [SerializeField, Tooltip("Terrain heightmap size; a power of two plus one. Larger is smoother and slower to build.")]
         private int _heightmapResolution = 513;

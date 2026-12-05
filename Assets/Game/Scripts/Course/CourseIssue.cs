@@ -33,6 +33,7 @@ namespace HaulHop.Course
         GapTooWide,
         LedgeOutOfOrder,
         WaterAboveBed,
+        OpenEdgeOutsideBasin,
     }
 
     /// <summary>One problem with the course: what, and in which station (-1 when it is not about one).</summary>

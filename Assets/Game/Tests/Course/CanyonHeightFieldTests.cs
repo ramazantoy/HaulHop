@@ -65,6 +65,24 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
+        public void TheTerrainHugsAStationFloorAtBothOfItsSeams()
+        {
+            var spec = CourseSpec.Horseshoe();
+            var layout = CourseLayout.Compute(spec);
+            var field = new CanyonHeightField(layout);
+            var length = spec.Stations[1].Length;
+            // A heightmap triangle reaches under two metres past the seam: anything deeper in there shows the slab's side.
+            foreach (var into in new[] { 0.1f, 1f, 2f })
+            {
+                foreach (var z in new[] { into, length - into })
+                {
+                    var point = CourseTestHelper.World(layout, 1, 0f, 0f, z);
+                    Assert.That(point.y - field.Height(point.x, point.z), Is.InRange(0f, StationBuilder.SeamCarve + 0.001f), $"z {z}");
+                }
+            }
+        }
+
+        [Test]
         public void TheWallsRiseAboveTheRoad()
         {
             var layout = Layout();
@@ -209,6 +227,50 @@ namespace HaulHop.Tests.Course
             Assert.That(HeightBeside(field, middle, -51f) - top, Is.GreaterThan(layout.WallHeightMin - 2f), "the wall");
             var ledge = CourseTestHelper.Beside(middle, -17f);
             Assert.That(field.SurfaceHeight(ledge.x, ledge.y), Is.EqualTo(top).Within(0.01f));
+        }
+
+        /// <summary>The horseshoe, with a sample from the middle of its longest passage.</summary>
+        private static (CourseLayout layout, CanyonHeightField field, PathSample middle) Horseshoe()
+        {
+            var layout = CourseLayout.Compute(CourseSpec.Horseshoe());
+            var passage = layout.Path.SkipWhile(s => s.Station != 3).SkipWhile(s => s.Station == 3).TakeWhile(s => s.Station < 0).ToArray();
+            return (layout, new CanyonHeightField(layout), passage[passage.Length / 2]);
+        }
+
+        [Test]
+        public void TheMiddleOfTheBasinLiesAtItsFloor()
+        {
+            var (layout, field, _) = Horseshoe();
+            var center = layout.Basin.Bounds.center;
+            Assert.That(field.Height(center.x, center.y), Is.EqualTo(layout.Basin.Floor).Within(layout.Basin.Relief + 0.01f));
+            Assert.That(field.MinHeight, Is.LessThanOrEqualTo(layout.Basin.Floor - layout.Basin.Relief));
+        }
+
+        [Test]
+        public void ARidgeStandsBetweenAPassageAndTheBasin()
+        {
+            var (layout, field, middle) = Horseshoe();
+            Assert.That(HeightBeside(field, middle, 17f) - middle.Position.y, Is.InRange(3f, layout.Basin.Rim + 1f), "the ridge");
+            Assert.That(HeightBeside(field, middle, 48f), Is.LessThan(layout.Basin.Floor + layout.Basin.Relief + 0.01f), "behind it");
+            Assert.That(HeightBeside(field, middle, -48f) - middle.Position.y, Is.GreaterThan(layout.WallHeightMin - 2f), "the outer wall");
+        }
+
+        [Test]
+        public void TheMouthIsClosedByARidge()
+        {
+            var (layout, field, _) = Horseshoe();
+            var middle = (layout.Basin.MouthStart + layout.Basin.MouthEnd) * 0.5f;
+            Assert.That(field.Height(middle.x, middle.y), Is.GreaterThan(layout.Basin.Floor + 10f));
+        }
+
+        [Test]
+        public void TheBasinLeavesTheRoadAlone()
+        {
+            var (layout, field, _) = Horseshoe();
+            foreach (var sample in layout.Path.Where(s => s.Station < 0))
+            {
+                Assert.That(field.Height(sample.Position.x, sample.Position.z), Is.EqualTo(sample.Position.y).Within(0.05f));
+            }
         }
 
         [Test]

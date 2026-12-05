@@ -285,6 +285,14 @@ namespace HaulHop.Tests.Course
             AssertFlagged(spec, CourseIssueKind.LedgeOutOfOrder);
         }
 
+        [Test]
+        public void AnOpenEdgeFacingAwayFromTheBasinIsFlagged()
+        {
+            var spec = CourseSpec.Horseshoe();
+            CourseTestHelper.Set(spec.Stations[3].Profile, "_openSide", RoadSide.Left);
+            AssertFlagged(spec, CourseIssueKind.OpenEdgeOutsideBasin);
+        }
+
         private static StationSettings Bumps(float length, float turn)
         {
             var station = new BumpsSettings();

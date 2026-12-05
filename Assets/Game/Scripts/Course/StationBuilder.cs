@@ -19,7 +19,13 @@ namespace HaulHop.Course
         internal const float StationCarve = 0.6f;
 
         /// <summary>How far under the floor the terrain sits where a station meets the road: a deeper carve would leave a step there.</summary>
-        internal const float SeamCarve = 0.04f;
+        internal const float SeamCarve = 0.015f;
+
+        /// <summary>
+        /// How far into a station the terrain keeps to the seam's depth (m). The heightmap is coarse: a carve starting at the seam
+        /// reaches back past it and opens a groove that shows the slab's side as a line across the road.
+        /// </summary>
+        private const float SeamHold = 2.5f;
 
         private readonly int _station;
         private readonly Vector3 _origin;
@@ -32,6 +38,7 @@ namespace HaulHop.Course
         private readonly List<CourseMarkerData> _markers = new List<CourseMarkerData>();
         private readonly List<CourseCut> _cuts = new List<CourseCut>();
         private readonly List<Vector2> _rises = new List<Vector2>();
+        private readonly List<Vector3> _ramps = new List<Vector3>();
         private readonly List<CourseRise> _declared = new List<CourseRise>();
 
         internal StationBuilder(int station, Vector3 origin, float yaw, float roadHalfWidth, RoadEdge left = default, RoadEdge right = default)
@@ -61,6 +68,7 @@ namespace HaulHop.Course
             {
                 if (z >= rise.x) y += rise.y;
             }
+            foreach (var ramp in _ramps) y += ramp.z * Mathf.Clamp01((z - ramp.x) / (ramp.y - ramp.x));
             return y;
         }
 
@@ -70,6 +78,12 @@ namespace HaulHop.Course
             _rises.Add(new Vector2(z, delta));
             _declared.Add(new CourseRise(_station, ToWorld(new Vector3(0f, ElevationAt(z), z)), delta, climbers));
         }
+
+        /// <summary>
+        /// The floor climbs by this much, evenly, from z0 to z1. It is road like any other and held to the grade limit; the shape
+        /// draws the slab.
+        /// </summary>
+        internal void Ramp(float z0, float z1, float delta) => _ramps.Add(new Vector3(z0, z1, delta));
 
         /// <summary>A box in station space. A pitch tilts it around its own x axis (positive tips the far end down).</summary>
         internal void Box(PieceKind kind, CourseSurface surface, Vector3 center, Vector3 size, float pitch = 0f) =>
@@ -155,13 +169,20 @@ namespace HaulHop.Course
         internal void AddPath(List<PathSample> path, float length, float step)
         {
             var count = Mathf.CeilToInt(length / step);
-            for (var i = 0; i <= count; i++)
+            var stops = new List<float> { SeamHold, length - SeamHold };
+            for (var i = 0; i <= count; i++) stops.Add(Mathf.Min(i * step, length));
+            stops.Sort();
+            for (var i = stops.Count - 1; i > 0; i--)
             {
-                var z = Mathf.Min(i * step, length);
+                if (stops[i] - stops[i - 1] < 0.05f) stops.RemoveAt(i);
+            }
+            for (var i = 0; i < stops.Count; i++)
+            {
+                var z = stops[i];
                 var sample = Sample(z, step);
-                if (i == 0 || i == count) sample = sample.With(SeamCarve + CarveNearRise(z, step));
+                if (z <= SeamHold || z >= length - SeamHold) sample = sample.With(SeamCarve + CarveNearRise(z, step));
                 path.Add(sample);
-                if (i < count) AddRiseSamples(path, z, Mathf.Min((i + 1) * step, length), step);
+                if (i < stops.Count - 1) AddRiseSamples(path, z, stops[i + 1], step);
             }
         }
 

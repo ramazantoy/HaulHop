@@ -16,13 +16,13 @@ namespace HaulHop.VehicleLab
         private const float RefreshSeconds = 0.1f;
 
         private readonly UIDocument _document;
-        private readonly LabVehicles _vehicles;
+        private readonly VehicleRoster _vehicles;
         private readonly IGameClock _clock;
         private readonly StringBuilder _text = new StringBuilder();
         private Label _label;
         private float _nextRefresh;
 
-        public VehicleHud(UIDocument document, LabVehicles vehicles, IGameClock clock)
+        public VehicleHud(UIDocument document, VehicleRoster vehicles, IGameClock clock)
         {
             _document = document;
             _vehicles = vehicles;

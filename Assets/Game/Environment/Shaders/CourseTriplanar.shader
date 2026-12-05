@@ -170,6 +170,7 @@ Shader "HaulHop/Course Triplanar"
                 float3 normalWS : TEXCOORD1;
                 half fogFactor : TEXCOORD2;
                 float lateral : TEXCOORD3;
+                float below : TEXCOORD4;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -184,15 +185,23 @@ Shader "HaulHop/Course Triplanar"
                 output.fogFactor = ComputeFogFactor(output.positionCS.z);
                 float3 across = float3(UNITY_MATRIX_M._m00, UNITY_MATRIX_M._m10, UNITY_MATRIX_M._m20);
                 output.lateral = input.positionOS.x * length(across);
+                float3 upright = float3(UNITY_MATRIX_M._m01, UNITY_MATRIX_M._m11, UNITY_MATRIX_M._m21);
+                output.below = (0.5 - input.positionOS.y) * length(upright);
                 return output;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                TriplanarSample s = SampleCourse(input.positionWS, input.normalWS);
+                float3 geometry = normalize(input.normalWS);
                 #if defined(_TRACK)
-                ApplyTrack(s, input.positionWS, normalize(input.normalWS), input.lateral);
+                // The terrain meets a floor slab a hair below its top. That sliver of the slab's side is drawn as floor, or it
+                // shows as a dark line across the road.
+                if (input.below < 0.05 && geometry.y < 0.5) geometry = float3(0, 1, 0);
+                #endif
+                TriplanarSample s = SampleCourse(input.positionWS, geometry);
+                #if defined(_TRACK)
+                ApplyTrack(s, input.positionWS, geometry, input.lateral);
                 #endif
 
                 InputData inputData = (InputData)0;

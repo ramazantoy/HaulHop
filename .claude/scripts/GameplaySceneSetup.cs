@@ -1,9 +1,13 @@
-// Builds the Gameplay scene's environment: GameplayScope, Course, light, sky, fog, volume, camera. Safe to run again.
+// Builds the Gameplay scene: GameplayScope, Course, both vehicles, light, sky, fog, volume, camera. Safe to run again.
+// A course config without any square station is replaced by the horseshoe course; a horseshoe keeps its tuned numbers.
 // Run: unity command script run --file .claude/scripts/GameplaySceneSetup.cs --entry ClaudeGameplaySceneSetup.Run --timeout 300
 using System.IO;
+using System.Reflection;
 using HaulHop.Course;
+using HaulHop.Drive;
 using HaulHop.Editor;
 using HaulHop.Fly;
+using HaulHop.Vehicles;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,6 +19,7 @@ public static class ClaudeGameplaySceneSetup
 {
     private const string ScenePath = "Assets/Game/Scenes/Gameplay.unity";
     private const string Folder = "Assets/Game/Environment";
+    private const string VehicleFolder = "Assets/Game/Vehicles";
     private const string SkyPath = Folder + "/Sky/CanyonSky.hdr";
 
     /// <summary>Compass direction the sun stands in (degrees around Y from +Z).</summary>
@@ -48,7 +53,14 @@ public static class ClaudeGameplaySceneSetup
         so.FindProperty("_terrainData").objectReferenceValue = terrain;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        SetupScope(camera, freeCamera, course);
+        UseHorseshoe(config);
+        var drive = LoadOrCreate<CourseDriveConfig>(VehicleFolder + "/CourseDrive.asset");
+        var chase = AssetDatabase.LoadAssetAtPath<ChaseCameraConfig>(VehicleFolder + "/ChaseCamera.asset");
+        var checkpoints = new CourseCheckpoints(CourseLayout.Compute(config.Spec), drive.FallDepth, drive.SpawnLift);
+        var truck = Vehicle("Truck", checkpoints.Spawn(MarkerKind.CheckpointTruck, 0));
+        var buggy = Vehicle("Buggy", checkpoints.Spawn(MarkerKind.CheckpointBuggy, 0));
+
+        SetupScope(camera, freeCamera, course, chase, drive, truck, buggy);
         CourseEditorTools.Rebuild(course);
 
         EditorSceneManager.SaveScene(scene);
@@ -75,7 +87,36 @@ public static class ClaudeGameplaySceneSetup
         return asset;
     }
 
-    private static void SetupScope(Camera camera, FreeCameraConfig freeCamera, CourseRoot course)
+    private static void UseHorseshoe(CourseConfig config)
+    {
+        // Not HasBasin: an asset saved before that field existed reads it from the config's field initializer.
+        foreach (var station in config.Spec.Stations)
+        {
+            if (station.Kind == StationKind.Square) return;
+        }
+        typeof(CourseConfig).GetField("_spec", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(config, CourseSpec.Horseshoe());
+        EditorUtility.SetDirty(config);
+        AssetDatabase.SaveAssetIfDirty(config);
+    }
+
+    /// <summary>The scene's instance of a vehicle prefab, put down at the given pose.</summary>
+    private static VehicleBody Vehicle(string name, Pose pose)
+    {
+        var path = $"{VehicleFolder}/Prefabs/{name}.prefab";
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (prefab == null) throw new FileNotFoundException("Vehicle prefab missing: run VehicleArtSetup.cs.", path);
+        GameObject instance = null;
+        foreach (var body in Object.FindObjectsByType<VehicleBody>(FindObjectsSortMode.None))
+        {
+            if (PrefabUtility.GetCorrespondingObjectFromSource(body.gameObject) == prefab) instance = body.gameObject;
+        }
+        if (instance == null) instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        instance.transform.SetPositionAndRotation(pose.position, pose.rotation);
+        return instance.GetComponent<VehicleBody>();
+    }
+
+    private static void SetupScope(Camera camera, FreeCameraConfig freeCamera, CourseRoot course, ChaseCameraConfig chase,
+        CourseDriveConfig drive, VehicleBody truck, VehicleBody buggy)
     {
         var host = GameObject.Find("SceneScope");
         var scope = host.GetComponent<GameplayScope>();
@@ -93,6 +134,10 @@ public static class ClaudeGameplaySceneSetup
         so.FindProperty("_camera").objectReferenceValue = camera;
         so.FindProperty("_freeCamera").objectReferenceValue = freeCamera;
         so.FindProperty("_course").objectReferenceValue = course;
+        so.FindProperty("_chaseCamera").objectReferenceValue = chase;
+        so.FindProperty("_drive").objectReferenceValue = drive;
+        so.FindProperty("_truck").objectReferenceValue = truck;
+        so.FindProperty("_buggy").objectReferenceValue = buggy;
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 

@@ -29,6 +29,18 @@ namespace HaulHop.Course
         private const float TrackWander = 2f;
         private const float TrackNoiseScale = 0.09f;
         private const float BasinDark = 0.5f;
+        private const float BasinNoiseScale = 0.03f;
+        private const float OpenReliefFade = 8f;
+        private const float RimEnd = 9f;
+        private const float RimWander = 5f;
+        private const float RimFall = 16f;
+        private const float RimNoiseScale = 0.06f;
+        private const float SlopeBelowRoad = 1f;
+        private const float MouthNoiseScale = 0.045f;
+        private const float MouthWander = 11f;
+
+        /// <summary>Within this distance of the mouth the ground on both sides meets in a ridge (m).</summary>
+        internal const float MouthBlend = 25f;
 
         /// <summary>Behind a ledge's face the terrain stays at road height this far, so the coarse grid does not poke through (m).</summary>
         internal const float LedgeFront = 1.5f;
@@ -62,6 +74,7 @@ namespace HaulHop.Course
             }
             foreach (var cut in layout.Cuts) MinHeight = Mathf.Min(MinHeight, cut.Center.y - cut.Depth - CutNoise);
             if (open) MinHeight = Mathf.Min(MinHeight, layout.BasinFloor);
+            if (layout.Basin != null) MinHeight = Mathf.Min(MinHeight, layout.Basin.Floor - layout.Basin.Relief);
             if (layout.Strips.Count > 0) MaxHeight += layout.LedgeHeight;
             MaxHeight += layout.WallHeightMax + TerraceStep + WallRoughness;
 
@@ -110,6 +123,7 @@ namespace HaulHop.Course
 
             float height;
             var recess = 0f;
+            var intoBasin = false;
             if (spot.Distance <= spot.HalfWidth)
             {
                 var fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(spot.HalfWidth - EdgeBlend, spot.HalfWidth, spot.Distance));
@@ -124,13 +138,22 @@ namespace HaulHop.Course
             {
                 var beyond = spot.Distance - spot.Reach;
                 var foot = SideFloor(spot);
+                var basin = _layout.Basin;
+                var inside = basin != null && basin.Contains(x, z);
+                // A basin is only ever dropped into: a side facing away from it is walled.
+                if (basin != null && !inside) open = 0f;
                 height = foot;
                 if (open < 1f) height = Wall(x, z, beyond, foot, out recess);
+                if (inside && open < 1f) height = Ridge(x, z, beyond, foot, height);
                 if (open > 0f)
                 {
-                    height = Mathf.Lerp(height, _open.Height(x, z, beyond, foot), open);
+                    var drop = _open.Height(x, z, beyond, foot);
+                    if (inside) drop += Relief(x, z) * Mathf.Clamp01((beyond - OpenEdge.FullDrop) / OpenReliefFade);
+                    height = Mathf.Lerp(height, drop, open);
                     recess *= 1f - open;
                 }
+                if (basin != null) height = Mouth(x, z, height);
+                intoBasin = inside && height < foot - SlopeBelowRoad;
             }
 
             var inCut = false;
@@ -142,11 +165,38 @@ namespace HaulHop.Course
                 inCut = true;
             }
 
-            var overDrop = open >= CourseLayout.OpenFromShare && spot.Distance > spot.Reach;
+            var overDrop = intoBasin || (open >= CourseLayout.OpenFromShare && spot.Distance > spot.Reach);
             var beside = spot.Distance - recess - spot.Edge.Ledge - spot.HalfWidth;
             var layers = Surface(x, z, beside, height - spot.Floor, inCut, overDrop, overDrop && height <= _layout.BasinFloor + BasinDark);
             var road = layers.x * Track(x, z, spot.Distance);
             return new TerrainSample(height, layers.x - road, layers.y, layers.z, layers.w, road);
+        }
+
+        /// <summary>Between a walled stretch of road and the basin the wall is only a ridge: it stops rising and falls to the floor.</summary>
+        private float Ridge(float x, float z, float beyond, float foot, float wall)
+        {
+            var basin = _layout.Basin;
+            var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 131) - 0.5f) * 2f * WallRoughness;
+            var top = Mathf.Min(wall, foot + basin.Rim + rough);
+            var end = RimEnd + (CourseNoise.Fbm(x * RimNoiseScale, z * RimNoiseScale, _seed + 137) - 0.5f) * 2f * RimWander;
+            var fall = Mathf.SmoothStep(0f, 1f, (beyond - end) / RimFall);
+            return Mathf.Lerp(top, basin.Floor + Relief(x, z), fall);
+        }
+
+        /// <summary>How far the basin floor stands above or below its height here.</summary>
+        private float Relief(float x, float z) =>
+            (CourseNoise.Fbm(x * BasinNoiseScale, z * BasinNoiseScale, _seed + 139) - 0.5f) * 2f * _layout.Basin.Relief;
+
+        /// <summary>Closes the basin between the road's two ends: the ground on both sides of the mouth meets in a ridge.</summary>
+        private float Mouth(float x, float z, float height)
+        {
+            var distance = _layout.Basin.MouthDistance(x, z, out var floor);
+            // The ridge wanders around the straight chord, so it does not stand there like a dam.
+            distance = Mathf.Abs(distance + (CourseNoise.Fbm(x * MouthNoiseScale, z * MouthNoiseScale, _seed + 151) - 0.5f) * 2f * MouthWander);
+            if (distance >= MouthBlend) return height;
+            var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 149) - 0.5f) * 2f * WallRoughness;
+            var ridge = floor + _layout.Basin.Rim + rough;
+            return Mathf.Lerp(ridge, height, Mathf.SmoothStep(0f, 1f, distance / MouthBlend));
         }
 
         private float Wall(float x, float z, float beyond, float foot, out float recess)

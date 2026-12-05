@@ -41,6 +41,9 @@ namespace HaulHop.Vehicles
             Place(_position);
         }
 
+        /// <summary>Stops following: the camera is left where it is for someone else to move.</summary>
+        public void Release() => _target = null;
+
         public void LateTick()
         {
             if (_target == null) return;

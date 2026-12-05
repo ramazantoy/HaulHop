@@ -19,6 +19,8 @@ namespace HaulHop.Tests.Course
             _object = new GameObject("Course");
             _course = _object.AddComponent<CourseRoot>();
             _config = ScriptableObject.CreateInstance<CourseConfig>();
+            // The nine-station course: it has the stations these tests tamper with.
+            CourseTestHelper.Set(_config, "_spec", CourseSpec.Default());
             CourseTestHelper.Set(_course, "_config", _config);
             CourseTestHelper.Set(_course, "_vehicles", ScriptableObject.CreateInstance<VehicleSizes>());
         }

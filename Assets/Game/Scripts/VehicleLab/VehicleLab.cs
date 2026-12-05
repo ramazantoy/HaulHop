@@ -20,7 +20,7 @@ namespace HaulHop.VehicleLab
         /// <summary>A vehicle below this height (m) has fallen off the lab.</summary>
         private const float FallHeight = -30f;
 
-        private readonly LabVehicles _vehicles;
+        private readonly VehicleRoster _vehicles;
         private readonly IVehicleInput _input;
         private readonly ChaseCamera _camera;
         private readonly IInputModeService _modes;
@@ -29,7 +29,7 @@ namespace HaulHop.VehicleLab
         private IDisposable _subscriptions;
         private IDisposable _mode;
 
-        public VehicleLab(LabVehicles vehicles, IVehicleInput input, ChaseCamera camera, InputActionAsset actions, IInputModeService modes)
+        public VehicleLab(VehicleRoster vehicles, IVehicleInput input, ChaseCamera camera, InputActionAsset actions, IInputModeService modes)
         {
             _vehicles = vehicles;
             _input = input;

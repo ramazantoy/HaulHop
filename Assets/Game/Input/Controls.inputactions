@@ -105,6 +105,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "FreeCamera",
+                    "type": "Button",
+                    "id": "768dbb44-5858-4ea3-9e49-29af2e20f90a",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -545,6 +555,17 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "ResetVehicle",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "ef58a8d5-cbc6-4036-a9f0-0fc0bfadf73f",
+                    "path": "<Keyboard>/f1",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "FreeCamera",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

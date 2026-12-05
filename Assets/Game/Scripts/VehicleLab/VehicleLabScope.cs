@@ -34,7 +34,7 @@ namespace HaulHop.VehicleLab
             builder.RegisterComponent(_camera);
             builder.RegisterComponent(_hud);
             builder.RegisterInstance(_chaseCamera);
-            builder.RegisterInstance(new LabVehicles(_truck, _buggy));
+            builder.RegisterInstance(new VehicleRoster(_truck, _buggy));
             builder.Register<IVehicleInput, VehicleInputReader>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             builder.RegisterEntryPoint<VehicleLab>();

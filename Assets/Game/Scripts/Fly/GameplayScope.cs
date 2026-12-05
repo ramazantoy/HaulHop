@@ -1,5 +1,7 @@
 using AF.Core;
 using HaulHop.Course;
+using HaulHop.Drive;
+using HaulHop.Vehicles;
 using MessagePipe;
 using UnityEngine;
 using VContainer;
@@ -7,7 +9,7 @@ using VContainer.Unity;
 
 namespace HaulHop.Fly
 {
-    /// <summary>The gameplay scene's scope. For now: the course and, in development builds, the free camera that flies through it.</summary>
+    /// <summary>The gameplay scene's scope: the course, both vehicles on it and the cameras that watch them.</summary>
     public sealed class GameplayScope : SceneScope
     {
         [SerializeField, Required, Tooltip("The scene's camera.")]
@@ -16,15 +18,33 @@ namespace HaulHop.Fly
         [SerializeField, Required, Tooltip("How the free camera flies.")]
         private FreeCameraConfig _freeCamera;
 
-        [SerializeField, Required, Tooltip("The course the scene shows. Kept here so the scope sees it is there.")]
+        [SerializeField, Required, Tooltip("The course the scene shows.")]
         private CourseRoot _course;
+
+        [SerializeField, Required, Tooltip("How the chase camera follows.")]
+        private ChaseCameraConfig _chaseCamera;
+
+        [SerializeField, Required, Tooltip("How vehicles are put back on the course.")]
+        private CourseDriveConfig _drive;
+
+        [SerializeField, Required, Tooltip("The crane truck.")]
+        private VehicleBody _truck;
+
+        [SerializeField, Required, Tooltip("The buggy.")]
+        private VehicleBody _buggy;
 
         protected override void ConfigureScene(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
             builder.RegisterComponent(_camera);
-            builder.RegisterInstance(_freeCamera);
             builder.RegisterComponent(_course);
-            if (Debug.isDebugBuild) builder.RegisterEntryPoint<FreeCamera>();
+            builder.RegisterInstance(_freeCamera);
+            builder.RegisterInstance(_chaseCamera);
+            builder.RegisterInstance(_drive);
+            builder.RegisterInstance(new VehicleRoster(_truck, _buggy));
+            builder.Register<IVehicleInput, VehicleInputReader>(Lifetime.Singleton);
+            builder.Register<FreeCamera>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
+            builder.RegisterEntryPoint<CourseDrive>();
         }
     }
 }

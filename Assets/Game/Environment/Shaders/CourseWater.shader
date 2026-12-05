@@ -1,17 +1,31 @@
-// Stylised URP water for the chasms and the river: two ripple normal maps drifting over each other in world space, colour and
-// opacity by how deep the bed is behind the surface (camera depth texture), sky reflection and sun glint from URP's PBR.
+// Stylised URP water for the basin, the chasms and the river. Ripples are gradient noise evaluated in world space, so no
+// pattern repeats however wide the water is; octaves too fine for a pixel fade into roughness. The bed shows through, bent by
+// the ripples and tinted by how much water lies over it (camera opaque and depth textures), the sky is mirrored by fresnel,
+// the sun glints, and foam gathers along the shore. Drawn after the opaques and writes the finished colour.
 Shader "HaulHop/Course Water"
 {
     Properties
     {
-        [NoScaleOffset][Normal] _BumpMap ("Ripple normal", 2D) = "bump" {}
-        _ShallowColor ("Shallow", Color) = (0.36, 0.62, 0.6, 0.55)
-        _DeepColor ("Deep", Color) = (0.06, 0.22, 0.26, 0.95)
-        _DepthRange ("Depth to deep (m)", Float) = 3
-        _TileSize ("Ripple tile size (m)", Float) = 7
-        _Speed ("Drift speed (m/s)", Float) = 0.6
-        _NormalStrength ("Ripple strength", Range(0, 2)) = 0.6
-        _Smoothness ("Smoothness", Range(0, 1)) = 0.9
+        [Header(Body)]
+        _Shallow ("Shallow", Color) = (0.17, 0.5, 0.46, 1)
+        _Deep ("Deep", Color) = (0.015, 0.12, 0.15, 1)
+        _DepthRange ("Depth to deep colour (m)", Float) = 3.5
+        _Clarity ("Depth the bed fades out over (m)", Float) = 1.6
+
+        [Header(Ripples)]
+        _WaveLength ("Longest wave (m)", Float) = 16
+        _WaveStrength ("Slope of the waves", Range(0, 0.5)) = 0.09
+        _Speed ("Drift speed (m/s)", Float) = 0.7
+        _Calm ("Calm patches", Range(0, 1)) = 0.6
+        _Refraction ("Bending of the bed", Range(0, 0.1)) = 0.03
+
+        [Header(Light)]
+        _Reflection ("Sky reflection", Range(0, 1.5)) = 0.75
+        _Glint ("Sun glint", Range(0, 8)) = 2.5
+
+        [Header(Shore)]
+        _FoamColor ("Foam", Color) = (0.9, 0.93, 0.88, 1)
+        _FoamDepth ("Foam up to this depth (m)", Float) = 0.7
     }
 
     SubShader
@@ -22,7 +36,6 @@ Shader "HaulHop/Course Water"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
 
             HLSLPROGRAM
@@ -39,16 +52,22 @@ Shader "HaulHop/Course Water"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/SurfaceInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-                half4 _ShallowColor;
-                half4 _DeepColor;
+                half4 _Shallow;
+                half4 _Deep;
                 float _DepthRange;
-                float _TileSize;
+                float _Clarity;
+                float _WaveLength;
+                half _WaveStrength;
                 float _Speed;
-                half _NormalStrength;
-                half _Smoothness;
+                half _Calm;
+                half _Refraction;
+                half _Reflection;
+                half _Glint;
+                half4 _FoamColor;
+                float _FoamDepth;
             CBUFFER_END
 
             struct Attributes
@@ -77,51 +96,110 @@ Shader "HaulHop/Course Water"
                 return output;
             }
 
-            half3 Ripple(float2 uv)
+            float2 Gradient(float2 cell)
             {
-                return UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv), _NormalStrength);
+                uint2 q = uint2(int2(cell)) * uint2(1597334673u, 3812015801u);
+                uint n = (q.x ^ q.y) * 1597334673u;
+                return float2(n & 0xffffu, n >> 16) / 32767.5 - 1.0;
+            }
+
+            // Value (x) and slope (yz) of gradient noise.
+            float3 Noise(float2 p)
+            {
+                float2 i = floor(p);
+                float2 f = p - i;
+                float2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+                float2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+                float2 ga = Gradient(i), gb = Gradient(i + float2(1, 0)), gc = Gradient(i + float2(0, 1)), gd = Gradient(i + 1.0);
+                float va = dot(ga, f), vb = dot(gb, f - float2(1, 0)), vc = dot(gc, f - float2(0, 1)), vd = dot(gd, f - 1.0);
+                float k = va - vb - vc + vd;
+                float value = va + u.x * (vb - va) + u.y * (vc - va) + u.x * u.y * k;
+                float2 slope = ga + u.x * (gb - ga) + u.y * (gc - ga) + u.x * u.y * (ga - gb - gc + gd)
+                             + du * (u.yx * k + float2(vb, vc) - va);
+                return float3(value, slope);
+            }
+
+            // Adds one octave of waves running along heading (radians), longer across than along, drifting downwind.
+            void Wave(inout float2 slope, inout half lost, float2 world, float length, float heading, half strength, float footprint)
+            {
+                half seen = saturate(2.0 - footprint * 5.0 / length);
+                lost += strength * (1.0 - seen);
+                if (seen <= 0) return;
+                float2 along = float2(cos(heading), sin(heading));
+                float2 across = float2(-along.y, along.x);
+                float2 p = float2(dot(world, along) - _Time.y * _Speed * sqrt(length * 0.25), dot(world, across) * 0.55) / length;
+                float2 d = Noise(p + heading * 17.0).yz;
+                slope += (along * d.x + across * d.y * 0.55) * strength * seen;
             }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                float2 world = input.positionWS.xz / max(_TileSize, 0.01);
-                float drift = _Time.y * _Speed / max(_TileSize, 0.01);
-                half3 a = Ripple(world + float2(drift, drift * 0.4));
-                half3 b = Ripple(world * 1.7 + float2(-drift * 0.8, drift * 1.1));
-                half3 geometry = normalize(input.normalWS);
-                half3 normalWS = geometry.y > 0.5
-                    ? normalize(half3(a.x + b.x, a.z * b.z, a.y + b.y))
-                    : geometry;
-
                 float2 screen = GetNormalizedScreenSpaceUV(input.positionCS);
-                float bed = LinearEyeDepth(SampleSceneDepth(screen), _ZBufferParams);
-                float surfaceDepth = LinearEyeDepth(input.positionCS.z, _ZBufferParams);
-                half deep = saturate((bed - surfaceDepth) / max(_DepthRange, 0.01));
-                half4 tint = lerp(_ShallowColor, _DeepColor, deep);
+                float2 world = input.positionWS.xz;
+                float footprint = max(length(ddx(world)), length(ddy(world)));
+                float wavelength = max(_WaveLength, 0.5);
 
-                InputData inputData = (InputData)0;
-                inputData.positionWS = input.positionWS;
-                inputData.positionCS = input.positionCS;
-                inputData.normalWS = normalWS;
-                inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
-                inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
-                inputData.fogCoord = InitializeInputDataFog(float4(input.positionWS, 1), input.fogFactor);
-                inputData.bakedGI = SampleSH(normalWS);
-                inputData.normalizedScreenSpaceUV = screen;
-                inputData.shadowMask = half4(1, 1, 1, 1);
+                // Wide patches of calmer and rougher water.
+                half patch = saturate(Noise(world / 55.0 + _Time.y * 0.012).x * 1.6 + 0.5);
+                half wind = lerp(1.0, patch, _Calm);
 
-                SurfaceData surface = (SurfaceData)0;
-                surface.albedo = tint.rgb;
-                surface.smoothness = _Smoothness;
-                surface.occlusion = 1;
-                surface.normalTS = half3(0, 0, 1);
-                surface.alpha = tint.a;
+                float2 slope = 0;
+                half lost = 0;
+                Wave(slope, lost, world, wavelength, 0.35, _WaveStrength * 0.7, footprint);
+                Wave(slope, lost, world, wavelength * 0.43, 1.25, _WaveStrength * lerp(0.5, 1.0, wind), footprint);
+                Wave(slope, lost, world, wavelength * 0.17, -0.45, _WaveStrength * wind, footprint);
+                Wave(slope, lost, world, wavelength * 0.065, 0.9, _WaveStrength * 0.8 * wind, footprint);
 
-                half4 color = UniversalFragmentPBR(inputData, surface);
-                half fresnel = pow(1 - saturate(dot(normalWS, inputData.viewDirectionWS)), 4);
-                color.a = saturate(tint.a + fresnel * 0.5);
-                color.rgb = MixFog(color.rgb, inputData.fogCoord);
-                return color;
+                half3 geometry = normalize(input.normalWS);
+                bool top = geometry.y > 0.5;
+                half3 normalWS = top ? normalize(half3(-slope.x, 1.0, -slope.y)) : geometry;
+                half3 view = GetWorldSpaceNormalizeViewDir(input.positionWS);
+
+                // How much water stands over the bed here, straight down.
+                float3 bed = ComputeWorldSpacePosition(screen, SampleSceneDepth(screen), UNITY_MATRIX_I_VP);
+                float depth = max(input.positionWS.y - bed.y, 0);
+
+                float2 bent = screen + normalWS.xz * _Refraction * saturate(depth);
+                float3 bentBed = ComputeWorldSpacePosition(bent, SampleSceneDepth(bent), UNITY_MATRIX_I_VP);
+                // Never bend something that stands out of the water into it.
+                if (bentBed.y > input.positionWS.y) { bent = screen; bentBed = bed; }
+                float bentDepth = max(input.positionWS.y - bentBed.y, 0);
+
+                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
+                Light sun = GetMainLight(shadowCoord);
+                half3 light = SampleSH(half3(0, 1, 0)) + sun.color * (sun.shadowAttenuation * saturate(sun.direction.y));
+
+                half3 tint = lerp(_Shallow.rgb, _Deep.rgb, 1.0 - exp(-bentDepth / max(_DepthRange * 0.5, 0.01)));
+                half3 body = tint * light;
+                half through = exp(-bentDepth / max(_Clarity, 0.01));
+                half3 bedColor = SampleSceneColor(bent) * lerp(half3(1, 1, 1), _Shallow.rgb * 2.0, saturate(bentDepth));
+                half3 color = lerp(body, bedColor, through);
+
+                // The mirrored ray stays well above the horizon: down there the sky cube holds ground and a white haze.
+                half3 mirrored = reflect(-view, normalWS);
+                mirrored.y = max(abs(mirrored.y), 0.2);
+                half roughness = saturate(0.06 + lost * 1.6);
+                half3 sky = GlossyEnvironmentReflection(normalize(mirrored), roughness, 1.0h);
+                half facing = saturate(dot(normalWS, view));
+                half fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+                color = lerp(color, sky, saturate(fresnel * _Reflection) * saturate(depth * 3.0));
+
+                half3 halfway = SafeNormalize(sun.direction + view);
+                half sharpness = lerp(500.0, 40.0, saturate(lost * 5.0));
+                half glint = pow(saturate(dot(normalWS, halfway)), sharpness) * (sharpness / 500.0);
+                color += sun.color * (glint * _Glint * sun.shadowAttenuation);
+
+                // Foam: a broken rim where the water thins out, and a faint line that washes in towards it.
+                float breakup = Noise(world * 0.9 + _Time.y * 0.25).x + Noise(world * 2.3 - _Time.y * 0.3).x * 0.6;
+                half shore = 1.0 - saturate(depth / max(_FoamDepth, 0.01));
+                half rim = smoothstep(0.55, 1.05, shore + breakup * 0.75);
+                half wash = smoothstep(0.75, 0.95, sin(depth * 6.0 + _Time.y * 1.4 + breakup * 3.0)) * saturate(1.0 - depth / (_FoamDepth * 2.5)) * 0.5;
+                // From far off the foam is thinner than a pixel and would draw a hard white outline round the water.
+                half distant = lerp(1.0, 0.25, saturate(footprint * 4.0));
+                half foam = top ? saturate(rim + wash) * saturate(depth * 6.0) * distant : 0;
+                color = lerp(color, _FoamColor.rgb * light * 0.8, foam * _FoamColor.a);
+
+                return half4(MixFog(color, InitializeInputDataFog(float4(input.positionWS, 1), input.fogFactor)), 1);
             }
             ENDHLSL
         }

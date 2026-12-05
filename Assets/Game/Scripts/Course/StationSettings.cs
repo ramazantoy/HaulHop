@@ -28,6 +28,12 @@ namespace HaulHop.Course
         public float Length => _length;
         public ConnectorSettings Connector => _connector;
 
+        internal void Configure(string nameKey, float length, ConnectorSettings connector, RoadProfile profile)
+        {
+            Configure(nameKey, length, connector);
+            _profile = profile;
+        }
+
         internal void Configure(string nameKey, float length, ConnectorSettings connector)
         {
             _nameKey = nameKey;

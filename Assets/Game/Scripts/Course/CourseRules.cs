@@ -53,6 +53,7 @@ namespace HaulHop.Course
             CheckSteps(layout.Rises, truck, buggy, limits, issues);
             CheckLedgeHeight(layout, truck, buggy, limits, issues);
             CheckOpenEdges(layout, limits, issues);
+            CheckBasinSides(layout, issues);
             CheckFolds(layout, issues);
             CheckCheckpoints(layout, issues);
             return issues;
@@ -173,6 +174,27 @@ namespace HaulHop.Course
                 issues.Add(new CourseIssue(CourseIssueKind.OpenEdgeTooLow, StationAhead(path, i), $"The open edge drops {drop:0.0} m to the basin, at least {limits.MinOpenDrop} m."));
                 return;
             }
+        }
+
+        /// <summary>A course with a basin drops only into it: an open side facing away would be walled up again.</summary>
+        private static void CheckBasinSides(CourseLayout layout, List<CourseIssue> issues)
+        {
+            if (layout.Basin == null) return;
+            var path = layout.Path;
+            for (var i = 0; i < path.Count; i++)
+            {
+                if (DropsInside(layout.Basin, path[i], path[i].Left, -1f) && DropsInside(layout.Basin, path[i], path[i].Right, 1f)) continue;
+                issues.Add(new CourseIssue(CourseIssueKind.OpenEdgeOutsideBasin, StationAhead(path, i), "An open edge faces away from the basin."));
+                return;
+            }
+        }
+
+        private static bool DropsInside(CourseBasin basin, PathSample sample, RoadEdge edge, float sign)
+        {
+            if (edge.Open < CourseLayout.OpenFromShare) return true;
+            var reach = sample.HalfWidth + edge.Ledge + OpenEdge.FullDrop;
+            var point = sample.Position + Quaternion.Euler(0f, sample.Yaw, 0f) * Vector3.right * (sign * reach);
+            return basin.Contains(point.x, point.z);
         }
 
         /// <summary>The road must not come back within reach of its own walls further along.</summary>

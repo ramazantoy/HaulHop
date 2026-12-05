@@ -464,9 +464,8 @@ public static class ClaudeCourseSetup
 
     private static Material Water()
     {
-        var material = MaterialAt("Water", "HaulHop/Course Water");
-        material.SetTexture("_BumpMap", Texture(Textures + "/Water/Water_Normal.png"));
-        return Save(material);
+        // The look lives in the shader's defaults; the ripples are computed there, not read from a texture.
+        return Save(MaterialAt("Water", "HaulHop/Course Water"));
     }
 
     private static Material Mat(string name, string hex, float smoothness = 0.35f)
