@@ -30,6 +30,12 @@ namespace HaulHop.Course
         /// <summary>How far into a step's upper floor the terrain stays as deep as the lower one, or its teeth show out of the face.</summary>
         private const float RiseHold = 2f;
 
+        /// <summary>A ledge reaches this far past the road into the canyon wall, which only starts to rise there (m).</summary>
+        private const float WallBite = 2.5f;
+
+        private const float LipFill = 0.3f;
+        private const float EndWallThickness = 2f;
+
         private readonly int _station;
         private readonly Vector3 _origin;
         private readonly float _yaw;
@@ -115,6 +121,39 @@ namespace HaulHop.Course
         /// <summary>A solid rock block under a raised floor or ledge.</summary>
         internal void Fill(float z0, float z1, float xMin, float xMax, float yBottom, float yTop) =>
             Block(PieceKind.Block, CourseSurface.RockMid, new Vector3(xMin, yBottom, z0), new Vector3(xMax, yTop, z1));
+
+        /// <summary>
+        /// From z to the end the whole road is this much higher, with rock under it: a face neither vehicle drives up. The floor
+        /// before it is the caller's.
+        /// </summary>
+        internal void Cliff(float z, float end, float height)
+        {
+            Rise(z, height);
+            Floor(z, end);
+            Fill(z, end, -_halfWidth, _halfWidth, -FloorThickness, height - FloorThickness);
+        }
+
+        /// <summary>The outer edge of a ledge along the left of the road: past the road, inside the canyon wall.</summary>
+        internal float LedgeOuter => -_halfWidth - WallBite;
+
+        /// <summary>A solid ledge along the left of the road, up to x = <paramref name="inner"/>.</summary>
+        internal void Ledge(float z0, float z1, float inner, float height)
+        {
+            Floor(z0, z1, LedgeOuter, inner, height);
+            Fill(z0, z1, LedgeOuter, inner, -FloorThickness, height - FloorThickness);
+        }
+
+        /// <summary>A wooden launch lip on top of the floor at y: it rises towards z = <paramref name="end"/> and stops there.</summary>
+        internal void Lip(float end, float length, float degrees, float xMin, float xMax, float y)
+        {
+            var height = length * Mathf.Tan(degrees * Mathf.Deg2Rad);
+            Slope(end - length, y, end, y + height, xMin, xMax, height + LipFill, CourseSurface.Wood);
+        }
+
+        /// <summary>The wall that closes the road at the end of the course.</summary>
+        internal void EndWall(float z, float height) =>
+            Block(PieceKind.Wall, CourseSurface.RockMid, new Vector3(-_halfWidth, 0f, z),
+                new Vector3(_halfWidth, ElevationAt(z) + height, z + EndWallThickness));
 
         /// <summary>A slab whose top runs from (z0, y0) to (z1, y1).</summary>
         internal void Slope(float z0, float y0, float z1, float y1, float xMin, float xMax, float thickness, CourseSurface surface)

@@ -135,7 +135,7 @@ namespace HaulHop.Tests.Drive
         [Test]
         public void TheRampCountsAsRoadHeight()
         {
-            var layout = Layout();
+            var layout = CourseLayout.Compute(CourseTestHelper.WithRampedSquare(4));
             var halfway = CourseTestHelper.World(layout, 4, 0f, 2.4f - FallDepth + 0.8f, 29f);
             Assert.That(Checkpoints(layout).Fallen(halfway), Is.False);
             Assert.That(Checkpoints(layout).Fallen(halfway + Vector3.down * 1.6f), Is.True);

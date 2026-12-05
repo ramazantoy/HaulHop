@@ -31,6 +31,19 @@ namespace HaulHop.Tests.Course
             return spec;
         }
 
+        /// <summary>The horseshoe with one station swapped for a square with a 5 m ramp: the course being built has none.</summary>
+        internal static CourseSpec WithRampedSquare(int station)
+        {
+            var spec = CourseSpec.Horseshoe();
+            var stations = spec.Stations.ToList();
+            var old = stations[station];
+            var square = new SquareSettings(5f);
+            square.Configure("ramped", old.Length, old.Connector, old.Profile);
+            stations[station] = square;
+            Set(spec, "_stations", stations);
+            return spec;
+        }
+
         /// <summary>The samples of the road between the first and the second station.</summary>
         internal static PathSample[] Connector(CourseLayout layout) =>
             layout.Path.SkipWhile(s => s.Station == 0).TakeWhile(s => s.Station < 0).ToArray();

@@ -1,5 +1,5 @@
 // Builds the Gameplay scene: GameplayScope, Course, both vehicles, light, sky, fog, volume, camera. Safe to run again.
-// A course config without a high ledge station is replaced by the horseshoe course; one that has it keeps its tuned numbers.
+// A course config without a mine station is replaced by the horseshoe course; one that has it keeps its tuned numbers.
 // Run: unity command script run --file .claude/scripts/GameplaySceneSetup.cs --entry ClaudeGameplaySceneSetup.Run --timeout 300
 using System.IO;
 using System.Reflection;
@@ -92,7 +92,7 @@ public static class ClaudeGameplaySceneSetup
         // Not HasBasin: an asset saved before that field existed reads it from the config's field initializer.
         foreach (var station in config.Spec.Stations)
         {
-            if (station.Kind == StationKind.HighLedge) return;
+            if (station.Kind == StationKind.Mine) return;
         }
         typeof(CourseConfig).GetField("_spec", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(config, CourseSpec.Horseshoe());
         EditorUtility.SetDirty(config);

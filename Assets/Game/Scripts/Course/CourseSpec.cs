@@ -82,7 +82,7 @@ namespace HaulHop.Course
 
         /// <summary>
         /// The course being built: a horseshoe around a basin, climbing from the river to the mine, with five squares joined by
-        /// narrow passages. The inner side of each square looks down into the basin; the last three are still empty.
+        /// narrow passages. The inner side of each station looks down into the basin; the course ends in the mine.
         /// </summary>
         public static CourseSpec Horseshoe() => new CourseSpec
         {
@@ -92,10 +92,9 @@ namespace HaulHop.Course
                 Square("start", 25f, 30f, 0f, new ConnectorSettings(0f, 0f, 0f)),
                 Open<GateTunnelSettings>("riverGate", 45f, 45f, Passage(70f, -15f, 3f)),
                 Open<HighLedgeSettings>("highLedge", 60f, 55f, Passage(130f, 45f, 10f)),
-                Square("chasm", 55f, 50f, 0f, Passage(90f, 60f, -5f)),
-                Square("catapult", 60f, 60f, 5f, Passage(160f, 60f, 12f)),
-                Square("mine", 60f, 55f, 5f, Passage(150f, 60f, 10f)),
-                Summit("finish", 25f, 30f, Passage(10f, 0f, 0f)),
+                Open<RavineSettings>("chasm", 60f, 50f, Passage(85f, 60f, -5f)),
+                Open<SeesawSettings>("catapult", 60f, 60f, Passage(160f, 60f, 12f)),
+                Open<MineSettings>("mine", 86f, 55f, Passage(120f, 60f, 10f)),
             },
         };
 
@@ -113,13 +112,6 @@ namespace HaulHop.Course
         private static T Open<T>(string nameKey, float length, float width, ConnectorSettings connector) where T : StationSettings, new()
         {
             var station = new T();
-            station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
-            return station;
-        }
-
-        private static StationSettings Summit(string nameKey, float length, float width, ConnectorSettings connector)
-        {
-            var station = new FinishSettings(14f);
             station.Configure(nameKey, length, connector, new RoadProfile(width, RoadSide.Right));
             return station;
         }

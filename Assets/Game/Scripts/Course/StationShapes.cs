@@ -20,6 +20,9 @@ namespace HaulHop.Course
                 case FinishSettings s: FinishShape.Build(s, builder); break;
                 case SquareSettings s: SquareShape.Build(s, builder); break;
                 case HighLedgeSettings s: HighLedgeShape.Build(s, builder); break;
+                case RavineSettings s: RavineShape.Build(s, builder); break;
+                case SeesawSettings s: SeesawShape.Build(s, builder); break;
+                case MineSettings s: MineShape.Build(s, builder); break;
                 default: throw new ArgumentException($"No shape for {settings?.GetType().Name ?? "null"}.", nameof(settings));
             }
         }
@@ -40,6 +43,9 @@ namespace HaulHop.Course
                 case FinishSettings s: return FinishShape.RequiredLength(s);
                 case SquareSettings s: return SquareShape.RequiredLength(s);
                 case HighLedgeSettings s: return HighLedgeShape.RequiredLength(s);
+                case RavineSettings s: return RavineShape.RequiredLength(s);
+                case SeesawSettings s: return SeesawShape.RequiredLength(s);
+                case MineSettings s: return MineShape.RequiredLength(s);
                 default: throw new ArgumentException($"No shape for {settings?.GetType().Name ?? "null"}.", nameof(settings));
             }
         }

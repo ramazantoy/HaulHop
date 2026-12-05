@@ -64,12 +64,12 @@ namespace HaulHop.Course
             var finishes = 0;
             foreach (var station in stations)
             {
-                if (station.Kind == StationKind.Finish) finishes++;
+                if (station.Finishes) finishes++;
             }
-            if (finishes == 0) issues.Add(new CourseIssue(CourseIssueKind.NoFinish, -1, "No Finish station."));
-            else if (stations[stations.Count - 1].Kind != StationKind.Finish || finishes > 1)
+            if (finishes == 0) issues.Add(new CourseIssue(CourseIssueKind.NoFinish, -1, "No station ends the course."));
+            else if (!stations[stations.Count - 1].Finishes || finishes > 1)
             {
-                issues.Add(new CourseIssue(CourseIssueKind.FinishNotLast, -1, "There must be exactly one Finish, and it must be last."));
+                issues.Add(new CourseIssue(CourseIssueKind.FinishNotLast, -1, "Exactly one station must end the course, and it must be last."));
             }
         }
 

@@ -25,20 +25,19 @@ MonoBehaviour:
     _seed: 7
     _solved: 1
     _stations:
-    - rid: 3665131976523251841
-    - rid: 3665131976523251842
-    - rid: 3665131976523251843
-    - rid: 3665131976523251844
-    - rid: 3665131976523251845
-    - rid: 3665131976523251846
-    - rid: 3665131976523251847
+    - rid: 3665131976523251862
+    - rid: 3665131976523251863
+    - rid: 3665131976523251864
+    - rid: 3665131976523251865
+    - rid: 3665131976523251866
+    - rid: 3665131976523251867
   _heightmapResolution: 1025
   _alphamapResolution: 512
   _pixelError: 6
   references:
     version: 2
     RefIds:
-    - rid: 3665131976523251841
+    - rid: 3665131976523251862
       type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: start
@@ -60,7 +59,7 @@ MonoBehaviour:
         _rise: 0
         _rampStart: 12
         _rampLength: 34
-    - rid: 3665131976523251842
+    - rid: 3665131976523251863
       type: {class: GateTunnelSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: riverGate
@@ -90,7 +89,7 @@ MonoBehaviour:
         _leverX: 9
         _leverDistance: 6
         _leverRadius: 2.2
-    - rid: 3665131976523251843
+    - rid: 3665131976523251864
       type: {class: HighLedgeSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: highLedge
@@ -126,13 +125,13 @@ MonoBehaviour:
         _leverRadius: 2.2
         _truckRampWidth: 8
         _buggyRampZ: 4
-    - rid: 3665131976523251844
-      type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
+    - rid: 3665131976523251865
+      type: {class: RavineSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: chasm
-        _length: 55
+        _length: 60
         _connector:
-          _length: 90
+          _length: 85
           _turnDegrees: 60
           _climb: -5
           _profile:
@@ -145,11 +144,23 @@ MonoBehaviour:
           _openSide: 2
           _ledgeSide: 0
           _ledgeWidth: 8
-        _rise: 0
-        _rampStart: 12
-        _rampLength: 34
-    - rid: 3665131976523251845
-      type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
+        _gapZ: 20
+        _gapWidth: 18
+        _gapDepth: 20
+        _jumpX: -6
+        _lipWidth: 6
+        _lipLength: 10
+        _lipAngle: 12
+        _pierX: 8
+        _pierWidth: 10
+        _pierLength: 5
+        _stackX: 18
+        _stackZ: 12
+        _leverX: -16
+        _leverZ: 44
+        _leverRadius: 2.2
+    - rid: 3665131976523251866
+      type: {class: SeesawSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: catapult
         _length: 60
@@ -167,16 +178,32 @@ MonoBehaviour:
           _openSide: 2
           _ledgeSide: 0
           _ledgeWidth: 8
-        _rise: 5
-        _rampStart: 12
-        _rampLength: 34
-    - rid: 3665131976523251846
-      type: {class: SquareSettings, ns: HaulHop.Course, asm: Game}
+        _cliffZ: 36
+        _cliffHeight: 5
+        _buggyX: -18
+        _seesawZ: 22
+        _seesawLength: 10
+        _seesawWidth: 3.8
+        _crateZ: 17
+        _targetZ: 44
+        _leverX: -22
+        _leverZ: 50
+        _leverRadius: 2.2
+        _truckX: 12
+        _elevatorWidth: 8
+        _elevatorLength: 7.8
+        _plateZ: 52
+        _plateRadius: 3.6
+        _rampWidth: 8
+        _buggyRampZ: 16
+        _truckRampZ: 2
+    - rid: 3665131976523251867
+      type: {class: MineSettings, ns: HaulHop.Course, asm: Game}
       data:
         _nameKey: mine
-        _length: 60
+        _length: 86
         _connector:
-          _length: 150
+          _length: 120
           _turnDegrees: 60
           _climb: 10
           _profile:
@@ -189,31 +216,32 @@ MonoBehaviour:
           _openSide: 2
           _ledgeSide: 0
           _ledgeWidth: 8
-        _rise: 5
-        _rampStart: 12
-        _rampLength: 34
-    - rid: 3665131976523251847
-      type: {class: FinishSettings, ns: HaulHop.Course, asm: Game}
-      data:
-        _nameKey: finish
-        _length: 25
-        _connector:
-          _length: 10
-          _turnDegrees: 0
-          _climb: 0
-          _profile:
-            _width: 16
-            _openSide: 0
-            _ledgeSide: 0
-            _ledgeWidth: 8
-        _profile:
-          _width: 30
-          _openSide: 2
-          _ledgeSide: 0
-          _ledgeWidth: 8
-        _plateZ: 14
-        _truckPlateX: -6
+        _gateZ: 13
+        _gateThickness: 2
+        _gateWidth: 7
+        _gateHeight: 6.2
+        _wallHeight: 12
+        _ledgeWidth: 8
+        _ledgeZ: 22
+        _jumpZ: 44
+        _jumpGap: 10
+        _lipLength: 6
+        _lipAngle: 12
+        _plateZ: 58
+        _plateRadius: 2.2
+        _plankZ: 62
+        _cliffZ: 70
+        _cliffHeight: 5
+        _elevatorWidth: 8
+        _elevatorLength: 7.8
+        _leverZ: 74
+        _leverRadius: 2.2
+        _finishZ: 80
+        _truckPlateX: 0
         _truckPlateRadius: 3.6
-        _buggyPlateX: 6
+        _buggyPlateX: -16
         _buggyPlateRadius: 2.4
         _endWallHeight: 14
+        _truckRampWidth: 8
+        _buggyRampZ: 2
+        _plankWidth: 3.2

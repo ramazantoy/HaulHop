@@ -22,7 +22,15 @@ namespace HaulHop.Course
         [SerializeField, Min(0f), Tooltip("Lowest drop from the road to the basin beside an open edge (m).")]
         private float _minOpenDrop = 3f;
 
+        [SerializeField, Min(0f), Tooltip("Widest gap the buggy jumps with nitro (m).")]
+        private float _maxJumpGap = 18f;
+
+        [SerializeField, Min(0f), Tooltip("Shortest road past a jumped gap to land and brake on (m).")]
+        private float _minJumpLanding = 20f;
+
         public float MaxGrade => _maxGrade;
+        public float MaxJumpGap => _maxJumpGap;
+        public float MinJumpLanding => _minJumpLanding;
         public float MinRoadWidth => _minRoadWidth;
         public float MinLedgeWidth => _minLedgeWidth;
         public float MinOpenDrop => _minOpenDrop;

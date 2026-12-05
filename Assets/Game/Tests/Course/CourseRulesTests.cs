@@ -244,6 +244,24 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
+        public void TheMineEndsTheCourse()
+        {
+            var spec = CourseSpec.Horseshoe();
+            CourseTestHelper.Set(spec, "_stations", spec.Stations.Take(spec.Stations.Count - 1).ToList());
+            AssertFlagged(spec, CourseIssueKind.NoFinish);
+        }
+
+        [Test]
+        public void ASecondStationThatEndsTheCourseIsFlagged()
+        {
+            var spec = CourseSpec.Horseshoe();
+            var stations = spec.Stations.ToList();
+            stations.Add(stations[stations.Count - 1]);
+            CourseTestHelper.Set(spec, "_stations", stations);
+            AssertFlagged(spec, CourseIssueKind.FinishNotLast);
+        }
+
+        [Test]
         public void ACourseWithoutAFinishIsFlagged()
         {
             var spec = CourseSpec.Default();

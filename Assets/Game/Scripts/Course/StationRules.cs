@@ -35,20 +35,17 @@ namespace HaulHop.Course
                 case RiverCrossingSettings s: River(s, context); break;
                 case FinishSettings s: Finish(s, context); break;
                 case HighLedgeSettings s: HighLedge(s, limits, context); break;
+                case RavineSettings s: Ravine(s, limits, context); break;
+                case SeesawSettings s: Seesaw(s, limits, context); break;
+                case MineSettings s: Mine(s, limits, context); break;
             }
         }
 
         private static void HighLedge(HighLedgeSettings s, CourseLimits limits, Context c)
         {
-            if (s.GateWidth < c.Vehicles.Truck.width + GateTruckClearance || s.GateHeight < c.Vehicles.Truck.height + GateTruckClearance)
-            {
-                c.Add(CourseIssueKind.GateTooSmallForTruck, "The truck does not fit through the gate.");
-            }
+            c.Gate(s.GateWidth, s.GateHeight);
             if (s.GateWidth * 0.5f > c.HalfWidth - s.LedgeWidth) c.Add(CourseIssueKind.ObjectOutsideRoad, "The gate reaches into the ledge.");
-            if (s.ElevatorWidth < c.Vehicles.Truck.width + GateTruckClearance || s.ElevatorLength < c.Vehicles.Truck.length + ElevatorLengthClearance)
-            {
-                c.Add(CourseIssueKind.ElevatorTooSmall, "The truck does not fit on the elevator.");
-            }
+            c.Elevator(s.ElevatorWidth, s.ElevatorLength);
             if (s.LedgeWidth < limits.MinLedgeWidth)
             {
                 c.Add(CourseIssueKind.LedgeTooNarrow, $"The ledge is {s.LedgeWidth} m wide, at least {limits.MinLedgeWidth} m.");
@@ -63,16 +60,82 @@ namespace HaulHop.Course
                 c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: gate, start of the ledge, plate on it, cliff, lever.");
                 return;
             }
-            var truckGrade = s.CliffHeight / (s.CliffZ - s.GateBack);
-            if (truckGrade > limits.MaxGrade + GradeTolerance)
+            c.TruckRamp(s.CliffHeight, s.CliffZ - s.GateBack, limits);
+            c.BuggyRamp(s.CliffHeight, s.LedgeZ - s.BuggyRampZ);
+        }
+
+        private static void Ravine(RavineSettings s, CourseLimits limits, Context c)
+        {
+            if (s.GapWidth > limits.MaxJumpGap)
             {
-                c.Add(CourseIssueKind.RampTooSteep, $"The truck's ramp climbs {truckGrade:0.000} per metre, at most {limits.MaxGrade}.");
+                c.Add(CourseIssueKind.GapTooWide, $"The ravine is {s.GapWidth} m wide, the buggy jumps {limits.MaxJumpGap} m.");
             }
-            var buggyGrade = s.CliffHeight / (s.LedgeZ - s.BuggyRampZ);
-            if (buggyGrade > MaxBuggyRampGrade + GradeTolerance)
+            var landing = s.Length - s.GapEnd;
+            if (landing < limits.MinJumpLanding)
             {
-                c.Add(CourseIssueKind.RampTooSteep, $"The buggy's ramp climbs {buggyGrade:0.000} per metre, at most {MaxBuggyRampGrade}.");
+                c.Add(CourseIssueKind.LandingTooShort, $"{landing} m of road past the ravine, at least {limits.MinJumpLanding} m.");
             }
+            c.Bridged(s.GapWidth - 2f * s.PierLength);
+            if (s.PierWidth < c.Vehicles.Truck.width + GateTruckClearance) c.Add(CourseIssueKind.RoadTooNarrow, "The truck does not fit on the piers.");
+            c.Within("pier", s.PierX, s.PierWidth * 0.5f);
+            c.Within("plank stack", s.StackX, PlankHalfWidth);
+            c.Within("launch lip", s.JumpX, s.LipWidth * 0.5f);
+            if (s.JumpX + s.LipWidth * 0.5f > s.PierX - s.PierWidth * 0.5f) c.Add(CourseIssueKind.OpeningsOverlap, "The launch lip lies in the truck's lane.");
+            c.Lip(s.LipAngle);
+            if (s.LipLength > s.GapZ) c.Add(CourseIssueKind.RampOutsideStation, "The launch lip starts before the station does.");
+            if (s.LeverZ - s.LeverRadius < s.GapEnd) c.Add(CourseIssueKind.LedgeOutOfOrder, "The lever must lie past the ravine.");
+            c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
+        }
+
+        private static void Seesaw(SeesawSettings s, CourseLimits limits, Context c)
+        {
+            c.Elevator(s.ElevatorWidth, s.ElevatorLength);
+            c.Within("elevator", s.TruckX, s.ElevatorWidth * 0.5f);
+            c.Within("seesaw", s.BuggyX, s.SeesawWidth * 0.5f);
+            c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
+            c.Plate("crate plate", s.TruckX, s.PlateRadius, Vehicles.Footprint(c.Vehicles.Truck));
+            var ordered = s.SeesawZ + s.SeesawLength * 0.5f <= s.CliffZ && s.CliffZ < s.TargetZ && s.TargetZ < s.LeverZ - s.LeverRadius
+                          && s.CliffZ <= s.PlateZ - s.PlateRadius && s.BuggyRampZ < s.CliffZ && s.TruckRampZ < s.CliffZ;
+            if (!ordered)
+            {
+                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: seesaw, cliff, where the buggy lands, lever and crate plate.");
+                return;
+            }
+            c.TruckRamp(s.CliffHeight, s.CliffZ - s.TruckRampZ, limits);
+            c.BuggyRamp(s.CliffHeight, s.CliffZ - s.BuggyRampZ);
+        }
+
+        private static void Mine(MineSettings s, CourseLimits limits, Context c)
+        {
+            c.Gate(s.GateWidth, s.GateHeight);
+            if (s.GateWidth * 0.5f > c.HalfWidth - s.LedgeWidth) c.Add(CourseIssueKind.ObjectOutsideRoad, "The gate reaches into the ledge.");
+            c.Elevator(s.ElevatorWidth, s.ElevatorLength);
+            if (s.LedgeWidth < limits.MinLedgeWidth)
+            {
+                c.Add(CourseIssueKind.LedgeTooNarrow, $"The ledge is {s.LedgeWidth} m wide, at least {limits.MinLedgeWidth} m.");
+            }
+            if (s.JumpGap > limits.MaxJumpGap)
+            {
+                c.Add(CourseIssueKind.GapTooWide, $"The gap in the ledge is {s.JumpGap} m, the buggy jumps {limits.MaxJumpGap} m.");
+            }
+            c.Bridged(s.CliffZ - s.PlankZ);
+            c.Lip(s.LipAngle);
+            c.OnLedge("plate", s.PlateRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
+            c.OnLedge("lever", s.LeverRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
+            c.Plate("truck plate", s.TruckPlateX, s.TruckPlateRadius, Vehicles.Footprint(c.Vehicles.Truck));
+            c.Plate("buggy plate", s.BuggyPlateX, s.BuggyPlateRadius, Vehicles.Footprint(c.Vehicles.Buggy));
+            c.PlatesApart(s.TruckPlateX, s.TruckPlateRadius, s.BuggyPlateX, s.BuggyPlateRadius);
+            var ordered = s.GateBack < s.LedgeZ && s.BuggyRampZ < s.LedgeZ && s.LedgeZ <= s.JumpZ - s.LipLength
+                          && s.LandingZ <= s.PlateZ - s.PlateRadius && s.PlateZ + s.PlateRadius <= s.PlankZ && s.PlankZ < s.CliffZ
+                          && s.CliffZ <= s.LeverZ - s.LeverRadius
+                          && s.CliffZ <= s.FinishZ - Math.Max(s.TruckPlateRadius, s.BuggyPlateRadius);
+            if (!ordered)
+            {
+                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: gate, ledge, lip, gap, plate, plank gap, cliff, lever and finish plates.");
+                return;
+            }
+            c.TruckRamp(s.CliffHeight, s.CliffZ - s.GateBack, limits);
+            c.BuggyRamp(s.CliffHeight, s.LedgeZ - s.BuggyRampZ);
         }
 
         private static void GateTunnel(GateTunnelSettings s, Context c)
@@ -183,6 +246,55 @@ namespace HaulHop.Course
             {
                 if (radius < needed) Add(CourseIssueKind.PlateTooSmall, $"The {name} has radius {radius} m, its vehicle needs {needed} m.");
                 if (radius * 2f > ledgeWidth) Add(CourseIssueKind.PlateOutsideRoad, $"The {name} overhangs the ledge.");
+            }
+
+            internal void Gate(float width, float height)
+            {
+                if (width < Vehicles.Truck.width + GateTruckClearance || height < Vehicles.Truck.height + GateTruckClearance)
+                {
+                    Add(CourseIssueKind.GateTooSmallForTruck, "The truck does not fit through the gate.");
+                }
+            }
+
+            internal void Elevator(float width, float length)
+            {
+                if (width < Vehicles.Truck.width + GateTruckClearance || length < Vehicles.Truck.length + ElevatorLengthClearance)
+                {
+                    Add(CourseIssueKind.ElevatorTooSmall, "The truck does not fit on the elevator.");
+                }
+            }
+
+            /// <summary>The ramp that stands in for the elevator is road: held to the grade limit.</summary>
+            internal void TruckRamp(float rise, float run, CourseLimits limits)
+            {
+                if (rise / run > limits.MaxGrade + GradeTolerance)
+                {
+                    Add(CourseIssueKind.RampTooSteep, $"The truck's ramp climbs {rise / run:0.000} per metre, at most {limits.MaxGrade}.");
+                }
+            }
+
+            internal void BuggyRamp(float rise, float run)
+            {
+                if (rise / run > MaxBuggyRampGrade + GradeTolerance)
+                {
+                    Add(CourseIssueKind.RampTooSteep, $"The buggy's ramp climbs {rise / run:0.000} per metre, at most {MaxBuggyRampGrade}.");
+                }
+            }
+
+            internal void Lip(float degrees)
+            {
+                if (degrees > MaxRampAngle) Add(CourseIssueKind.RampTooSteep, $"Launch lip {degrees} degrees, at most {MaxRampAngle}.");
+            }
+
+            /// <summary>A gap the truck closes with a plank must be shorter than the plank by what it rests on.</summary>
+            internal void Bridged(float gap)
+            {
+                if (gap > PlankLength - PlankReach) Add(CourseIssueKind.GapTooWide, $"{gap} m is wider than a plank bridges ({PlankLength - PlankReach} m).");
+            }
+
+            internal void Within(string name, float x, float halfExtent)
+            {
+                if (Math.Abs(x) + halfExtent > HalfWidth) Add(CourseIssueKind.ObjectOutsideRoad, $"The {name} reaches outside the road.");
             }
 
             internal void Inside(string name, float x, float halfExtent)

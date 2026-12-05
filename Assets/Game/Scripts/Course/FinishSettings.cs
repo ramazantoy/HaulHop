@@ -30,6 +30,7 @@ namespace HaulHop.Course
         internal FinishSettings(float plateZ) => _plateZ = plateZ;
 
         public override StationKind Kind => StationKind.Finish;
+        public override bool Finishes => true;
         public float PlateZ => _plateZ;
         public float TruckPlateX => _truckPlateX;
         public float TruckPlateRadius => _truckPlateRadius;

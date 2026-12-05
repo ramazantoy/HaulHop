@@ -14,5 +14,8 @@ namespace HaulHop.Course
         Finish,
         Square,
         HighLedge,
+        Ravine,
+        Seesaw,
+        Mine,
     }
 }

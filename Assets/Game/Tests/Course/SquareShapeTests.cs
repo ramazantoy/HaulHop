@@ -7,10 +7,10 @@ namespace HaulHop.Tests.Course
 {
     public sealed class SquareShapeTests
     {
-        /// <summary>The horseshoe's first square with a ramp.</summary>
+        /// <summary>Where the square with a ramp stands.</summary>
         private const int Ramped = 4;
 
-        private static CourseLayout Layout() => CourseLayout.Compute(CourseSpec.Horseshoe());
+        private static CourseLayout Layout() => CourseLayout.Compute(CourseTestHelper.WithRampedSquare(Ramped));
 
         [Test]
         public void ARampedSquareEndsThatMuchHigherThanItBegins()

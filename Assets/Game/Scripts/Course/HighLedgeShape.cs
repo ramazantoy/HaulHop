@@ -16,24 +16,16 @@ namespace HaulHop.Course
         private const float TruckRadius = 3f;
         private const float BuggyRadius = 2f;
 
-        /// <summary>The ledge reaches this far past the road into the canyon wall, which only starts to rise there (m).</summary>
-        private const float WallBite = 2.5f;
-
         internal static void Build(HighLedgeSettings s, StationBuilder b)
         {
             var left = -b.HalfWidth;
             var inner = left + s.LedgeWidth;
             var middle = left + s.LedgeWidth * 0.5f;
             var top = s.CliffHeight;
-            var outer = left - WallBite;
 
             b.Floor(0f, s.CliffZ);
-            b.Rise(s.CliffZ, top);
-            b.Floor(s.CliffZ, s.Length);
-            b.Fill(s.CliffZ, s.Length, -b.HalfWidth, b.HalfWidth, -StationBuilder.FloorThickness, top - StationBuilder.FloorThickness);
-
-            b.Floor(s.LedgeZ, s.CliffZ, outer, inner, top);
-            b.Fill(s.LedgeZ, s.CliffZ, outer, inner, -StationBuilder.FloorThickness, top - StationBuilder.FloorThickness);
+            b.Cliff(s.CliffZ, s.Length, top);
+            b.Ledge(s.LedgeZ, s.CliffZ, inner, top);
 
             var gate = new WallOpening(0f, s.GateWidth, s.GateHeight);
             b.Wall(s.GateZ, s.GateThickness, s.WallHeight, inner, b.HalfWidth, new[] { gate }, CourseSurface.RockMid);
@@ -42,7 +34,7 @@ namespace HaulHop.Course
             {
                 b.Slope(s.GateBack, 0f, s.CliffZ, top, -s.TruckRampWidth * 0.5f, s.TruckRampWidth * 0.5f,
                     StationBuilder.FloorThickness, CourseSurface.Wood);
-                b.Slope(s.BuggyRampZ, 0f, s.LedgeZ, top, outer, inner, StationBuilder.FloorThickness, CourseSurface.Wood);
+                b.Slope(s.BuggyRampZ, 0f, s.LedgeZ, top, b.LedgeOuter, inner, StationBuilder.FloorThickness, CourseSurface.Wood);
             }
             else
             {

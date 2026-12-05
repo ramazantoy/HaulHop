@@ -23,6 +23,9 @@ namespace HaulHop.Course
         private RoadProfile _profile = new RoadProfile();
 
         public abstract StationKind Kind { get; }
+        /// <summary>True for the station the course ends in: there is exactly one, and it is the last.</summary>
+        public virtual bool Finishes => false;
+
         public RoadProfile Profile => _profile;
         public string NameKey => _nameKey;
         public float Length => _length;
