@@ -10,12 +10,37 @@ namespace HaulHop.Tests.Course
     /// <summary>Shared setup of the course tests: the placeholder vehicles and a way to change serialized settings.</summary>
     internal static class CourseTestHelper
     {
-        internal static readonly VehicleBox Truck = new VehicleBox(3.44f, 3.3f, 6.3f);
-        internal static readonly VehicleBox Buggy = new VehicleBox(2.52f, 1.9f, 3f);
+        internal static readonly VehicleBox Truck = new VehicleBox(3.44f, 3.3f, 6.3f, 0.6f);
+        internal static readonly VehicleBox Buggy = new VehicleBox(2.52f, 1.9f, 3f, 0.45f);
+
+        /// <summary>Half the width of the default course's road.</summary>
+        internal const float HalfWidth = 13f;
 
         internal static T Station<T>(CourseSpec spec) where T : StationSettings => spec.Stations.OfType<T>().Single();
 
-        internal static IReadOnlyList<CourseIssue> Validate(CourseSpec spec) => CourseRules.Validate(spec, Truck, Buggy);
+        internal static IReadOnlyList<CourseIssue> Validate(CourseSpec spec) => CourseRules.Validate(spec, Truck, Buggy, new CourseLimits());
+
+        /// <summary>The default course with the road into the second station made 100 m, straight and with this profile.</summary>
+        internal static CourseSpec WithConnector(RoadProfile profile, float length = 100f)
+        {
+            var spec = CourseSpec.Default();
+            var connector = spec.Stations[1].Connector;
+            Set(connector, "_profile", profile);
+            Set(connector, "_length", length);
+            Set(connector, "_turnDegrees", 0f);
+            return spec;
+        }
+
+        /// <summary>The samples of the road between the first and the second station.</summary>
+        internal static PathSample[] Connector(CourseLayout layout) =>
+            layout.Path.SkipWhile(s => s.Station == 0).TakeWhile(s => s.Station < 0).ToArray();
+
+        /// <summary>A point beside the road, <paramref name="offset"/> metres to the right of a road sample.</summary>
+        internal static Vector2 Beside(PathSample sample, float offset)
+        {
+            var right = Quaternion.Euler(0f, sample.Yaw, 0f) * Vector3.right;
+            return new Vector2(sample.Position.x + right.x * offset, sample.Position.z + right.z * offset);
+        }
 
         /// <summary>Sets a private serialized field, looking through the base classes.</summary>
         internal static void Set(object target, string field, object value)

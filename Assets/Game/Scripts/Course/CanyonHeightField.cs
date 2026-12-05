@@ -28,34 +28,44 @@ namespace HaulHop.Course
         private const float TrackFade = 3f;
         private const float TrackWander = 2f;
         private const float TrackNoiseScale = 0.09f;
+        private const float BasinDark = 0.5f;
+
+        /// <summary>Behind a ledge's face the terrain stays at road height this far, so the coarse grid does not poke through (m).</summary>
+        internal const float LedgeFront = 1.5f;
 
         private readonly CourseLayout _layout;
         private readonly CanyonWall _wall;
-        private readonly float _halfWidth;
+        private readonly OpenEdge _open;
         private readonly int _seed;
 
         public CanyonHeightField(CourseLayout layout)
         {
             _layout = layout;
             _wall = new CanyonWall(layout);
-            _halfWidth = layout.RoadHalfWidth;
+            _open = new OpenEdge(layout.Seed, layout.BasinFloor);
             _seed = layout.Seed;
 
             var min = new Vector2(float.MaxValue, float.MaxValue);
             var max = new Vector2(float.MinValue, float.MinValue);
             MinHeight = float.MaxValue;
             MaxHeight = float.MinValue;
+            var reach = 0f;
+            var open = false;
             foreach (var sample in layout.Path)
             {
+                reach = Mathf.Max(reach, sample.Reach);
+                open |= sample.Left.Open > 0f || sample.Right.Open > 0f;
                 min = Vector2.Min(min, new Vector2(sample.Position.x, sample.Position.z));
                 max = Vector2.Max(max, new Vector2(sample.Position.x, sample.Position.z));
                 MinHeight = Mathf.Min(MinHeight, sample.Position.y - sample.Carve);
                 MaxHeight = Mathf.Max(MaxHeight, sample.Position.y);
             }
             foreach (var cut in layout.Cuts) MinHeight = Mathf.Min(MinHeight, cut.Center.y - cut.Depth - CutNoise);
+            if (open) MinHeight = Mathf.Min(MinHeight, layout.BasinFloor);
+            if (layout.Strips.Count > 0) MaxHeight += layout.LedgeHeight;
             MaxHeight += layout.WallHeightMax + TerraceStep + WallRoughness;
 
-            var pad = Vector2.one * (_halfWidth + Margin);
+            var pad = Vector2.one * (reach + Margin);
             Area = Rect.MinMaxRect(min.x - pad.x, min.y - pad.y, max.x + pad.x, max.y + pad.y);
         }
 
@@ -71,53 +81,56 @@ namespace HaulHop.Course
         public float Height(float x, float z) => Sample(x, z).Height;
 
         /// <summary>Distance from a point to the road's middle line, seen from above.</summary>
-        public float DistanceToRoad(float x, float z)
-        {
-            Nearest(x, z, out var distance, out _, out _);
-            return distance;
-        }
+        public float DistanceToRoad(float x, float z) => Nearest(x, z).Distance;
 
-        /// <summary>The ground as it is seen: on the road the floor itself, not the terrain sunk under a station's slabs.</summary>
+        /// <summary>The ground as it is seen: on the road and on a ledge their own tops, not the terrain sunk under them.</summary>
         internal float SurfaceHeight(float x, float z)
         {
-            Nearest(x, z, out var distance, out var floor, out _);
-            if (distance > _halfWidth) return Height(x, z);
+            var spot = Nearest(x, z);
+            if (spot.Distance > spot.Reach) return Height(x, z);
             foreach (var cut in _layout.Cuts)
             {
                 if (cut.Contains(x, z)) return Height(x, z);
             }
-            return floor;
+            return spot.Distance > spot.HalfWidth ? spot.Floor + _layout.LedgeHeight : spot.Floor;
         }
 
         /// <summary>The road's floor height at the nearest point of its middle line.</summary>
-        internal float RoadFloor(float x, float z)
-        {
-            Nearest(x, z, out _, out var floor, out _);
-            return floor;
-        }
+        internal float RoadFloor(float x, float z) => Nearest(x, z).Floor;
+
+        /// <summary>The height the side beside a point starts from: the road's floor, or the top of the ledge there.</summary>
+        internal float SideFloor(float x, float z) => SideFloor(Nearest(x, z));
+
+        private float SideFloor(RoadSpot spot) => spot.Edge.Ledge > 0f ? spot.Floor + _layout.LedgeHeight : spot.Floor;
 
         public TerrainSample Sample(float x, float z)
         {
-            Nearest(x, z, out var distance, out var floor, out var carve);
+            var spot = Nearest(x, z);
+            var open = spot.Edge.Open;
 
             float height;
             var recess = 0f;
-            if (distance <= _halfWidth)
+            if (spot.Distance <= spot.HalfWidth)
             {
-                var fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_halfWidth - EdgeBlend, _halfWidth, distance));
-                height = floor - carve * fade;
+                var fade = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(spot.HalfWidth - EdgeBlend, spot.HalfWidth, spot.Distance));
+                height = spot.Floor - spot.Carve * fade;
+            }
+            else if (spot.Distance <= spot.Reach)
+            {
+                // Under a ledge: its mesh is what is seen and driven.
+                height = spot.Distance <= spot.HalfWidth + LedgeFront ? spot.Floor : SideFloor(spot) - StationBuilder.StationCarve;
             }
             else
             {
-                // The foot of the wall wanders in and out, so it is craggy instead of one smooth face.
-                var beyond = distance - _halfWidth;
-                var crag = (CourseNoise.Value(x * CragScale, z * CragScale, _seed + 53) - 0.5f) * 2f * CragDepth * Mathf.Clamp01(beyond / CragFadeIn);
-                var openness = _wall.Openness(x, z);
-                recess = _wall.Recess(x, z, openness);
-                var rise = _wall.Rise(x, z, beyond + crag - recess, openness);
-                var cliff = Mathf.Lerp(_layout.WallHeightMin, _layout.WallHeightMax, CourseNoise.Fbm(x * WallNoiseScale, z * WallNoiseScale, _seed));
-                var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 11) - 0.5f) * 2f * WallRoughness;
-                height = floor + Terrace(rise * cliff) + rough * rise;
+                var beyond = spot.Distance - spot.Reach;
+                var foot = SideFloor(spot);
+                height = foot;
+                if (open < 1f) height = Wall(x, z, beyond, foot, out recess);
+                if (open > 0f)
+                {
+                    height = Mathf.Lerp(height, _open.Height(x, z, beyond, foot), open);
+                    recess *= 1f - open;
+                }
             }
 
             var inCut = false;
@@ -129,19 +142,35 @@ namespace HaulHop.Course
                 inCut = true;
             }
 
-            var layers = Surface(x, z, distance - recess, height - floor, inCut);
-            var road = layers.x * Track(x, z, distance);
+            var overDrop = open >= CourseLayout.OpenFromShare && spot.Distance > spot.Reach;
+            var beside = spot.Distance - recess - spot.Edge.Ledge - spot.HalfWidth;
+            var layers = Surface(x, z, beside, height - spot.Floor, inCut, overDrop, overDrop && height <= _layout.BasinFloor + BasinDark);
+            var road = layers.x * Track(x, z, spot.Distance);
             return new TerrainSample(height, layers.x - road, layers.y, layers.z, layers.w, road);
         }
 
-        /// <summary>Layer weights (sand, light rock, mid rock, dark rock): sand on the road, rock in bands up the wall, dark in the cuts.</summary>
-        private Vector4 Surface(float x, float z, float distance, float above, bool inCut)
+        private float Wall(float x, float z, float beyond, float foot, out float recess)
         {
-            var deep = inCut && above < -DarkDepth;
-            var sand = deep ? 0f : 1f - Mathf.SmoothStep(0f, 1f, (distance - _halfWidth) / RoadEdgeSand);
+            // The foot of the wall wanders in and out, so it is craggy instead of one smooth face.
+            var crag = (CourseNoise.Value(x * CragScale, z * CragScale, _seed + 53) - 0.5f) * 2f * CragDepth * Mathf.Clamp01(beyond / CragFadeIn);
+            var openness = _wall.Openness(x, z);
+            recess = _wall.Recess(x, z, openness);
+            var rise = _wall.Rise(x, z, beyond + crag - recess, openness);
+            var cliff = Mathf.Lerp(_layout.WallHeightMin, _layout.WallHeightMax, CourseNoise.Fbm(x * WallNoiseScale, z * WallNoiseScale, _seed));
+            var rough = (CourseNoise.Fbm(x * DetailNoiseScale, z * DetailNoiseScale, _seed + 11) - 0.5f) * 2f * WallRoughness;
+            return foot + Terrace(rise * cliff) + rough * rise;
+        }
+
+        /// <summary>Layer weights (sand, light rock, mid rock, dark rock): sand on the road, rock in bands up the wall, dark in the cuts.</summary>
+        private Vector4 Surface(float x, float z, float beside, float above, bool inCut, bool overDrop, bool onBasin)
+        {
+            var deep = onBasin || (inCut && above < -DarkDepth);
+            var sand = deep ? 0f : 1f - Mathf.SmoothStep(0f, 1f, beside / RoadEdgeSand);
             var rock = 1f - sand;
             var dark = deep || CourseNoise.Fbm(x * 0.08f, z * 0.08f, _seed + 31) > DarkNoise ? 1f : 0f;
-            var lightBand = Mathf.FloorToInt(Mathf.Max(0f, above) / TerraceStep) % 2 == 0;
+            // Down a drop the bands count from the road downwards, as they count upwards on a wall.
+            var banded = overDrop ? Mathf.Abs(above) : Mathf.Max(0f, above);
+            var lightBand = Mathf.FloorToInt(banded / TerraceStep) % 2 == 0;
             var plain = rock * (1f - dark);
             return new Vector4(sand, lightBand ? plain : 0f, lightBand ? 0f : plain, rock * dark);
         }
@@ -160,30 +189,41 @@ namespace HaulHop.Course
             return (step + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1f - TerraceSoftness, 1f, frac))) * TerraceStep;
         }
 
-        /// <summary>Distance to the road's middle line, and the floor height and terrain carve at the nearest point of it.</summary>
-        private void Nearest(float x, float z, out float distance, out float floor, out float carve)
+        /// <summary>The nearest point of the road's middle line, and what the road is like there on this point's side.</summary>
+        internal RoadSpot Nearest(float x, float z)
         {
             var path = _layout.Path;
             var best = float.MaxValue;
-            floor = 0f;
-            carve = 0f;
+            var nearest = 0;
+            var share = 0f;
+            var right = true;
             for (var i = 0; i < path.Count - 1; i++)
             {
-                var a = path[i];
-                var b = path[i + 1];
-                var abx = b.Position.x - a.Position.x;
-                var abz = b.Position.z - a.Position.z;
+                var a = path[i].Position;
+                var b = path[i + 1].Position;
+                var abx = b.x - a.x;
+                var abz = b.z - a.z;
                 var length = abx * abx + abz * abz;
-                var t = length < 1e-6f ? 0f : Mathf.Clamp01(((x - a.Position.x) * abx + (z - a.Position.z) * abz) / length);
-                var dx = x - (a.Position.x + abx * t);
-                var dz = z - (a.Position.z + abz * t);
+                var t = length < 1e-6f ? 0f : Mathf.Clamp01(((x - a.x) * abx + (z - a.z) * abz) / length);
+                var dx = x - (a.x + abx * t);
+                var dz = z - (a.z + abz * t);
                 var squared = dx * dx + dz * dz;
                 if (squared >= best) continue;
                 best = squared;
-                floor = Mathf.Lerp(a.Position.y, b.Position.y, t);
-                carve = Mathf.Lerp(a.Carve, b.Carve, t);
+                nearest = i;
+                share = t;
+                right = dx * abz - dz * abx >= 0f;
             }
-            distance = Mathf.Sqrt(best);
+
+            var from = path[nearest];
+            var to = path[nearest + 1];
+            var near = right ? from.Right : from.Left;
+            var far = right ? to.Right : to.Left;
+            // A ledge is there along a whole piece of road or not at all.
+            var ledge = near.Ledge > 0f && far.Ledge > 0f ? Mathf.Lerp(near.Ledge, far.Ledge, share) : 0f;
+            return new RoadSpot(Mathf.Sqrt(best), Mathf.Lerp(from.Position.y, to.Position.y, share),
+                Mathf.Lerp(from.Carve, to.Carve, share), Mathf.Lerp(from.HalfWidth, to.HalfWidth, share),
+                new RoadEdge(ledge, Mathf.Lerp(near.Open, far.Open, share)));
         }
     }
 }

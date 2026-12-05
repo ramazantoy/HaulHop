@@ -19,15 +19,23 @@ namespace HaulHop.Course
         private const float BoundLift = 10f;
         private const float MinBoundLength = 0.5f;
 
+        /// <summary>A side this open (of 1) has no invisible wall: there the drop is the way down.</summary>
+        internal const float OpenFromShare = 0.5f;
+
         private readonly List<CoursePiece> _pieces = new List<CoursePiece>();
         private readonly List<CourseMarkerData> _markers = new List<CourseMarkerData>();
         private readonly List<CourseCut> _cuts = new List<CourseCut>();
         private readonly List<PathSample> _path = new List<PathSample>();
         private readonly List<StationFrame> _stations = new List<StationFrame>();
 
+        private readonly List<CourseRise> _rises = new List<CourseRise>();
+        private readonly CourseStrips _strips;
+
         private CourseLayout(CourseSpec spec)
         {
-            RoadHalfWidth = spec.RoadHalfWidth;
+            _strips = new CourseStrips(spec.LedgeHeight);
+            LedgeHeight = spec.LedgeHeight;
+            BasinFloor = spec.BasinFloor;
             WallHeightMin = spec.WallHeightMin;
             WallHeightMax = spec.WallHeightMax;
             Seed = spec.Seed;
@@ -38,7 +46,10 @@ namespace HaulHop.Course
         public IReadOnlyList<CourseCut> Cuts => _cuts;
         public IReadOnlyList<PathSample> Path => _path;
         public IReadOnlyList<StationFrame> Stations => _stations;
-        public float RoadHalfWidth { get; }
+        public IReadOnlyList<CourseRise> Rises => _rises;
+        public IReadOnlyList<CourseStrip> Strips => _strips.Strips;
+        public float LedgeHeight { get; }
+        public float BasinFloor { get; }
         public float WallHeightMin { get; }
         public float WallHeightMax { get; }
         public int Seed { get; }
@@ -54,15 +65,23 @@ namespace HaulHop.Course
             for (var i = 0; i < spec.Stations.Count; i++)
             {
                 var settings = spec.Stations[i];
-                if (i > 0) AddConnector(layout._path, ref position, ref yaw, settings.Connector);
+                var profile = settings.Profile;
+                if (i > 0) layout.AddConnector(spec, i, ref position, ref yaw);
 
-                var builder = new StationBuilder(i, position, yaw, spec.RoadHalfWidth);
+                var builder = new StationBuilder(i, position, yaw, profile.HalfWidth, profile.Edge(RoadSide.Left), profile.Edge(RoadSide.Right));
                 StationShapes.Build(settings, builder);
+                var first = layout._path.Count;
                 builder.AddPath(layout._path, settings.Length, PathStep);
+                // Where a connector's ledge ends against this station, the ledge reaches its first or last sample.
+                if (i > 0) layout.CarryLedge(first, settings.Connector.Profile);
+                if (i + 1 < spec.Stations.Count) layout.CarryLedge(layout._path.Count - 1, spec.Stations[i + 1].Connector.Profile);
+                for (var k = first; k < layout._path.Count; k++) layout._strips.Add(layout._path[k]);
+
                 layout._stations.Add(new StationFrame(i, settings.Kind, settings.NameKey, position, yaw, settings.Length));
                 layout._pieces.AddRange(builder.Pieces);
                 layout._markers.AddRange(builder.Markers);
                 layout._cuts.AddRange(builder.Cuts);
+                layout._rises.AddRange(builder.Rises);
                 (position, yaw) = builder.FrameAt(settings.Length);
             }
             layout.AddBounds();
@@ -70,10 +89,16 @@ namespace HaulHop.Course
             return layout;
         }
 
-        private static void AddConnector(List<PathSample> path, ref Vector3 position, ref float yaw, ConnectorSettings connector)
+        /// <summary>The road from the station before <paramref name="next"/> up to it; its ends are the stations' own samples.</summary>
+        private void AddConnector(CourseSpec spec, int next, ref Vector3 position, ref float yaw)
         {
+            var connector = spec.Stations[next].Connector;
+            var from = spec.Stations[next - 1].Profile;
+            var own = connector.Profile;
+            var to = spec.Stations[next].Profile;
             var count = Mathf.Max(1, Mathf.CeilToInt(connector.Length / PathStep));
             var step = connector.Length / count;
+            var blend = Mathf.Max(0.01f, Mathf.Min(spec.WidthBlend, connector.Length * 0.5f));
             var startYaw = yaw;
             var startY = position.y;
             for (var k = 1; k <= count; k++)
@@ -82,38 +107,75 @@ namespace HaulHop.Course
                 var heading = startYaw + connector.TurnDegrees * t;
                 position += Quaternion.Euler(0f, heading, 0f) * Vector3.forward * step;
                 position.y = startY + connector.Climb * t;
-                if (k < count) path.Add(new PathSample(position, heading, -1, 0f));
+                if (k == count) continue;
+
+                var along = k * step;
+                var entering = Mathf.SmoothStep(0f, 1f, along / blend);
+                var leaving = Mathf.SmoothStep(0f, 1f, (along - (connector.Length - blend)) / blend);
+                var halfWidth = Mathf.Lerp(Mathf.Lerp(from.HalfWidth, own.HalfWidth, entering), to.HalfWidth, leaving);
+                var sample = new PathSample(position, heading, -1, 0f, halfWidth,
+                    Blend(from, own, to, RoadSide.Left, entering, leaving), Blend(from, own, to, RoadSide.Right, entering, leaving));
+                _path.Add(sample);
+                _strips.Add(sample);
             }
             yaw = startYaw + connector.TurnDegrees;
         }
 
-        /// <summary>Invisible walls along both road edges, a few samples long each.</summary>
+        /// <summary>An open edge comes gradually; a ledge does not, it runs the whole length of its own stretch.</summary>
+        private static RoadEdge Blend(RoadProfile from, RoadProfile own, RoadProfile to, RoadSide side, float entering, float leaving)
+        {
+            var edge = own.Edge(side);
+            var open = Mathf.Lerp(Mathf.Lerp(from.Edge(side).Open, edge.Open, entering), to.Edge(side).Open, leaving);
+            return new RoadEdge(edge.Ledge, open);
+        }
+
+        private void CarryLedge(int index, RoadProfile neighbour)
+        {
+            var sample = _path[index];
+            _path[index] = sample.With(Carried(sample.Left, neighbour.Edge(RoadSide.Left)), Carried(sample.Right, neighbour.Edge(RoadSide.Right)));
+        }
+
+        private static RoadEdge Carried(RoadEdge own, RoadEdge neighbour) => new RoadEdge(Mathf.Max(own.Ledge, neighbour.Ledge), own.Open);
+
+        /// <summary>Invisible walls along the road's closed sides, a few samples long each; beyond the ledge where there is one.</summary>
         private void AddBounds()
         {
             for (var i = 0; i < _path.Count - 1; i += BoundSpan)
             {
+                var last = Mathf.Min(i + BoundSpan, _path.Count - 1);
                 var from = _path[i].Position;
-                var to = _path[Mathf.Min(i + BoundSpan, _path.Count - 1)].Position;
+                var to = _path[last].Position;
                 var along = new Vector3(to.x - from.x, 0f, to.z - from.z);
                 if (along.magnitude < MinBoundLength) continue;
 
                 var rotation = Quaternion.LookRotation(along.normalized);
                 var middle = (from + to) * 0.5f + Vector3.up * BoundLift;
                 var size = new Vector3(BoundThickness, BoundHeight, along.magnitude + BoundThickness);
-                foreach (var side in new[] { -1f, 1f })
-                {
-                    var center = middle + rotation * Vector3.right * (side * (RoadHalfWidth + BoundOffset));
-                    _pieces.Add(new CoursePiece(PieceKind.Bound, CourseSurface.RockDark, center, size, rotation, -1));
-                }
+                AddBound(RoadSide.Left, i, last, middle, size, rotation);
+                AddBound(RoadSide.Right, i, last, middle, size, rotation);
             }
         }
+
+        private void AddBound(RoadSide side, int first, int last, Vector3 middle, Vector3 size, Quaternion rotation)
+        {
+            if ((EdgeOf(_path[first], side).Open + EdgeOf(_path[last], side).Open) * 0.5f >= OpenFromShare) return;
+            var reach = 0f;
+            for (var i = first; i <= last; i++) reach = Mathf.Max(reach, _path[i].HalfWidth + EdgeOf(_path[i], side).Ledge);
+
+            var sign = side == RoadSide.Left ? -1f : 1f;
+            var center = middle + rotation * Vector3.right * (sign * (reach + BoundOffset));
+            _pieces.Add(new CoursePiece(PieceKind.Bound, CourseSurface.RockDark, center, size, rotation, -1));
+        }
+
+        private static RoadEdge EdgeOf(PathSample sample, RoadSide side) => side == RoadSide.Left ? sample.Left : sample.Right;
 
         private int ComputeHash()
         {
             unchecked
             {
                 var h = (int)2166136261;
-                h = Mix(h, RoadHalfWidth);
+                h = Mix(h, LedgeHeight);
+                h = Mix(h, BasinFloor);
                 h = Mix(h, WallHeightMin);
                 h = Mix(h, WallHeightMax);
                 h = (h ^ Seed) * 16777619;
@@ -144,6 +206,23 @@ namespace HaulHop.Course
                 {
                     h = Mix(h, sample.Position);
                     h = Mix(h, sample.Carve);
+                    h = Mix(h, sample.HalfWidth);
+                    h = Mix(Mix(h, sample.Left.Ledge), sample.Left.Open);
+                    h = Mix(Mix(h, sample.Right.Ledge), sample.Right.Open);
+                }
+                foreach (var strip in Strips)
+                {
+                    h = (h ^ (int)strip.Side) * 16777619;
+                    foreach (var point in strip.Points)
+                    {
+                        h = Mix(h, point.Road);
+                        h = Mix(Mix(Mix(h, point.Inner), point.Outer), point.Top);
+                    }
+                }
+                foreach (var rise in _rises)
+                {
+                    h = Mix(Mix(h, rise.Position), rise.Delta);
+                    h = (h ^ (int)rise.Climbers) * 16777619;
                 }
                 return h;
             }

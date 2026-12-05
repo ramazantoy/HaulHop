@@ -16,7 +16,15 @@ MonoBehaviour:
     width: 3.45
     height: 4.2
     length: 6.4
+    wheelRadius: 0.6
   _buggy:
     width: 2.45
     height: 2.1
     length: 3.5
+    wheelRadius: 0.45
+  _limits:
+    _maxGrade: 0.15
+    _stepPerWheelRadius: 0.9
+    _minRoadWidth: 10
+    _minLedgeWidth: 7
+    _minOpenDrop: 3

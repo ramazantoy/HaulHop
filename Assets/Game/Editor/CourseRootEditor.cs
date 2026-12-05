@@ -23,7 +23,7 @@ namespace HaulHop.Editor
             else if (root.IsStale) EditorGUILayout.HelpBox("The config has changed since the course was built.", MessageType.Warning);
             else EditorGUILayout.HelpBox("Up to date.", MessageType.Info);
 
-            foreach (var issue in CourseRules.Validate(root.Config.Spec, root.Vehicles.Truck, root.Vehicles.Buggy))
+            foreach (var issue in CourseRules.Validate(root.Config.Spec, root.Vehicles.Truck, root.Vehicles.Buggy, root.Vehicles.Limits))
             {
                 EditorGUILayout.HelpBox(issue.ToString(), MessageType.Warning);
             }

@@ -19,7 +19,11 @@ namespace HaulHop.Course
         [SerializeField, Tooltip("The road that leads into this station. Ignored for the first station.")]
         private ConnectorSettings _connector = new ConnectorSettings();
 
+        [SerializeField, Tooltip("Cross section of the station.")]
+        private RoadProfile _profile = new RoadProfile();
+
         public abstract StationKind Kind { get; }
+        public RoadProfile Profile => _profile;
         public string NameKey => _nameKey;
         public float Length => _length;
         public ConnectorSettings Connector => _connector;

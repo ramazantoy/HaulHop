@@ -12,6 +12,8 @@ namespace HaulHop.Course
         private const string STATIONS = "Stations";
         private const string BOUNDS = "Bounds";
         private const string MARKERS = "Markers";
+        private const string LEDGES = "Ledges";
+        private const string LEDGE = "Ledge";
         private const float PlateThickness = 0.06f;
         private const float PoleRadius = 0.12f;
         private const float PoleHeight = 4f;
@@ -31,6 +33,12 @@ namespace HaulHop.Course
             {
                 var parent = piece.Station < 0 ? bounds : stationGroups[piece.Station];
                 CreatePiece(parent, piece, root.Palette.Surface(piece.Surface));
+            }
+
+            if (layout.Strips.Count > 0)
+            {
+                var ledges = Group(root.transform, LEDGES);
+                foreach (var strip in layout.Strips) CreateLedge(ledges, strip, root.Palette);
             }
 
             var markers = Group(root.transform, MARKERS);
@@ -66,6 +74,24 @@ namespace HaulHop.Course
                 go.AddComponent<MeshRenderer>().sharedMaterial = material;
             }
             if (piece.HasCollider) go.AddComponent<BoxCollider>();
+        }
+
+        /// <summary>A ledge as one mesh that is both seen and driven: sand on top, rock on its faces.</summary>
+        private static void CreateLedge(Transform parent, CourseStrip strip, CoursePalette palette)
+        {
+            var shape = StripMesh.Build(strip);
+            var mesh = new Mesh { name = LEDGE, subMeshCount = 2 };
+            mesh.SetVertices(shape.Vertices);
+            mesh.SetTriangles(shape.Top, 0);
+            mesh.SetTriangles(shape.Faces, 1);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+
+            var go = new GameObject(LEDGE);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterials = new[] { palette.Surface(CourseSurface.Sand), palette.Surface(CourseSurface.RockMid) };
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
         }
 
         private static void CreateMarker(Transform parent, CourseMarkerData data, CoursePalette palette)

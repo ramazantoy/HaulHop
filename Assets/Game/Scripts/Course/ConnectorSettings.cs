@@ -16,14 +16,19 @@ namespace HaulHop.Course
         [SerializeField, Tooltip("Height gained along the connector (m; negative = descends).")]
         private float _climb;
 
+        [SerializeField, Tooltip("Cross section of the connector; it blends into the stations at both ends.")]
+        private RoadProfile _profile = new RoadProfile();
+
         public float Length => _length;
+        public RoadProfile Profile => _profile;
         public float TurnDegrees => _turnDegrees;
         public float Climb => _climb;
 
         public ConnectorSettings() { }
 
-        public ConnectorSettings(float length, float turnDegrees, float climb)
+        public ConnectorSettings(float length, float turnDegrees, float climb, RoadProfile profile = null)
         {
+            _profile = profile ?? new RoadProfile();
             _length = length;
             _turnDegrees = turnDegrees;
             _climb = climb;

@@ -136,7 +136,7 @@ namespace HaulHop.Tests.Course
             foreach (var bound in bounds)
             {
                 var nearest = layout.Path.Min(s => Vector2.Distance(new Vector2(s.Position.x, s.Position.z), new Vector2(bound.Center.x, bound.Center.z)));
-                Assert.That(nearest, Is.InRange(layout.RoadHalfWidth + 0.5f, layout.RoadHalfWidth + 3f));
+                Assert.That(nearest, Is.InRange(CourseTestHelper.HalfWidth + 0.5f, CourseTestHelper.HalfWidth + 3f));
                 Assert.That(bound.IsVisible, Is.False);
             }
         }

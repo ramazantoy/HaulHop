@@ -26,13 +26,18 @@ namespace HaulHop.Course
         private readonly float _yaw;
         private readonly Quaternion _rotation;
         private readonly float _halfWidth;
+        private readonly RoadEdge _left;
+        private readonly RoadEdge _right;
         private readonly List<CoursePiece> _pieces = new List<CoursePiece>();
         private readonly List<CourseMarkerData> _markers = new List<CourseMarkerData>();
         private readonly List<CourseCut> _cuts = new List<CourseCut>();
         private readonly List<Vector2> _rises = new List<Vector2>();
+        private readonly List<CourseRise> _declared = new List<CourseRise>();
 
-        internal StationBuilder(int station, Vector3 origin, float yaw, float roadHalfWidth)
+        internal StationBuilder(int station, Vector3 origin, float yaw, float roadHalfWidth, RoadEdge left = default, RoadEdge right = default)
         {
+            _left = left;
+            _right = right;
             _station = station;
             _origin = origin;
             _yaw = yaw;
@@ -44,6 +49,7 @@ namespace HaulHop.Course
         internal IReadOnlyList<CoursePiece> Pieces => _pieces;
         internal IReadOnlyList<CourseMarkerData> Markers => _markers;
         internal IReadOnlyList<CourseCut> Cuts => _cuts;
+        internal IReadOnlyList<CourseRise> Rises => _declared;
 
         internal Vector3 ToWorld(Vector3 local) => _origin + _rotation * local;
 
@@ -58,8 +64,12 @@ namespace HaulHop.Course
             return y;
         }
 
-        /// <summary>The floor steps by this much from this point on.</summary>
-        internal void Rise(float z, float delta) => _rises.Add(new Vector2(z, delta));
+        /// <summary>The floor steps by this much from this point on; say who is meant to drive up it.</summary>
+        internal void Rise(float z, float delta, Climbers climbers = Climbers.None)
+        {
+            _rises.Add(new Vector2(z, delta));
+            _declared.Add(new CourseRise(_station, ToWorld(new Vector3(0f, ElevationAt(z), z)), delta, climbers));
+        }
 
         /// <summary>A box in station space. A pitch tilts it around its own x axis (positive tips the far end down).</summary>
         internal void Box(PieceKind kind, CourseSurface surface, Vector3 center, Vector3 size, float pitch = 0f) =>
@@ -149,14 +159,15 @@ namespace HaulHop.Course
             {
                 var z = Mathf.Min(i * step, length);
                 var sample = Sample(z, step);
-                if (i == 0 || i == count) sample = new PathSample(sample.Position, sample.Yaw, sample.Station, SeamCarve + CarveNearRise(z, step));
+                if (i == 0 || i == count) sample = sample.With(SeamCarve + CarveNearRise(z, step));
                 path.Add(sample);
                 if (i < count) AddRiseSamples(path, z, Mathf.Min((i + 1) * step, length), step);
             }
         }
 
         private PathSample Sample(float z, float step) =>
-            new PathSample(ToWorld(new Vector3(0f, ElevationAt(z), z)), _yaw, _station, StationCarve + CarveNearRise(z, step));
+            new PathSample(ToWorld(new Vector3(0f, ElevationAt(z), z)), _yaw, _station, StationCarve + CarveNearRise(z, step),
+                _halfWidth, _left, _right);
 
         /// <summary>The floor of the lower side of a step needs the terrain deeper, or the coarse terrain grid pokes through it.</summary>
         private float CarveNearRise(float z, float step)

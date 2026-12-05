@@ -45,7 +45,8 @@ namespace HaulHop.Course
                 {
                     var t = (next - travelled) / length;
                     var right = Quaternion.Euler(0f, path[i].Yaw, 0f) * Vector3.right;
-                    var offset = layout.RoadHalfWidth + Mathf.Lerp(rule.OffsetMin, rule.OffsetMax, Next(random));
+                    var ledge = side < 0f ? path[i].Left.Ledge : path[i].Right.Ledge;
+                    var offset = path[i].HalfWidth + ledge + Mathf.Lerp(rule.OffsetMin, rule.OffsetMax, Next(random));
                     var small = Next(random);
                     var size = Mathf.Lerp(rule.SizeMin, rule.SizeMax, small * small);
                     var point = from + along * t + right * (side * offset);
@@ -56,7 +57,7 @@ namespace HaulHop.Course
 
                     if (!Fits(layout, field, rule, point.x, point.z, size)) continue;
                     var ground = Ground(field, point.x, point.z, size);
-                    if (rule.MaxClimb > 0f && ground - field.RoadFloor(point.x, point.z) > rule.MaxClimb) continue;
+                    if (rule.MaxClimb > 0f && ground - field.SideFloor(point.x, point.z) > rule.MaxClimb) continue;
                     var position = new Vector3(point.x, ground - rule.Sink * size, point.z);
                     into.Add(new DecorPlacement(index, variant, position, rotation, size));
                 }
@@ -67,7 +68,9 @@ namespace HaulHop.Course
         private static bool Fits(CourseLayout layout, CanyonHeightField field, DecorRule rule, float x, float z, float size)
         {
             var radius = size * 0.5f;
-            if (field.DistanceToRoad(x, z) - radius < layout.RoadHalfWidth - rule.Intrusion) return false;
+            var spot = field.Nearest(x, z);
+            if (spot.Edge.Open >= CourseLayout.OpenFromShare) return false;
+            if (spot.Distance - radius < spot.Reach - rule.Intrusion) return false;
             foreach (var marker in layout.Markers)
             {
                 var keep = Mathf.Max(marker.Radius, Mathf.Max(marker.Size.x, marker.Size.z) * 0.5f) + radius;

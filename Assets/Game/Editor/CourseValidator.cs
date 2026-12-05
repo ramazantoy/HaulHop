@@ -21,7 +21,7 @@ namespace HaulHop.Editor
             if (course.Config == null || course.Vehicles == null) return;
             if (!course.IsBuilt) report.Error($"{location}: the course was never built. Press Rebuild on the Course object.", course);
             else if (course.IsStale) report.Error($"{location}: the course config has changed since it was built. Press Rebuild on the Course object.", course);
-            foreach (var issue in CourseRules.Validate(course.Config.Spec, course.Vehicles.Truck, course.Vehicles.Buggy))
+            foreach (var issue in CourseRules.Validate(course.Config.Spec, course.Vehicles.Truck, course.Vehicles.Buggy, course.Vehicles.Limits))
             {
                 report.Error($"{location}: {issue}", course);
             }

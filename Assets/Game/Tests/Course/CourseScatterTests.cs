@@ -30,7 +30,7 @@ namespace HaulHop.Tests.Course
             Assert.That(placements, Is.Not.Empty);
             foreach (var placement in placements)
             {
-                var reach = _layout.RoadHalfWidth - (_field.DistanceToRoad(placement.Position.x, placement.Position.z) - placement.Size * 0.5f);
+                var reach = CourseTestHelper.HalfWidth - (_field.DistanceToRoad(placement.Position.x, placement.Position.z) - placement.Size * 0.5f);
                 Assert.That(reach, Is.LessThanOrEqualTo(rule.Intrusion + 0.001f));
             }
         }
@@ -129,6 +129,38 @@ namespace HaulHop.Tests.Course
                 new Vector2(sample.Position.x, sample.Position.z)) < 30f).ToArray();
             Assert.That(near.Any(p => Vector3.Dot(p.Position - sample.Position, right) > 0f), Is.True);
             Assert.That(near.Any(p => Vector3.Dot(p.Position - sample.Position, right) < 0f), Is.True);
+        }
+
+        /// <summary>Sideways positions (right positive) of what is strewn beside the middle of a 100 m connector.</summary>
+        private static float[] BesideAConnector(RoadProfile profile, DecorRule rule)
+        {
+            var layout = CourseLayout.Compute(CourseTestHelper.WithConnector(profile));
+            var samples = CourseTestHelper.Connector(layout);
+            var middle = samples[samples.Length / 2];
+            var back = Quaternion.Inverse(Quaternion.Euler(0f, middle.Yaw, 0f));
+            return CourseScatter.Compute(layout, new CanyonHeightField(layout), new[] { rule }, 1)
+                .Select(p => (local: back * (p.Position - middle.Position), p.Size))
+                .Where(p => Mathf.Abs(p.local.z) < 20f && Mathf.Abs(p.local.x) < 40f)
+                .Select(p => p.local.x - Mathf.Sign(p.local.x) * p.Size * 0.5f)
+                .ToArray();
+        }
+
+        [Test]
+        public void AnOpenSideIsLeftBare()
+        {
+            var sides = BesideAConnector(new RoadProfile(26f, RoadSide.Right), Boulders);
+            Assert.That(sides, Is.Not.Empty);
+            Assert.That(sides, Is.All.LessThan(0f));
+        }
+
+        [Test]
+        public void BesideALedgeTheDecorationStandsBeyondIt()
+        {
+            var rule = new DecorRule(2f, 0.5f, 3f, 1f, 2f, 0f, 0f, false, 2f);
+            var sides = BesideAConnector(new RoadProfile(26f, ledgeSide: RoadSide.Left), rule);
+            var left = sides.Where(x => x < 0f).ToArray();
+            Assert.That(left, Is.Not.Empty, "the climb limit counts from the ledge's top");
+            Assert.That(left, Is.All.LessThanOrEqualTo(-21f + 0.001f));
         }
 
         [Test]

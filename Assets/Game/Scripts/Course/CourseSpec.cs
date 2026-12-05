@@ -5,14 +5,20 @@ using UnityEngine;
 namespace HaulHop.Course
 {
     /// <summary>
-    /// Everything that defines the course: the road, the canyon walls and the stations in order. Add, remove or reorder
+    /// Everything that defines the course: the canyon, the ledges and the stations in order, each with its road. Add, remove or reorder
     /// stations here; the layout follows.
     /// </summary>
     [Serializable]
     public sealed class CourseSpec
     {
-        [SerializeField, Range(8f, 24f), Tooltip("Half the width of the road (m).")]
-        private float _roadHalfWidth = 13f;
+        [SerializeField, Min(1f), Tooltip("Distance over which a connector's road takes the width and edges of the station beside it (m).")]
+        private float _widthBlend = 20f;
+
+        [SerializeField, Range(0.1f, 15f), Tooltip("Height of every ledge above the road beside it (m).")]
+        private float _ledgeHeight = 5f;
+
+        [SerializeField, Tooltip("World height of the basin floor below the open edges (m).")]
+        private float _basinFloor = -15f;
 
         [SerializeField, Min(2f), Tooltip("Lowest the canyon wall rises above the road (m).")]
         private float _wallHeightMin = 14f;
@@ -26,7 +32,9 @@ namespace HaulHop.Course
         [SerializeReference]
         private List<StationSettings> _stations = new List<StationSettings>();
 
-        public float RoadHalfWidth => _roadHalfWidth;
+        public float WidthBlend => _widthBlend;
+        public float LedgeHeight => _ledgeHeight;
+        public float BasinFloor => _basinFloor;
         public float WallHeightMin => _wallHeightMin;
         public float WallHeightMax => _wallHeightMax;
         public int Seed => _seed;
