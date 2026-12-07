@@ -29,7 +29,8 @@ namespace HaulHop.Network
         /// <summary>From sending a command to hearing that the host has it.</summary>
         public LatencyProbe Probe { get; } = new LatencyProbe();
 
-        public bool Connected => NetworkClient.ready && _room.isClient;
+        // The room's identity is only set once the host's spawn message has opened the scene object.
+        public bool Connected => NetworkClient.ready && _room.netIdentity != null && _room.isClient;
 
         public void Tick()
         {
