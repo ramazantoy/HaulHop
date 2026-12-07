@@ -32,4 +32,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M4c | Araç modelleri: Vinç Kamyon ve Buggy (Meshy), ayrı teker ve vinç parçaları, prefab'lar, `VehicleSizes` modellerden (`Game.Vehicles.md` "Model") | 2026-12-05 |
 | M5 | Çalışan vinç ve mıknatıs: tabla, kol, halat, yük eklemde, kendi halat görseli, renkli bırakma halkası (`Game.Crane.md`) | 2026-12-05 |
 | M6 | Mirror denemesi: `NetLab` sahnesi, sunucu yetkili iki oyuncu, asılı buggy client'ta (`Game.Network.md`) | client doğrulaması bekliyor |
-| M7 | Steam lobisi + kendi Steam transport'u: Co-op menüsü, lobi (hazır, davet, katıl), NetLab'e host/client, Esc ile çıkış (`Game.Network.md`, `Game.UI.md`) | kod hazır; Steam'li iki kişilik deneme bekliyor |
+| M7 | Steam lobisi + kendi Steam transport'u: Co-op menüsü, lobi (hazır, davet, katıl), NetLab'e host/client, Esc ile çıkış (`Game.Network.md`, `Game.UI.md`) | bitti (Steam'li iki kişilik deneme çalıştı); bağlanırken yükleme ekranı ve ölçümler açık |

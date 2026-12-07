@@ -50,10 +50,22 @@ sürülebilir. Son söz kullanıcının sürüşü.
 
 Doğrulama (Editor, 2026-12-07): Menü → Co-op → lobi → Başlat → NetLab host (KCP), `Leave` ile Menü'ye dönüş ve ikinci tur; her turda sunucu kapanıyor, 0 hata. Esc tuşu Editor'da CLI ile sürülemedi (sanal tuş oyuna ulaşmıyor): `NetSession.Leave` reflection ile çağrıldı.
 
+## Steam'li iki kişilik deneme (2026-12-07, arkadaşla, Spacewar 480)
+- Çalıştı: arkadaş host, kullanıcı client; lobi, katılma, Fizzy bağlantısı, sürüş. İlk iki build'de client boş sahne gördü:
+  **Mirror hazır bir bağlantının sahne nesnelerini yalnız `conn.identity != null` ise gönderiyor** (`SetClientReady`);
+  NetLab oyuncu spawn etmediği için host'ta `server ready ... observing 0 objects` yazdı, client'ta `NetRoom.netIdentity`
+  hiç dolmadı (`isClient` NRE). Çözüm: her bağlantıya boş `NetPlayer` prefab'ı (`NetLabNetworkManager.playerPrefab`,
+  `autoCreatePlayer`). `identity` setter'ı internal, ownership vermek ayrılışta nesneyi yok eder: oyuncu prefab'ı tek temiz yol.
+- Host log'unda "Disconnected by server" client tarafında host'un kendi çıkışıdır (sunucu atmaz).
+- Sürekli log: `Net: server connect/ready`, `client connected`, taşıma hataları (`NetLabNetworkManager`).
+- Kalan cila: sahne açıldıktan P2P yol kurulana (`FindingRoute`) ve spawn gelene kadar client 2-3 sn boş sahne görüyor;
+  bağlanırken yükleme ekranı/"bağlanıyor" gösterilmeli. HUD geçici debug metni, Esc'in build'de denenmesi, RTT/titreşim ölçümü
+  (MPPM Adım 0) hâlâ açık.
+
 ## Açık
-- Client doğrulaması ve ölçümler.
+- Client ölçümleri (RTT, girdi → ekran, yük titremesi) sayısal olarak alınmadı; ölçüt yukarıda.
 - Steam: doğrudan açılan exe'de overlay yok, davet overlay'e dayanmamalı: oyun içi arkadaş listesi + `InviteUserToLobby`,
   rich presence ile katılma. Davet edilen oyunu önce kendisi açmalı (480 ile; denenmedi).
 - ~~FizzySteamworks lisansı~~ MIT, kullanılıyor (yukarıda). Steam üzerinden gerçek bağlantı iki hesapla denenmedi.
-- Steam'li iki kişilik deneme (davet, hazır, başlat, sürüş, host çıkınca menü) arkadaşla yapılır; sonuç buraya yazılır.
+- ~~Steam'li iki kişilik deneme~~ yapıldı (yukarıda); davet overlay'siz akışı ve host çıkınca menüye dönüş işledi.
 - ~~NetLab'de menüye dönüş~~ Esc ile var. Duraklatma menüsü yok.
