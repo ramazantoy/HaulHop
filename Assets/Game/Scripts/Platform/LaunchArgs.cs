@@ -1,6 +1,6 @@
 using System;
 
-namespace HaulHop.Network
+namespace HaulHop.Platform
 {
     /// <summary>Reads the command line Steam starts the game with when the player accepts an invite from the friends list.</summary>
     public static class LaunchArgs

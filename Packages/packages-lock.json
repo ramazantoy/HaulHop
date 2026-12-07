@@ -34,6 +34,12 @@
       "source": "embedded",
       "dependencies": {}
     },
+    "com.mirror.steamworks.net": {
+      "version": "file:com.mirror.steamworks.net",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.rlabrecque.steamworks.net": {
       "version": "https://github.com/rlabrecque/Steamworks.NET.git?path=/com.rlabrecque.steamworks.net#2025.162.1",
       "depth": 0,

@@ -12,7 +12,9 @@ using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using VContainer;
 using VContainer.Unity;
+using HaulHop.Lobby;
 using HaulHop.Loading;
+using HaulHop.Network;
 using HaulHop.Platform;
 #if STORE_STEAM
 using AF.Platform.Steam;
@@ -52,17 +54,24 @@ namespace HaulHop
             builder.UsePlatform(messagePipe, platform, new SteamPlatform(new SteamOptions { AppId = SteamPlatform.SpacewarAppId }));
             builder.RegisterEntryPoint<SteamPlayerProfile>().As<IPlayerProfile>();
             builder.RegisterEntryPoint<SteamInputRawPadSuppressor>();
+            builder.RegisterEntryPoint<SteamLobby>().As<ILobby>();
 #elif STORE_EPIC
             // Its identity is in the EOS plugin's configuration (Tools > EOS Plugin > EOS Configuration).
             builder.UsePlatform(messagePipe, platform, new EpicPlatform());
             builder.Register<LocalPlayerProfile>(Lifetime.Singleton).As<IPlayerProfile>(); // Epic's own profile is milestone E1.
+            builder.Register<LocalLobby>(Lifetime.Singleton).As<ILobby>();
 #else
             builder.UsePlatform(messagePipe, platform);
             builder.Register<LocalPlayerProfile>(Lifetime.Singleton).As<IPlayerProfile>();
+            builder.Register<LocalLobby>(Lifetime.Singleton).As<ILobby>();
 #endif
             builder.RegisterMessageBroker<PlayerProfileChanged>(messagePipe);
+            builder.RegisterMessageBroker<LobbyChanged>(messagePipe);
+            // What the lobby asks the network scene to do; read once by the session there.
+            builder.Register<NetLaunch>(Lifetime.Singleton);
             // Its boot step loads the global and device data; the settings are applied as they load.
-            builder.UseSave();
+            // The game keeps no slots (only global and device data): without this every start of gameplay logs a slot error.
+            builder.UseSave(new SaveOptions { UsesSlots = false });
             builder.UseInput(_inputActions, messagePipe, InputModes.CreateOptions());
             builder.UseAudio(_audioMixer, messagePipe, AudioChannels.CreateOptions());
             // After UseSave: its boot step applies the saved language and waits for its tables.

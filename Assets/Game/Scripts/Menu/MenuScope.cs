@@ -46,6 +46,8 @@ namespace HaulHop.Menu
             builder.RegisterEntryPoint<MenuSoundsPresenter>();
             builder.RegisterEntryPoint<SettingsPresenter>().AsSelf();
             builder.RegisterEntryPoint<CreditsPresenter>().WithParameter(_credits).AsSelf();
+            builder.RegisterEntryPoint<FriendsPanel>().AsSelf();
+            builder.RegisterEntryPoint<LobbyPanel>().AsSelf();
             builder.RegisterEntryPoint<MenuPresenter>();
         }
     }

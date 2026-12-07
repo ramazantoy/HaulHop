@@ -24,6 +24,7 @@ namespace HaulHop.Network
         private readonly NetLabDrive _drive;
         private readonly NetClientDrive _client;
         private readonly NetRig _rig;
+        private readonly NetRoom _room;
         private readonly LatencySimulation _latency;
         private readonly IGameClock _clock;
         private readonly HangSteadiness _steadiness = new HangSteadiness(ShakeWindow);
@@ -33,13 +34,14 @@ namespace HaulHop.Network
         private bool _holding;
 
         public NetLabHud(UIDocument document, NetSession session, NetLabDrive drive, NetClientDrive client, NetRig rig,
-            LatencySimulation latency, IGameClock clock)
+            NetRoom room, LatencySimulation latency, IGameClock clock)
         {
             _document = document;
             _session = session;
             _drive = drive;
             _client = client;
             _rig = rig;
+            _room = room;
             _latency = latency;
             _clock = clock;
         }
@@ -82,8 +84,10 @@ namespace HaulHop.Network
                 if (_client.Probe.HasSample)
                     _text.AppendFormat("input to screen {0:0} ms\n", _client.Probe.Seconds * 1000.0 + buffer);
             }
+            if (_session.Hosting && _room.Seating.Client == Seat.None) _text.Append("waiting for a friend...\n");
             if (_holding) _text.AppendFormat("load shake {0:0.0} mm (worst frame step)\n", _steadiness.Worst * 1000f);
             _text.Append(_session.Hosting ? "\nTab trade seats   Backspace reset" : "\nBackspace reset");
+            _text.Append("   Esc leave");
             _label.text = _text.ToString();
         }
     }

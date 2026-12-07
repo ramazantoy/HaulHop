@@ -1,7 +1,7 @@
-using HaulHop.Network;
+using HaulHop.Platform;
 using NUnit.Framework;
 
-namespace HaulHop.Tests.Network
+namespace HaulHop.Tests.Platform
 {
     public sealed class LaunchArgsTests
     {

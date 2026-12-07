@@ -11,7 +11,7 @@ using VContainer.Unity;
 namespace HaulHop.Menu
 {
     /// <summary>
-    /// The main menu: Play, Settings, Credits and Quit, the player's store name and picture in the corner and the version. The
+    /// The main menu: Play, Co-op, Settings, Credits and Quit, the player's store name and picture in the corner and the version. The
     /// screens it opens (settings, credits) and the quit confirmation are panels on the <see cref="UiStack"/>; this is the bottom one.
     /// </summary>
     internal sealed class MenuPresenter : IStartable, IDisposable
@@ -24,6 +24,7 @@ namespace HaulHop.Menu
         private readonly IPlayerProfile _profile;
         private readonly SettingsPresenter _settings;
         private readonly CreditsPresenter _credits;
+        private readonly LobbyPanel _lobby;
         private readonly UiStack _stack;
         private readonly IDisposable _profileSubscription;
 
@@ -32,6 +33,7 @@ namespace HaulHop.Menu
         private QuitPromptPanel _quitPrompt;
         private VisualElement _mainButtons;
         private Button _play;
+        private Button _coop;
         private Button _settingsButton;
         private Button _creditsButton;
         private Button _quit;
@@ -39,19 +41,18 @@ namespace HaulHop.Menu
         private Button _quitNo;
         private VisualElement _profileBadge;
         private Label _profileName;
-        private Image _profileAvatar;
-        private Texture2D _avatarTexture;
-        private PlayerAvatar _shownAvatar;
+        private AvatarView _avatar;
         private bool _loading;
 
         public MenuPresenter(UIDocument document, ISceneLoader scenes, IPlayerProfile profile, SettingsPresenter settings,
-            CreditsPresenter credits, UiStack stack, ISubscriber<PlayerProfileChanged> profileChanged)
+            CreditsPresenter credits, LobbyPanel lobby, UiStack stack, ISubscriber<PlayerProfileChanged> profileChanged)
         {
             _document = document;
             _scenes = scenes;
             _profile = profile;
             _settings = settings;
             _credits = credits;
+            _lobby = lobby;
             _stack = stack;
             _profileSubscription = profileChanged.Subscribe(_ => ShowProfile());
         }
@@ -61,6 +62,7 @@ namespace HaulHop.Menu
             _root = _document.rootVisualElement;
             _mainButtons = _root.Require<VisualElement>(MenuElements.MAIN_BUTTONS);
             _play = _root.Require<Button>(MenuElements.PLAY_BUTTON);
+            _coop = _root.Require<Button>(MenuElements.COOP_BUTTON);
             _settingsButton = _root.Require<Button>(MenuElements.SETTINGS_BUTTON);
             _creditsButton = _root.Require<Button>(MenuElements.CREDITS_BUTTON);
             _quit = _root.Require<Button>(MenuElements.QUIT_BUTTON);
@@ -70,10 +72,11 @@ namespace HaulHop.Menu
             _main = new MainMenuPanel(_root.Require<VisualElement>(MenuElements.MAIN_SCREEN), _mainButtons, _play, _stack, _quitPrompt);
             _profileBadge = _root.Require<VisualElement>(MenuElements.PROFILE);
             _profileName = _root.Require<Label>(MenuElements.PROFILE_NAME);
-            _profileAvatar = _root.Require<Image>(MenuElements.PROFILE_AVATAR);
+            _avatar = new AvatarView(_root.Require<Image>(MenuElements.PROFILE_AVATAR));
             _root.Require<Label>(MenuElements.VERSION).text = $"v{Application.version}";
 
             _play.clicked += OnPlay;
+            _coop.clicked += OnCoop;
             _settingsButton.clicked += OnSettings;
             _creditsButton.clicked += OnCredits;
             _quit.clicked += OpenQuitPrompt;
@@ -88,10 +91,11 @@ namespace HaulHop.Menu
         public void Dispose()
         {
             _profileSubscription.Dispose();
-            DestroyAvatarTexture();
+            _avatar?.Dispose();
             if (_root == null)
                 return;
             _play.clicked -= OnPlay;
+            _coop.clicked -= OnCoop;
             _settingsButton.clicked -= OnSettings;
             _creditsButton.clicked -= OnCredits;
             _quit.clicked -= OpenQuitPrompt;
@@ -111,26 +115,8 @@ namespace HaulHop.Menu
 
         private void ShowAvatar(PlayerAvatar avatar)
         {
-            _profileBadge.EnableInClassList(PROFILE_NO_AVATAR, avatar == null);
-            if (ReferenceEquals(avatar, _shownAvatar))
-                return;
-            _shownAvatar = avatar;
-            DestroyAvatarTexture();
-            if (avatar == null)
-                return;
-            _avatarTexture = new Texture2D(avatar.Width, avatar.Height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            _avatarTexture.LoadRawTextureData(avatar.ToBottomUp());
-            _avatarTexture.Apply();
-            _profileAvatar.image = _avatarTexture;
-        }
-
-        private void DestroyAvatarTexture()
-        {
-            if (_profileAvatar != null)
-                _profileAvatar.image = null;
-            if (_avatarTexture != null)
-                UnityEngine.Object.Destroy(_avatarTexture);
-            _avatarTexture = null;
+            _avatar.Show(avatar);
+            _profileBadge.EnableInClassList(PROFILE_NO_AVATAR, !_avatar.HasAvatar);
         }
 
         private void OnPlay()
@@ -143,6 +129,8 @@ namespace HaulHop.Menu
             // This scene is replaced; nothing here is touched after the load.
             _scenes.Load<PlayingState>(Scenes.Gameplay).Forget();
         }
+
+        private void OnCoop() => _stack.Push(_lobby);
 
         private void OnSettings() => _stack.Push(_settings);
 

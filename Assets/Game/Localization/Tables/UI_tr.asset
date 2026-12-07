@@ -150,6 +150,91 @@ MonoBehaviour:
     m_Localized: "Varsay\u0131lanlar"
     m_Metadata:
       m_Items: []
+  - m_Id: 13069090396319744
+    m_Localized: Birlikte Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845696
+    m_Localized: Birlikte Oyna
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845697
+    m_Localized: "Arkada\u015F davet et"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845698
+    m_Localized: "Ayr\u0131l"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845699
+    m_Localized: "Ba\u015Flat"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845700
+    m_Localized: "Haz\u0131r\u0131m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845701
+    m_Localized: "Haz\u0131r de\u011Filim"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040000
+    m_Localized: Ev sahibi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040001
+    m_Localized: "Haz\u0131r"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040002
+    m_Localized: "Haz\u0131r de\u011Fil"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040003
+    m_Localized: "Bir arkada\u015F bekleniyor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040004
+    m_Localized: "Steam \xE7al\u0131\u015Fm\u0131yor. Oyunu yine de bu bilgisayarda
+      ba\u015Flatabilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040005
+    m_Localized: "Ba\u011Flan\u0131yor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040006
+    m_Localized: "Ev sahibinin ba\u015Flatmas\u0131 bekleniyor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040007
+    m_Localized: "Arkada\u015F\u0131n\u0131n haz\u0131r olmas\u0131 bekleniyor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040008
+    m_Localized: "Oyuna kat\u0131l\u0131n\u0131yor..."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040009
+    m_Localized: "\xC7evrimi\xE7i arkada\u015Flar"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040010
+    m_Localized: "\xC7evrimi\xE7i arkada\u015F yok."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040011
+    m_Localized: Davet et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040012
+    m_Localized: Davet edildi
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040013
+    m_Localized: "Kat\u0131l"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

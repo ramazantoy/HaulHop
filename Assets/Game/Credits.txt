@@ -24,6 +24,7 @@ Json.NET by James Newton-King, MIT License (Unity's package, Unity Companion Lic
 Mirror (modified: parts left out), MIT License.
 Copyright (c) 2015 Unity Technologies; (c) 2019 Mischa, Paul, Chris, Robin, Stephen and Contributors.
 kcp2k, MIT License. Copyright (c) 2016 limpo1989; (c) 2020 Paul Pacheco, Lymdun, vis2k.
+FizzySteamworks (modified: built only with the Steam store), MIT License. Copyright (c) 2018 Fizz Cube Ltd.
 Mono.Cecil (as shipped with Mirror), MIT License.
 Copyright (c) 2008-2015 Jb Evain; (c) 2008-2011 Novell, Inc.; vis2k.
 

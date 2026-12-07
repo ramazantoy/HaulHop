@@ -17,9 +17,6 @@ namespace HaulHop.Steam
     /// </summary>
     public sealed class SteamPlayerProfile : IPlayerProfile, IAsyncStartable, IDisposable
     {
-        private const int NoImage = 0;
-        private const int ImagePending = -1;
-
         private readonly IAppBoot _boot;
         private readonly IPublisher<PlayerProfileChanged> _changed;
         private Callback<PersonaStateChange_t> _personaChanged;
@@ -95,25 +92,13 @@ namespace HaulHop.Steam
         private void Refresh(bool readName)
         {
             var name = readName ? SteamFriends.GetPersonaName() ?? string.Empty : DisplayName;
-            var avatar = ReadAvatar();
+            var avatar = SteamAvatars.Read(_steamId);
             var changed = name != DisplayName || avatar != null;
             DisplayName = name;
             if (avatar != null)
                 Avatar = avatar;
             if (changed)
                 _changed.Publish(new PlayerProfileChanged(name));
-        }
-
-        /// <summary>The avatar Steam has now, or null when it has none or has not loaded it yet (the callback comes back here).</summary>
-        private PlayerAvatar ReadAvatar()
-        {
-            var image = SteamFriends.GetLargeFriendAvatar(_steamId);
-            if (image == NoImage || image == ImagePending)
-                return null;
-            if (!SteamUtils.GetImageSize(image, out var width, out var height) || width == 0 || height == 0)
-                return null;
-            var rgba = new byte[width * height * 4];
-            return SteamUtils.GetImageRGBA(image, rgba, rgba.Length) ? new PlayerAvatar((int)width, (int)height, rgba) : null;
         }
     }
 }

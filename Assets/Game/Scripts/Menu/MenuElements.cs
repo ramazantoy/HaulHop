@@ -6,6 +6,7 @@ namespace HaulHop.Menu
         public const string MAIN_SCREEN = "mainScreen";
         public const string MAIN_BUTTONS = "mainButtons";
         public const string PLAY_BUTTON = "playButton";
+        public const string COOP_BUTTON = "coopButton";
         public const string SETTINGS_BUTTON = "settingsButton";
         public const string CREDITS_BUTTON = "creditsButton";
         public const string QUIT_BUTTON = "quitButton";
@@ -39,6 +40,22 @@ namespace HaulHop.Menu
         public const string CREDITS_SCROLL = "creditsScroll";
         public const string CREDITS_TEXT = "creditsText";
         public const string CREDITS_BACK_BUTTON = "creditsBackButton";
+
+        public const string LOBBY_SCREEN = "lobbyScreen";
+        public const string LOBBY_HOST_CARD = "lobbyHostCard";
+        public const string LOBBY_GUEST_CARD = "lobbyGuestCard";
+        public const string LOBBY_CARD_AVATAR = "lobbyCardAvatar";
+        public const string LOBBY_CARD_NAME = "lobbyCardName";
+        public const string LOBBY_CARD_BADGE = "lobbyCardBadge";
+        public const string LOBBY_STATUS = "lobbyStatus";
+        public const string LOBBY_PRIMARY_BUTTON = "lobbyPrimaryButton";
+        public const string LOBBY_INVITE_BUTTON = "lobbyInviteButton";
+        public const string LOBBY_LEAVE_BUTTON = "lobbyLeaveButton";
+
+        public const string FRIENDS_PROMPT = "friendsPrompt";
+        public const string FRIENDS_LIST = "friendsList";
+        public const string FRIENDS_EMPTY = "friendsEmpty";
+        public const string FRIENDS_CLOSE_BUTTON = "friendsCloseButton";
 
         public const string QUIT_PROMPT = "quitPrompt";
         public const string QUIT_YES_BUTTON = "quitYesButton";

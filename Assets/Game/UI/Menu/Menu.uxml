@@ -8,6 +8,7 @@
             </ui:VisualElement>
             <ui:VisualElement name="mainButtons" class="menu-buttons">
                 <ui:Button name="playButton" class="menu-button brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.play" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--play" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="coopButton" class="menu-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.coop" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--play" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="settingsButton" class="menu-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.settings" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--settings" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="creditsButton" class="menu-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.credits" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--credits" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="quitButton" class="menu-button brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.quit" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--quit" picking-mode="Ignore" /></ui:Button>
@@ -54,6 +55,39 @@
                 </ui:ScrollView>
                 <ui:VisualElement class="panel__footer">
                     <ui:Button name="creditsBackButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="common.back" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="lobbyScreen" class="screen screen--hidden screen--gone">
+            <ui:VisualElement class="panel">
+                <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.title" /></Bindings></ui:Label>
+                <ui:VisualElement class="lobby-cards">
+                    <ui:VisualElement name="lobbyHostCard" class="lobby-card lobby-card--empty">
+                        <ui:Image name="lobbyCardAvatar" class="lobby-card__avatar" />
+                        <ui:Label name="lobbyCardName" class="lobby-card__name" />
+                        <ui:Label name="lobbyCardBadge" class="lobby-card__badge" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="lobbyGuestCard" class="lobby-card lobby-card--empty">
+                        <ui:Image name="lobbyCardAvatar" class="lobby-card__avatar" />
+                        <ui:Label name="lobbyCardName" class="lobby-card__name" />
+                        <ui:Label name="lobbyCardBadge" class="lobby-card__badge" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="lobbyStatus" class="lobby-status" />
+                <ui:VisualElement class="panel__footer">
+                    <ui:Button name="lobbyPrimaryButton" class="unity-button brush-a" />
+                    <ui:Button name="lobbyInviteButton" class="unity-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.invite" /></Bindings></ui:Button>
+                    <ui:Button name="lobbyLeaveButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.leave" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="friendsPrompt" class="screen quit-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="quit-prompt__box friends-box">
+                <ui:Label class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="friends.title" /></Bindings></ui:Label>
+                <ui:ScrollView name="friendsList" class="friends-list" />
+                <ui:Label name="friendsEmpty" class="friends-empty friends-empty--hidden"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="friends.empty" /></Bindings></ui:Label>
+                <ui:VisualElement class="quit-prompt__buttons">
+                    <ui:Button name="friendsCloseButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="common.back" /></Bindings></ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>

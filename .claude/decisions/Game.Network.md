@@ -37,10 +37,23 @@ girmiyor (mıknatıs havada donuk, eklem kuvveti 0; hata yok). `TruckCrane.Start
 Asılı yükün kare adımı < 1 cm, gözle titreme yok; "girdi → ekranda" 60 ms RTT'de (her yöne 30) ≤ ~150 ms, 120 ms RTT'de
 sürülebilir. Son söz kullanıcının sürüşü.
 
+## Steam lobisi ve transport (M7, 2026-12-07)
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Transport | FizzySteamworks 6.0.1 (MIT, Fizz Cube Ltd; lisans dosyası paket klasöründe `com.mirror.steamworks.net/LICENSE`). Gömülü paket `Packages/com.mirror.steamworks.net/`; `FizzySteamworks.asmdef`'e Steam'li asmdef'lerle aynı define kısıtı eklendi (`GAME_STEAMWORKS`, `STORE_STEAM \|\| UNITY_EDITOR`), yoksa Steam'siz build'de derlenmez. Güncellerken bu iki satır korunur | Önce kendi transport'umuzu yazmıştık (M6 notundaki "lisans yok" yanlıştı: dosya repo kökünde değil paket klasöründeydi); kullanıcı kararıyla olgun kütüphaneye dönüldü, kendi kodumuz ve `SteamChannels`/`SteamConnectionTable` silindi |
+| Seçim | `NetLaunch` (root singleton): menü host/client, transport ve adresi yazar, `NetSession` kurucuda okuyup siler. Boşsa eski yol (MPPM / `-netjoin`, KCP). `FizzySteamworks` bileşeni `LatencySimulation.wrap` olarak çalışma anında takılır (`#if STORE_STEAM`), gecikme simülasyonu Steam üstünde de çalışır | Sahne KCP ile kurulu kalır, Steam'siz build'e Fizzy girmez |
+| Lobi sözleşmesi | `ILobby` + `LobbyChanged` (`Game.Platform`, motorsuz). `SteamLobby` (`Game.Steam`): friends-only, 2 kişi; `game=haulhop` lobi verisi, `ready` üye verisi, `server` lobi verisi (sahip `PublishServer`); rich presence `connect = +connect_lobby <id>`. `LocalLobby` (Editor, Steam'siz build): tek oyuncu, `StoreAvailable=false`, Başlat KCP ile host | Aynı menü akışı Editor'da da sürülür |
+| Sahip ayrılırsa | Steam lobiyi başka üyeye devreder; `SteamLobby` ilk sahibi hatırlar, sahip değişirse lobiyi kapatır (host çıkınca oyun biter) | İki kişilik oyunda ev sahibi yoksa oyun yok |
+| Katılma | Misafir `ServerAddress`'i görünce (host oturumu açınca yayınlar) `NetLaunch.Join` + NetLab. Davet: oyun içi arkadaş listesi (`InviteUserToLobby`, overlay yok), `GameLobbyJoinRequested_t` ve `+connect_lobby` komut satırı (`LaunchArgs`). Spacewar herkesle ortak: başka oyunun lobisine girilirse `game` verisi yoksa çıkılır | Overlay doğrudan açılan exe'de yok |
+| Ayrılma | Esc (`Gameplay/Pause`) → `NetSession.Leave`: lobiden çık, **ağı sahne yüklemeden önce durdur**, Menü'ye dön. Client bağlantısı koparsa (`NetSession.Lost`) aynı yol | Mirror `NetworkManager` yok olunca ağı kendiliğinden durdurmuyor: sahneden çıkınca sunucu açık kalıyordu (Editor'da görüldü). Yöneticisiz kalan `Dispose` statik `Shutdown` çağırır |
+| Sahne | NetLab artık build listesinde, lobiden açılır (`Scenes.NetLab`) | Co-op parkuru ayrı bir milestone |
+
+Doğrulama (Editor, 2026-12-07): Menü → Co-op → lobi → Başlat → NetLab host (KCP), `Leave` ile Menü'ye dönüş ve ikinci tur; her turda sunucu kapanıyor, 0 hata. Esc tuşu Editor'da CLI ile sürülemedi (sanal tuş oyuna ulaşmıyor): `NetSession.Leave` reflection ile çağrıldı.
+
 ## Açık
 - Client doğrulaması ve ölçümler.
 - Steam: doğrudan açılan exe'de overlay yok, davet overlay'e dayanmamalı: oyun içi arkadaş listesi + `InviteUserToLobby`,
   rich presence ile katılma. Davet edilen oyunu önce kendisi açmalı (480 ile; denenmedi).
-- FizzySteamworks reposunda lisans dosyası bulunamadı: repoya girmeden çözülür, olmazsa kendi küçük transport'umuz. Tek
-  makinede tek hesapla denenemez.
-- NetLab'de duraklatma ve menüye dönüş yok; sahne build listesinde değil.
+- ~~FizzySteamworks lisansı~~ MIT, kullanılıyor (yukarıda). Steam üzerinden gerçek bağlantı iki hesapla denenmedi.
+- Steam'li iki kişilik deneme (davet, hazır, başlat, sürüş, host çıkınca menü) arkadaşla yapılır; sonuç buraya yazılır.
+- ~~NetLab'de menüye dönüş~~ Esc ile var. Duraklatma menüsü yok.

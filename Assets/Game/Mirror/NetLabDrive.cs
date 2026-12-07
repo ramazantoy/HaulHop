@@ -9,12 +9,13 @@ namespace HaulHop.Network
 {
     /// <summary>
     /// Drives the network trial as host or client: Tab trades the seats (host only), Backspace puts the player's vehicle back,
-    /// and the camera follows whichever vehicle the player sits in.
+    /// Esc leaves the session for the menu, and the camera follows whichever vehicle the player sits in.
     /// </summary>
     internal sealed class NetLabDrive : IStartable, ITickable, IDisposable
     {
         private const string SWITCH_VEHICLE = "Gameplay/SwitchVehicle";
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
+        private const string PAUSE = "Gameplay/Pause";
 
         private readonly NetSession _session;
         private readonly NetHostDrive _host;
@@ -25,6 +26,7 @@ namespace HaulHop.Network
         private readonly IInputModeService _modes;
         private readonly InputAction _switchVehicle;
         private readonly InputAction _resetVehicle;
+        private readonly InputAction _pause;
         private VehicleBody _followed;
         private IDisposable _subscriptions;
         private IDisposable _mode;
@@ -41,6 +43,7 @@ namespace HaulHop.Network
             _modes = modes;
             _switchVehicle = actions.FindAction(SWITCH_VEHICLE, throwIfNotFound: true);
             _resetVehicle = actions.FindAction(RESET_VEHICLE, throwIfNotFound: true);
+            _pause = actions.FindAction(PAUSE, throwIfNotFound: true);
         }
 
         /// <summary>The vehicle this player sits in; <see cref="Seat.None"/> until connected.</summary>
@@ -53,6 +56,7 @@ namespace HaulHop.Network
             var bag = DisposableBag.CreateBuilder();
             _switchVehicle.Subscribe(_ => Switch()).AddTo(bag);
             _resetVehicle.Subscribe(_ => Reset()).AddTo(bag);
+            _pause.Subscribe(_ => _session.Leave()).AddTo(bag);
             _subscriptions = bag.Build();
         }
 
@@ -60,6 +64,7 @@ namespace HaulHop.Network
         {
             if (_session.Hosting) _host.Tick();
             else _client.Tick();
+            if (_session.Lost) _session.Leave();
             Follow();
         }
 

@@ -354,3 +354,112 @@
     font-size: 18px;
     color: var(--hh-text-on-paper);
 }
+
+/* Lobby: two player cards on the paper panel. */
+.lobby-cards {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.lobby-card {
+    width: 400px;
+    padding: 24px 20px 20px 20px;
+    align-items: center;
+    border-width: 3px;
+    border-radius: 14px;
+    border-color: var(--hh-ink-soft);
+    background-color: rgba(60, 40, 25, 0.08);
+}
+
+.lobby-card--empty {
+    opacity: 0.55;
+}
+
+.lobby-card--ready {
+    border-color: var(--hh-teal);
+}
+
+.lobby-card__avatar {
+    width: 120px;
+    height: 120px;
+    margin-bottom: 14px;
+    border-radius: 60px;
+    border-width: 3px;
+    border-color: var(--hh-ink-soft);
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Player.png");
+    -unity-background-image-tint-color: var(--hh-ink-soft);
+}
+
+.lobby-card__name {
+    font-size: 30px;
+    min-height: 38px;
+}
+
+.lobby-card__badge {
+    font-size: 22px;
+    min-height: 28px;
+    color: var(--hh-rust);
+}
+
+.panel .lobby-card--ready .lobby-card__badge {
+    color: var(--hh-teal);
+}
+
+.lobby-status {
+    margin-bottom: 8px;
+    font-size: 24px;
+    -unity-text-align: middle-center;
+}
+
+/* Friends list over the lobby. */
+.friends-box {
+    width: 760px;
+}
+
+.friends-list {
+    width: 100%;
+    max-height: 360px;
+    margin-bottom: 28px;
+}
+
+.friend-row {
+    flex-direction: row;
+    align-items: center;
+    height: 72px;
+    margin-bottom: 8px;
+    padding: 0 20px;
+}
+
+.friend-row__avatar {
+    width: 48px;
+    height: 48px;
+    margin-right: 16px;
+    border-radius: 24px;
+    border-width: 2px;
+    border-color: var(--hh-paper);
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Player.png");
+    -unity-background-image-tint-color: var(--hh-paper);
+}
+
+.friend-row__name {
+    flex-grow: 1;
+    font-size: 26px;
+    color: var(--hh-text);
+    -unity-text-align: middle-left;
+}
+
+.friend-row__action {
+    font-size: 22px;
+    color: var(--hh-accent);
+}
+
+.friends-empty {
+    margin-bottom: 28px;
+    font-size: 24px;
+    color: var(--hh-text-on-paper);
+}
+
+.friends-empty--hidden {
+    display: none;
+}

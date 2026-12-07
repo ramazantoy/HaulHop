@@ -62,3 +62,11 @@ Referans görsel yalnız stil referansı (repoya girmedi). Arka plan düz kahve 
 | Cihaz geçişi | **Açık sorun.** Tracker şemayı, farklı cihazdan gelen her performed action'da değiştiriyor; kullanıcı PS5 kolu boştayken bile klavye ↔ kumanda arasında çok hızlı gidip geldiğini gördü (imleç ve ipuçları). Neden kanıtlı değil (şüphe: Steam Input'un kolu klavye/fare olarak da göstermesi ya da kolun gürültüsü). Önlem: `UiPromptBar` yeni cihazın `PromptIcons.DeviceHoldSeconds` (0,4 sn) boyunca değişmeden kalmasını bekler (`DeviceDebounce`); değişim `Log.Info("Prompt device: …")` ile yazılır. İmleç tarafı hâlâ anlık: kalıcı çözüm framework'te (`Game.Template.md`) | Önceki "histerezis gerekmez" kararı yanlıştı: gerçek kolda ölçülmemişti |
 
 Doğrulama: Play'de (kare adımlama) `NavigationMove/Submit/Cancel` ile ana → ayarlar → B (odak Ayarlar'da), çıkış onayı (odak Hayır, B kapatır, odak Çık'ta), odaksızken yön ve B, dropdown'da B yalnız popup'ı kapatır, ayar sekmeleri. Sanal gamepad odaksız Editor'da oyuna ulaşmıyor: LB/RB/Y `GameInputTests` ile, gerçek kol kullanıcıda.
+
+## Lobi (M7, 2026-12-07)
+Ana menüde **Co-op** düğmesi (Oyna'nın altında) `LobbyPanel`'i (Screen) açar; açılışta lobi kurar (açıksa dokunmaz). İki oyuncu kartı
+(avatar, ad, "Ev sahibi/Hazır/Hazır değil"), durum satırı, birincil düğme (sahipte Başlat, misafirde Hazırım/Hazır değilim),
+Arkadaş davet et, Ayrıl. Davet `FriendsPanel` (Modal): çevrimiçi arkadaşlar, lobide olana Katıl, diğerine Davet et. Panel
+kapalıyken de lobiyi izler: menüdeyken kabul edilen davet lobiyi açar, host oyunu açınca misafir kendiliğinden bağlanır. Avatar
+dönüşümü ve texture ömrü `AvatarView`'de (profil rozeti de kullanır). Stil `Menu.uss`'in sonunda (`lobby-*`, `friend-row*`),
+yeni sprite yok. Anahtarlar `UI` tablosunda `lobby.*`, `friends.*`, `menu.coop` (en/tr).

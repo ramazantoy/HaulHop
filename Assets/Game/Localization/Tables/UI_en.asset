@@ -150,6 +150,90 @@ MonoBehaviour:
     m_Localized: Defaults
     m_Metadata:
       m_Items: []
+  - m_Id: 13069090396319744
+    m_Localized: Co-op
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845696
+    m_Localized: Co-op
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845697
+    m_Localized: Invite a friend
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845698
+    m_Localized: Leave
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845699
+    m_Localized: Start
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845700
+    m_Localized: I'm ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090450845701
+    m_Localized: Not ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040000
+    m_Localized: Host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040001
+    m_Localized: Ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040002
+    m_Localized: Not ready
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040003
+    m_Localized: Waiting for a friend...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040004
+    m_Localized: Steam is not running. You can still start a game on this computer.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040005
+    m_Localized: Connecting...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040006
+    m_Localized: Waiting for the host to start...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040007
+    m_Localized: Waiting for your friend to get ready...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040008
+    m_Localized: Joining the game...
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040009
+    m_Localized: Friends online
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040010
+    m_Localized: No friends online.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040011
+    m_Localized: Invite
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040012
+    m_Localized: Invited
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13069090455040013
+    m_Localized: Join
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
