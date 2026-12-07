@@ -109,6 +109,13 @@ namespace HaulHop.Vehicles
             }
         }
 
+        /// <summary>Takes the WheelColliders out of the simulation.</summary>
+        public void Disable()
+        {
+            foreach (var wheel in _wheels) wheel.enabled = false;
+            GroundedCount = 0;
+        }
+
         public void UpdateVisuals()
         {
             if (_visuals == null) return;

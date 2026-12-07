@@ -11,6 +11,9 @@ namespace HaulHop.Vehicles
     [RequireComponent(typeof(Rigidbody))]
     public sealed class VehicleBody : MonoBehaviour
     {
+        /// <summary>A proxy that moves this far in a frame was placed, not rolled (m).</summary>
+        private const float Jump = 3f;
+
         [SerializeField, Required, Tooltip("How this vehicle drives.")]
         private VehicleConfig _config;
 
@@ -39,6 +42,9 @@ namespace HaulHop.Vehicles
         private float _lastLanding;
         private float _fallSpeed;
         private Pose _spawn;
+        private float[] _shownCompression;
+        private Vector3 _lastShown;
+        private float _roll;
 
         public string DisplayName => _displayName;
         public VehicleConfig Config => _config;
@@ -47,6 +53,12 @@ namespace HaulHop.Vehicles
 
         /// <summary>Held off the ground by something else: the buggy's abilities are off.</summary>
         public bool Carried { get; set; }
+
+        /// <summary>Shown from another machine's physics: nothing here is simulated.</summary>
+        public bool IsProxy => _shownCompression != null;
+
+        /// <summary>The steered wheels' angle (degrees).</summary>
+        public float SteerAngle => _steer;
 
         /// <summary>The vehicle was put somewhere else, at rest.</summary>
         public event Action Placed;
@@ -81,6 +93,27 @@ namespace HaulHop.Vehicles
             Placed?.Invoke();
         }
 
+        /// <summary>
+        /// Stops simulating this vehicle for good: its body goes where its transform is put, and its wheels show what
+        /// <see cref="ShowWheel"/> and <see cref="ShowSteer"/> say. Call once it is awake.
+        /// </summary>
+        public void BecomeProxy()
+        {
+            if (IsProxy) return;
+            _shownCompression = new float[WheelCount];
+            _lastShown = transform.position;
+            _body.interpolation = RigidbodyInterpolation.None;
+            _body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            _body.isKinematic = true;
+            _wheels.Disable();
+        }
+
+        /// <summary>On a proxy: a wheel's suspension, 0 (hanging) to 1 (fully compressed).</summary>
+        public void ShowWheel(int index, float compression) => _shownCompression[index] = compression;
+
+        /// <summary>On a proxy: the steered wheels' angle (degrees).</summary>
+        public void ShowSteer(float angle) => _steer = angle;
+
         private void Awake()
         {
             _spawn = new Pose(transform.position, transform.rotation);
@@ -104,6 +137,7 @@ namespace HaulHop.Vehicles
 
         private void FixedUpdate()
         {
+            if (IsProxy) return;
             var dt = Time.fixedDeltaTime;
             var speed = ForwardSpeed;
             var drive = Drivetrain.Compute(_controls.Throttle, speed, _config.DriveForce, _config.MaxSpeed, _config.MaxReverseSpeed,
@@ -122,7 +156,28 @@ namespace HaulHop.Vehicles
             _jumpPending = false;
         }
 
-        private void Update() => _wheels.UpdateVisuals();
+        private void Update()
+        {
+            if (IsProxy) ShowProxyWheels();
+            else _wheels.UpdateVisuals();
+        }
+
+        private void ShowProxyWheels()
+        {
+            var position = transform.position;
+            var travelled = Vector3.Dot(position - _lastShown, transform.forward);
+            _lastShown = position;
+            if (Mathf.Abs(travelled) < Jump) _roll = ProxyWheel.Roll(_roll, travelled, _config.WheelRadius);
+            if (_wheelVisuals == null) return;
+            var rotation = transform.rotation;
+            for (var i = 0; i < _shownCompression.Length && i < _wheelVisuals.Length; i++)
+            {
+                var spot = _config.Wheels[i];
+                var centre = ProxyWheel.Centre(spot.Position, _config.Travel, _shownCompression[i]);
+                _wheelVisuals[i].SetPositionAndRotation(position + rotation * centre,
+                    rotation * ProxyWheel.Rotation(spot.Steers ? _steer : 0f, _roll));
+            }
+        }
 
         private void OnCollisionEnter(Collision collision) => _lastImpact = collision.impulse.magnitude / _body.mass;
     }

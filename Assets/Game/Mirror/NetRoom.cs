@@ -1,0 +1,58 @@
+using System;
+using Mirror;
+
+namespace HaulHop.Network
+{
+    /// <summary>
+    /// What the two players share besides the vehicles: who sits where, and the client's commands on their way to the host.
+    /// The commands need no authority over any object; the host takes them from any connection but its own.
+    /// </summary>
+    public sealed class NetRoom : NetworkBehaviour
+    {
+        [SyncVar] private Seat _hostSeat;
+        [SyncVar] private Seat _clientSeat;
+        [SyncVar] private ushort _appliedSequence;
+        [SyncVar] private float _latency;
+
+        /// <summary>On the host: a command arrived from the other player.</summary>
+        public event Action<SeatCommand> CommandReceived;
+
+        /// <summary>On the host: the other player asked for their vehicle to be put back.</summary>
+        public event Action ResetRequested;
+
+        public Seating Seating => new Seating(_hostSeat, _clientSeat);
+
+        /// <summary>The newest command of the client's that the host has taken in.</summary>
+        public ushort AppliedSequence => _appliedSequence;
+
+        /// <summary>The delay the host's latency simulation adds to each direction (ms).</summary>
+        public float Latency => _latency;
+
+        /// <summary>On the host: what the client should know.</summary>
+        public void Publish(in Seating seating, ushort appliedSequence, float latency)
+        {
+            _hostSeat = seating.Host;
+            _clientSeat = seating.Client;
+            _appliedSequence = appliedSequence;
+            _latency = latency;
+        }
+
+        /// <summary>On the client.</summary>
+        public void Send(in SeatCommand command) => CmdSend(command);
+
+        /// <summary>On the client.</summary>
+        public void RequestReset() => CmdReset();
+
+        [Command(requiresAuthority = false, channel = Channels.Unreliable)]
+        private void CmdSend(SeatCommand command, NetworkConnectionToClient sender = null)
+        {
+            if (sender != NetworkServer.localConnection) CommandReceived?.Invoke(command);
+        }
+
+        [Command(requiresAuthority = false)]
+        private void CmdReset(NetworkConnectionToClient sender = null)
+        {
+            if (sender != NetworkServer.localConnection) ResetRequested?.Invoke();
+        }
+    }
+}

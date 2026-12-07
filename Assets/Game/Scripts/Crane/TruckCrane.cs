@@ -49,6 +49,7 @@ namespace HaulHop.Crane
         private FixedJoint _grip;
         private Magnetic _load;
         private Vector3 _lastTip;
+        private bool _proxy;
 
         public CraneConfig Config => _config;
         public CraneState State => _state;
@@ -59,15 +60,44 @@ namespace HaulHop.Crane
         /// <summary>What the magnet holds; null when nothing.</summary>
         public Magnetic Load => _load;
 
-        /// <summary>The middle of the magnet's underside, from the physics pose.</summary>
-        public Vector3 MagnetFace =>
-            _magnet.position + _magnet.rotation * (_magnetCollider.center + Vector3.down * (_magnetCollider.size.y * 0.5f));
+        /// <summary>The middle of the magnet's underside, from the physics pose (a proxy's from the drawn one).</summary>
+        public Vector3 MagnetFace => (_proxy ? _magnet.transform.position : _magnet.position) +
+            (_proxy ? _magnet.transform.rotation : _magnet.rotation) *
+            (_magnetCollider.center + Vector3.down * (_magnetCollider.size.y * 0.5f));
+
+        /// <summary>The turning turret.</summary>
+        public Transform Turret => _turret;
+
+        /// <summary>The boom, a child of the turret.</summary>
+        public Transform Boom => _boom;
 
         /// <summary>The operator's controls; they hold until the next call. A magnet press waits for the next physics step.</summary>
         public void Operate(in CraneControls controls)
         {
             _controls = controls;
             if (controls.ToggleMagnet) _togglePending = true;
+        }
+
+        /// <summary>
+        /// Stops simulating this crane for good: no cable joint and no grip; the turret, boom and magnet go where their
+        /// transforms are put, and the state is what <see cref="Show"/> says. Call once it is awake.
+        /// </summary>
+        public void BecomeProxy()
+        {
+            if (_proxy) return;
+            Drop();
+            _proxy = true;
+            DestroyImmediate(_cable);
+            _magnet.interpolation = RigidbodyInterpolation.None;
+            _magnet.collisionDetectionMode = CollisionDetectionMode.Discrete;
+            _magnet.isKinematic = true;
+        }
+
+        /// <summary>On a proxy: the crane's state and what its magnet holds, as the simulating machine has them.</summary>
+        public void Show(in CraneState state, Magnetic load)
+        {
+            _state = state;
+            _load = load;
         }
 
         private void Awake()
@@ -90,6 +120,11 @@ namespace HaulHop.Crane
 
         private void Start()
         {
+            // A truck switched on from code (the network wakes scene objects so) loses the magnet that left its hierarchy during
+            // that activation: the body never joins the physics scene. Waking it again puts it there.
+            _magnet.gameObject.SetActive(false);
+            _magnet.gameObject.SetActive(true);
+
             // Here rather than in Awake: the truck has built all its colliders by now.
             foreach (var part in GetComponentsInChildren<Collider>(true))
             {
@@ -98,7 +133,10 @@ namespace HaulHop.Crane
             }
         }
 
-        private void FixedUpdate() => Simulate(Time.fixedDeltaTime);
+        private void FixedUpdate()
+        {
+            if (!_proxy) Simulate(Time.fixedDeltaTime);
+        }
 
         private void Update() => Present();
 
@@ -130,10 +168,14 @@ namespace HaulHop.Crane
 
         private void Present()
         {
-            _turret.localRotation = CraneReach.TurretRotation(_state.Yaw);
-            _boom.localRotation = CraneReach.BoomRotation(_state.Pitch);
+            // A proxy's turret and boom are put where they belong from outside.
+            if (!_proxy)
+            {
+                _turret.localRotation = CraneReach.TurretRotation(_state.Yaw);
+                _boom.localRotation = CraneReach.BoomRotation(_state.Pitch);
+            }
             // The cable leaves the tip plumb whatever the boom's pitch.
-            _tip.localRotation = Quaternion.Inverse(CraneReach.BoomRotation(_state.Pitch));
+            _tip.localRotation = Quaternion.Inverse(_boom.localRotation);
         }
 
         private ConfigurableJoint Cable()

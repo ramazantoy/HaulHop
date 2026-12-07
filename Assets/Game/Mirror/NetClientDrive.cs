@@ -1,0 +1,58 @@
+using AF.Core;
+using HaulHop.Crane;
+using HaulHop.Vehicles;
+using Mirror;
+
+namespace HaulHop.Network
+{
+    /// <summary>The client's side: nothing is simulated; this machine's input is sent to the host.</summary>
+    internal sealed class NetClientDrive
+    {
+        private readonly NetRoom _room;
+        private readonly IVehicleInput _input;
+        private readonly ICraneInput _craneInput;
+        private readonly IGameClock _clock;
+        private readonly LatencySimulation _latency;
+        private ushort _sequence;
+        private byte _jumps;
+        private byte _magnets;
+
+        public NetClientDrive(NetRoom room, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency)
+        {
+            _room = room;
+            _input = input;
+            _craneInput = craneInput;
+            _clock = clock;
+            _latency = latency;
+        }
+
+        /// <summary>From sending a command to hearing that the host has it.</summary>
+        public LatencyProbe Probe { get; } = new LatencyProbe();
+
+        public bool Connected => NetworkClient.ready && _room.isClient;
+
+        public void Tick()
+        {
+            if (!Connected) return;
+            var now = _clock.Time;
+            // The host sets the simulated delay; both directions get the same.
+            _latency.latency = _room.Latency;
+            Probe.Applied(_room.AppliedSequence, now);
+
+            var vehicle = _input.Read();
+            var crane = _craneInput.Read();
+            if (_room.Seating.Client != Seat.Truck) crane = CraneControls.Idle;
+            if (vehicle.Jump) _jumps = PressCounter.Press(_jumps);
+            if (crane.ToggleMagnet) _magnets = PressCounter.Press(_magnets);
+
+            _sequence = unchecked((ushort)(_sequence + 1));
+            Probe.Sent(_sequence, now);
+            _room.Send(ControlPacking.Pack(_sequence, vehicle, crane, _jumps, _magnets));
+        }
+
+        public void Reset()
+        {
+            if (Connected) _room.RequestReset();
+        }
+    }
+}

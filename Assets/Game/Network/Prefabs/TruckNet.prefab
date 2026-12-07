@@ -1,0 +1,320 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5800620343008439984
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_Name
+      value: TruckNet
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 903173352340309727}
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5876862931835843176}
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6685299012451246193}
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3547013895252118821}
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3237339799861629985}
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3353725146195098129}
+    - targetCorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3121239336058231412}
+  m_SourcePrefab: {fileID: 100100000, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+--- !u!4 &331213251785845510 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6117935355182499254, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &2781170092565487751 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8567889447459376695, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4651730510638237221 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1220956230019475605, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ef2cf6dfd72f58c4490eae335d06a2e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::HaulHop.Vehicles.VehicleBody
+--- !u!1 &6482631712606198513 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 687113722308539457, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &903173352340309727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9b91ecbcc199f4492b9a91e820070131, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror::Mirror.NetworkIdentity
+  sceneId: 0
+  _assetId: 1688883348
+  serverOnly: 0
+  visibility: 0
+  hasSpawned: 0
+--- !u!114 &5876862931835843176
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a553cb17010b2403e8523b558bffbc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformUnreliable
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 2781170092565487751}
+  updateMethod: 0
+  syncPosition: 1
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 0
+  compressRotation: 0
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 1
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  bufferResetMultiplier: 3
+  positionSensitivity: 0.01
+  rotationSensitivity: 0.01
+  scaleSensitivity: 0.01
+--- !u!114 &6685299012451246193
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c631a8c9bf26471418c20ab4933dd253, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Mirror::HaulHop.Network.NetVehicle
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _body: {fileID: 4651730510638237221}
+  _bodySync: {fileID: 5876862931835843176}
+--- !u!114 &3547013895252118821
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a553cb17010b2403e8523b558bffbc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformUnreliable
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 6921699138504092609}
+  updateMethod: 0
+  syncPosition: 1
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 0
+  compressRotation: 0
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 1
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  bufferResetMultiplier: 3
+  positionSensitivity: 0.01
+  rotationSensitivity: 0.01
+  scaleSensitivity: 0.01
+--- !u!114 &3237339799861629985
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a553cb17010b2403e8523b558bffbc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformUnreliable
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 331213251785845510}
+  updateMethod: 0
+  syncPosition: 0
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 0
+  compressRotation: 0
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 0
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  bufferResetMultiplier: 3
+  positionSensitivity: 0.01
+  rotationSensitivity: 0.01
+  scaleSensitivity: 0.01
+--- !u!114 &3353725146195098129
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a553cb17010b2403e8523b558bffbc14, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Mirror.Components::Mirror.NetworkTransformUnreliable
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  target: {fileID: 7217686952288725155}
+  updateMethod: 0
+  syncPosition: 0
+  syncRotation: 1
+  syncScale: 0
+  onlySyncOnChange: 0
+  compressRotation: 0
+  interpolatePosition: 1
+  interpolateRotation: 1
+  interpolateScale: 1
+  coordinateSpace: 0
+  timelineOffset: 1
+  showGizmos: 0
+  showOverlay: 0
+  overlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  bufferResetMultiplier: 3
+  positionSensitivity: 0.01
+  rotationSensitivity: 0.01
+  scaleSensitivity: 0.01
+--- !u!114 &3121239336058231412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e3e241c85dabe447840e62535a63d89, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game.Mirror::HaulHop.Network.NetCrane
+  syncMethod: 0
+  syncDirection: 0
+  syncMode: 0
+  syncInterval: 0
+  _crane: {fileID: 7579066831853093880}
+  _magnetSync: {fileID: 3547013895252118821}
+--- !u!4 &6921699138504092609 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3490608335865365873, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7217686952288725155 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3771080185139955219, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7579066831853093880 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 4130276228707953992, guid: 21b94e64cc5f57044a77d2ef79055cff, type: 3}
+  m_PrefabInstance: {fileID: 5800620343008439984}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6482631712606198513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53c65c9e57e491648833c6d3c108d9c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Game::HaulHop.Crane.TruckCrane

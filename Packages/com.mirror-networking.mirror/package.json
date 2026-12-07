@@ -1,0 +1,8 @@
+{
+    "name": "com.mirror-networking.mirror",
+    "version": "96.11.6",
+    "displayName": "Mirror (embedded, trimmed)",
+    "description": "Mirror v96.11.6 from the GitHub release, MIT (see LICENSE). Modified: Examples, Hosting, Authenticators, Presets, ScriptTemplates, the Edgegap, Encryption, SimpleWeb and Telepathy transports and the CompilerSymbols assembly (which writes MIRROR defines into Player Settings) are left out; Mirror.Transports.asmdef drops its references to the removed transports.",
+    "unity": "6000.0",
+    "license": "MIT"
+}

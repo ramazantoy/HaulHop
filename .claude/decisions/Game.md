@@ -31,3 +31,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M4a | Araç fiziği laboratuvarı: iki araç (WheelCollider, raycast'e karşı seçildi), takip kamerası, buggy yetenekleri (`Game.Vehicles.md`) | 2026-12-05 |
 | M4c | Araç modelleri: Vinç Kamyon ve Buggy (Meshy), ayrı teker ve vinç parçaları, prefab'lar, `VehicleSizes` modellerden (`Game.Vehicles.md` "Model") | 2026-12-05 |
 | M5 | Çalışan vinç ve mıknatıs: tabla, kol, halat, yük eklemde, kendi halat görseli, renkli bırakma halkası (`Game.Crane.md`) | 2026-12-05 |
+| M6 | Mirror denemesi: `NetLab` sahnesi, sunucu yetkili iki oyuncu, asılı buggy client'ta (`Game.Network.md`) | client doğrulaması bekliyor |

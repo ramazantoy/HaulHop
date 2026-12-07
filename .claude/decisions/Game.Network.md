@@ -2,4 +2,45 @@
 
 | Konu | Karar | Gerekçe |
 |---|---|---|
-| Ağ | Mirror, kendi milestone'unda. Steam transport'u Steamworks.NET tabanlı (FizzySteamworks): tek Steam SDK. Mirror'ın kendi sahne yükleme ve `Instantiate` yolu template kurallarıyla çakışır (`ISceneLoader`, `IObjectResolver`); `Assets/` altındaki kodu tarayan validator'lar Mirror'ın kaynağını da görür. İkisi ağ milestone'unda çözülür | Kullanıcı kararı; 2 kişilik host-client'a uygun, olgun |
+| Ağ | Mirror, kendi milestone'unda. Steam transport'u Steamworks.NET tabanlı (FizzySteamworks): tek Steam SDK. ~~Mirror'ın kendi sahne yükleme ve `Instantiate` yolu template kurallarıyla çakışır; `Assets/` altındaki kodu tarayan validator'lar Mirror'ın kaynağını da görür. İkisi ağ milestone'unda çözülür~~ Çözüldü (M6, aşağıda) | Kullanıcı kararı; 2 kişilik host-client'a uygun, olgun |
+
+## Kurulum (M6, 2026-12-06)
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Sürüm ve yer | Mirror 96.11.6 (GitHub release'inin `.unitypackage`'ı, SHA-256 doğrulandı), gömülü paket `Packages/com.mirror-networking.mirror/` | `Assets/` altında framework'ün kod ve prefab taramaları Mirror'ın `Instantiate`/`LoadScene` çağrılarında build'i kırardı, istisna listesi yok. Unity 6000.3'te derlendi, Weaver çalışıyor |
+| Çıkarılanlar | Examples, Hosting, Authenticators, Presets, ScriptTemplates, Edgegap/Encryption/SimpleWeb/Telepathy, `CompilerSymbols`. `Mirror.Transports.asmdef`'ten kaldırılan transport'ların referansı silindi | `CompilerSymbols` PlayerSettings'e `MIRROR*` define yazıyordu; `BuildChecks` her define'ı hata sayar. Güncellerken aynı liste uygulanır |
+| Sahne ve kopya | `NetworkManager` sahne slotları boş, `autoCreatePlayer` kapalı, `dontDestroyOnLoad` kapalı, prefab spawn yok: ağdaki her şey sahne objesi. İleride spawn gerekirse `NetworkClient.RegisterPrefab` handler'ı `IObjectResolver.Instantiate` ile | `ISceneLoader` ve `IObjectResolver` kuralları korunur |
+| Run In Background | Mirror'ın alanı kapalı; `NetSession` oturum boyunca açar, sonunda eski değeri yazar | İki pencerede odaksız taraf donup bağlantıyı düşürür |
+| Kod | Mirror'a dokunan kod `Assets/Game/Mirror/` (`Game.Mirror`), ağsız kurallar `Scripts/Network/`. `Truck`/`Buggy` prefab'ları değişmedi: `Network/Prefabs/{Truck,Buggy}Net` variant'ları. Kurulum `.claude/scripts/NetLabSetup.cs` | `Game` asmdef'i Mirror'ı bilmez |
+| İki pencere | Multiplayer Play Mode (Unity 6.3'te motorun içinde, paket 2.0.2): ana Editor host, sanal oyuncu client (`CurrentPlayer.IsMainEditor`); build'de `-netjoin` | Her denemede IL2CPP build'i yok |
+
+## Yetki ve eşleme
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Yetki | Sunucu (host) yetkili, client'ta tahmin yok: fizik, eklemler, mıknatıs yalnız host'ta | Oyunun özü fizik etkileşimi; hepsi tek dünyada. `PredictedRigidbody` Mirror'da deneysel. Gerçek ağda buggy ağır gelirse yalnız buggy'ye, taşınmıyorken client yetkisi Steam milestone'unda tartışılır |
+| Transform | Kamyon, buggy, mıknatıs (dünya), tabla ve kol (yerel dönüş): `NetworkTransformUnreliable`, her aralıkta gönderim (`onlySyncOnChange` kapalı), dönüş sıkıştırması kapalı. `AddComponent` bileşeni client yetkili ve 50 ms aralıkla ekler: kurulum betiği ikisini de ezer | Yük ve mıknatıs aynı andan çizilmezse ya da dönüş yuvarlanırsa asılı yük titrer |
+| Client görünümü | `VehicleBody.BecomeProxy` / `TruckCrane.BecomeProxy`: gövdeler kinematik, WheelCollider ve eklemler yok; teker sıkışması, direksiyon, vinç durumu ve yük SyncVar ile | |
+| Komutlar | Tek `NetRoom`: `SeatCommand` unreliable `[Command(requiresAuthority = false)]`; eski sıra numarası atılır, anlık basışlar sayaçla (`PressCounter`), 0,5 sn sessizlikte araç park (`CommandInbox`) | Kayıp ve sırasız paket basış kaybettirmez, çift bastırmaz |
+| Koltuk | Host varsayılan kamyon (`Network/NetLab.asset`), client öbür araç; host Tab ile takas eder | Vinç iki taraftan da denenir |
+| Simüle gecikme | `Network` objesindeki `LatencySimulation.latency` (tek yön, ms) host'ta değiştirilir, client'a eşlenir | Sanal oyuncu penceresinde Inspector yok |
+
+## Mirror tuzağı
+Mirror sahne objesini kodla etkinleştirir; o etkinleştirme sırasında `Awake`'te hiyerarşiden ayrılan Rigidbody fiziğe hiç
+girmiyor (mıknatıs havada donuk, eklem kuvveti 0; hata yok). `TruckCrane.Start` mıknatısı kapatıp açar.
+
+## Ölçüm (2026-12-06, yalnız host, fizik elle adımlandı)
+- Vinç buggy'yi aldı, yerden 3,6 m yukarıdaki konuma taşıdı ve bıraktı (kasanın kenarına yaslandı). Asılı yükün
+  mıknatısa göre en büyük kare adımı host'ta 0,2 mm (eklemin kendi esnemesi: client için taban).
+- `ClaudeValidate.All` 0/0, `ClaudeValidate.Release` 0 hata; testler `Tests/Network/` 29/29.
+
+## Ölçüt (client'ta, henüz ölçülmedi)
+Asılı yükün kare adımı < 1 cm, gözle titreme yok; "girdi → ekranda" 60 ms RTT'de (her yöne 30) ≤ ~150 ms, 120 ms RTT'de
+sürülebilir. Son söz kullanıcının sürüşü.
+
+## Açık
+- Client doğrulaması ve ölçümler.
+- Steam: doğrudan açılan exe'de overlay yok, davet overlay'e dayanmamalı: oyun içi arkadaş listesi + `InviteUserToLobby`,
+  rich presence ile katılma. Davet edilen oyunu önce kendisi açmalı (480 ile; denenmedi).
+- FizzySteamworks reposunda lisans dosyası bulunamadı: repoya girmeden çözülür, olmazsa kendi küçük transport'umuz. Tek
+  makinede tek hesapla denenemez.
+- NetLab'de duraklatma ve menüye dönüş yok; sahne build listesinde değil.
