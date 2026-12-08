@@ -73,7 +73,11 @@
     color: var(--hh-accent-text);
 }
 
-.unity-button:disabled {
+/* The default theme also paints a grey box and border on a disabled button: reset like the hover forms, keep only the dimmed plate. */
+.unity-button:disabled,
+.unity-button:disabled:hover {
+    background-color: transparent;
+    border-color: transparent;
     opacity: 0.55;
 }
 
