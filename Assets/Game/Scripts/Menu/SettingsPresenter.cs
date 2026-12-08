@@ -311,7 +311,7 @@ namespace HaulHop.Menu
             Fill(_windowMode, _windowModes, _display.WindowModes, mode => UiText.Get(SettingsFormat.WindowModeKey(mode)), current.WindowMode);
             // The sizes depend on the window mode: read again after every change.
             Fill(_resolution, _resolutions, _display.Resolutions, SettingsFormat.Resolution, current.Resolution);
-            Fill(_quality, _qualityLevels, _display.QualityLevels, level => level, current.Quality);
+            Fill(_quality, _qualityLevels, _display.QualityLevels, SettingsFormat.Quality, current.Quality);
             _vSync.SetValueWithoutNotify(current.VSync);
             var unlimited = UiText.Get(UiText.FPS_UNLIMITED);
             Fill(_frameRate, _frameRates, SettingsFormat.FrameRates, limit => SettingsFormat.FrameRate(limit, unlimited),

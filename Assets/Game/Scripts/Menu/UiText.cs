@@ -13,6 +13,9 @@ namespace HaulHop.Menu
         public const string WINDOW_BORDERLESS = "settings.window.borderless";
         public const string WINDOW_EXCLUSIVE = "settings.window.exclusive";
         public const string FPS_UNLIMITED = "settings.fps.unlimited";
+        public const string QUALITY_LOW = "settings.quality.low";
+        public const string QUALITY_MEDIUM = "settings.quality.medium";
+        public const string QUALITY_HIGH = "settings.quality.high";
         public const string LOBBY_START = "lobby.start";
         public const string LOBBY_SET_READY = "lobby.set_ready";
         public const string LOBBY_UNSET_READY = "lobby.unset_ready";

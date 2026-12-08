@@ -231,6 +231,18 @@ MonoBehaviour:
     m_Key: friends.join
     m_Metadata:
       m_Items: []
+  - m_Id: 13433581650849792
+    m_Key: settings.quality.low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13433582439378944
+    m_Key: settings.quality.medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13433582854615040
+    m_Key: settings.quality.high
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

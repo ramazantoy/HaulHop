@@ -234,6 +234,18 @@ MonoBehaviour:
     m_Localized: Join
     m_Metadata:
       m_Items: []
+  - m_Id: 13433581650849792
+    m_Localized: Low
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13433582439378944
+    m_Localized: Medium
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13433582854615040
+    m_Localized: High
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

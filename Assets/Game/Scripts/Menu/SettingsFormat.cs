@@ -23,6 +23,15 @@ namespace HaulHop.Menu
             _ => UiText.WINDOW_EXCLUSIVE,
         };
 
+        /// <summary>The text of a quality level; a level this game has no translation for shows under its project name.</summary>
+        public static string Quality(string level) => level switch
+        {
+            "Low" => UiText.Get(UiText.QUALITY_LOW),
+            "Medium" => UiText.Get(UiText.QUALITY_MEDIUM),
+            "High" => UiText.Get(UiText.QUALITY_HIGH),
+            _ => level,
+        };
+
         /// <summary>A language in its own name, starting with a capital letter in its own casing rules ("Türkçe", "English").</summary>
         public static string Language(CultureInfo culture, string fallback)
         {

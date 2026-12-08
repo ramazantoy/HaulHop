@@ -235,6 +235,18 @@ MonoBehaviour:
     m_Localized: "Kat\u0131l"
     m_Metadata:
       m_Items: []
+  - m_Id: 13433581650849792
+    m_Localized: "D\xFC\u015F\xFCk"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13433582439378944
+    m_Localized: Orta
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13433582854615040
+    m_Localized: "Y\xFCksek"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
