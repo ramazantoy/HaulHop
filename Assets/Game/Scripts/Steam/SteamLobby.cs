@@ -22,6 +22,7 @@ namespace HaulHop.Steam
         private const string GAME_KEY = "game";
         private const string GAME_VALUE = "haulhop";
         private const string READY_KEY = "ready";
+        private const string VEHICLE_KEY = "vehicle";
         private const string SERVER_KEY = "server";
         private const string CONNECT_KEY = "connect";
         private const string CONNECT_FORMAT = "+connect_lobby ";
@@ -31,6 +32,7 @@ namespace HaulHop.Steam
 
         private readonly IAppBoot _boot;
         private readonly IPublisher<LobbyChanged> _changed;
+        private readonly IGameInProgress _game;
         private Callback<LobbyEnter_t> _entered;
         private Callback<LobbyChatUpdate_t> _chatUpdated;
         private Callback<LobbyDataUpdate_t> _dataUpdated;
@@ -43,10 +45,11 @@ namespace HaulHop.Steam
         private ulong _originalOwner;
         private bool _friendsWanted;
 
-        public SteamLobby(IAppBoot boot, IPublisher<LobbyChanged> changed)
+        public SteamLobby(IAppBoot boot, IPublisher<LobbyChanged> changed, IGameInProgress game)
         {
             _boot = boot;
             _changed = changed;
+            _game = game;
         }
 
         public LobbyState State { get; private set; }
@@ -124,6 +127,7 @@ namespace HaulHop.Steam
             if (!StoreAvailable || State != LobbyState.None)
                 return;
             State = LobbyState.Connecting;
+            Log.Info("Steam lobby: creating.");
             _created.Set(SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypeFriendsOnly, MaxMembers));
             Publish();
         }
@@ -134,6 +138,7 @@ namespace HaulHop.Steam
                 return;
             State = LobbyState.Connecting;
             // The answer is the LobbyEnter_t callback, which also fires for a lobby this player created.
+            Log.Info($"Steam lobby: joining {lobbyId}.");
             SteamMatchmaking.JoinLobby(new CSteamID(lobbyId));
             Publish();
         }
@@ -149,6 +154,15 @@ namespace HaulHop.Steam
             if (State != LobbyState.InLobby)
                 return;
             SteamMatchmaking.SetLobbyMemberData(_lobby, READY_KEY, ready ? "1" : "0");
+            Rebuild();
+            Publish();
+        }
+
+        public void SetVehicle(LobbyVehicle vehicle)
+        {
+            if (State != LobbyState.InLobby)
+                return;
+            SteamMatchmaking.SetLobbyMemberData(_lobby, VEHICLE_KEY, ((int)vehicle).ToString());
             Rebuild();
             Publish();
         }
@@ -175,6 +189,7 @@ namespace HaulHop.Steam
         {
             if (State == LobbyState.None)
                 return;
+            Log.Info($"Steam lobby: leaving {_lobby.m_SteamID}.");
             if (_lobby.IsValid())
                 SteamMatchmaking.LeaveLobby(_lobby);
             SteamFriends.ClearRichPresence();
@@ -219,7 +234,9 @@ namespace HaulHop.Steam
             _lobby = lobby;
             _originalOwner = SteamMatchmaking.GetLobbyOwner(lobby).m_SteamID;
             State = LobbyState.InLobby;
+            Log.Info($"Steam lobby: in {lobby.m_SteamID}, owner {_originalOwner}, me {_me.m_SteamID}.");
             SteamMatchmaking.SetLobbyMemberData(lobby, READY_KEY, "0");
+            SteamMatchmaking.SetLobbyMemberData(lobby, VEHICLE_KEY, "0");
             SteamFriends.SetRichPresence(CONNECT_KEY, CONNECT_FORMAT + lobby.m_SteamID);
             Rebuild();
             Publish();
@@ -243,7 +260,15 @@ namespace HaulHop.Steam
 
         private void OnJoinRequested(GameLobbyJoinRequested_t request)
         {
-            // Accepted from the friends list or an invite while the game runs: leave what we are in, then go.
+            // A game in progress keeps its lobby: joining another would leave this player the host or client of a game whose
+            // lobby says guest. The player leaves the game first, then accepts again.
+            if (_game.IsInProgress)
+            {
+                Log.Info($"Steam lobby: invite to {request.m_steamIDLobby.m_SteamID} ignored, a game is in progress.");
+                return;
+            }
+
+            // Accepted from the friends list or an invite in the menu: leave what we are in, then go.
             if (State != LobbyState.None)
                 Leave();
             Join(request.m_steamIDLobby.m_SteamID);
@@ -281,6 +306,7 @@ namespace HaulHop.Steam
             if (owner.m_SteamID != _originalOwner)
             {
                 // Steam made someone else the owner because the host left: this game ends with the host.
+                Log.Info($"Steam lobby: owner changed {_originalOwner} -> {owner.m_SteamID}, leaving.");
                 SteamMatchmaking.LeaveLobby(_lobby);
                 SteamFriends.ClearRichPresence();
                 Reset();
@@ -294,8 +320,9 @@ namespace HaulHop.Steam
                 var member = SteamMatchmaking.GetLobbyMemberByIndex(_lobby, i);
                 var ready = SteamMatchmaking.GetLobbyMemberData(_lobby, member, READY_KEY) == "1";
                 var isOwner = member == owner;
+                var vehicle = ParseVehicle(SteamMatchmaking.GetLobbyMemberData(_lobby, member, VEHICLE_KEY));
                 var entry = new LobbyMember(member.m_SteamID, SteamFriends.GetFriendPersonaName(member), SteamAvatars.Read(member), ready,
-                    isOwner);
+                    isOwner, vehicle);
                 if (isOwner)
                     members.Insert(0, entry);
                 else
@@ -306,6 +333,10 @@ namespace HaulHop.Steam
             var server = SteamMatchmaking.GetLobbyData(_lobby, SERVER_KEY);
             ServerAddress = string.IsNullOrEmpty(server) ? null : server;
         }
+
+        /// <summary>Anything but a known vehicle (no data yet, another version of the game) counts as none.</summary>
+        private static LobbyVehicle ParseVehicle(string text) =>
+            int.TryParse(text, out var value) && Enum.IsDefined(typeof(LobbyVehicle), value) ? (LobbyVehicle)value : LobbyVehicle.None;
 
         private void ReadFriends()
         {

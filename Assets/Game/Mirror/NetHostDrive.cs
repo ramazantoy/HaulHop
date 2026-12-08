@@ -27,7 +27,7 @@ namespace HaulHop.Network
         private bool _listening;
 
         public NetHostDrive(NetRoom room, NetRig rig, NetLabNetworkManager manager, IVehicleInput input, ICraneInput craneInput,
-            IGameClock clock, LatencySimulation latency, NetLabConfig config)
+            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session)
         {
             _room = room;
             _rig = rig;
@@ -37,7 +37,7 @@ namespace HaulHop.Network
             _clock = clock;
             _latency = latency;
             _inbox = new CommandInbox(config.CommandTimeout);
-            _seating = SeatRules.Start(config.HostSeat);
+            _seating = SeatRules.Start(session.HostSeat != Seat.None ? session.HostSeat : config.HostSeat);
         }
 
         public Seat Seat => _seating.Host;
@@ -59,13 +59,6 @@ namespace HaulHop.Network
             _manager.ClientLeft -= OnLeft;
             _room.CommandReceived -= OnCommand;
             _room.ResetRequested -= OnResetRequested;
-        }
-
-        public void Swap()
-        {
-            _seating = SeatRules.Swap(_seating);
-            // What the client sent was for the vehicle they have just left.
-            _inbox.Clear();
         }
 
         /// <summary>Puts the host's own vehicle back.</summary>

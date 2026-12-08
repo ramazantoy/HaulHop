@@ -18,10 +18,6 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
-  - m_Id: 1352413184
-    m_Localized: Play
-    m_Metadata:
-      m_Items: []
   - m_Id: 10897283065065472
     m_Localized: Settings
     m_Metadata:
@@ -244,6 +240,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13433582854615040
     m_Localized: High
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089767354368
+    m_Localized: Crane Truck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686016
+    m_Localized: Buggy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686017
+    m_Localized: No vehicle yet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686018
+    m_Localized: Pick your vehicle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880714190848
+    m_Localized: Gas / Brake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299712
+    m_Localized: Steer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299713
+    m_Localized: Handbrake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299714
+    m_Localized: Jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299715
+    m_Localized: Nitro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299716
+    m_Localized: Turn crane
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299717
+    m_Localized: Boom up / down
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299718
+    m_Localized: Winch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299719
+    m_Localized: Magnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299720
+    m_Localized: Reset vehicle
     m_Metadata:
       m_Items: []
   references:

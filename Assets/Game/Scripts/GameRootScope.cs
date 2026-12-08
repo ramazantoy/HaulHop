@@ -68,7 +68,7 @@ namespace HaulHop
             builder.RegisterMessageBroker<PlayerProfileChanged>(messagePipe);
             builder.RegisterMessageBroker<LobbyChanged>(messagePipe);
             // What the lobby asks the network scene to do; read once by the session there.
-            builder.Register<NetLaunch>(Lifetime.Singleton);
+            builder.Register<CoopSession>(Lifetime.Singleton).AsSelf().As<IGameInProgress>();
             // Its boot step loads the global and device data; the settings are applied as they load.
             // The game keeps no slots (only global and device data): without this every start of gameplay logs a slot error.
             builder.UseSave(new SaveOptions { UsesSlots = false });

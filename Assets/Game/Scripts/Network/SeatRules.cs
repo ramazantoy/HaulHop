@@ -1,8 +1,10 @@
+using HaulHop.Platform;
+
 namespace HaulHop.Network
 {
     /// <summary>
     /// Two players, two vehicles. The client takes the vehicle the host is not in; with nobody joined its vehicle stays
-    /// parked, and the host may change vehicles alone.
+    /// parked. Who drives which is chosen in the lobby and does not change during the game.
     /// </summary>
     public static class SeatRules
     {
@@ -14,12 +16,9 @@ namespace HaulHop.Network
 
         public static Seating Leave(in Seating seating) => new Seating(seating.Host, Seat.None);
 
-        /// <summary>The host moves to the other vehicle; a client that is there takes the one the host left.</summary>
-        public static Seating Swap(in Seating seating)
-        {
-            var host = Other(seating.Host);
-            return new Seating(host, seating.Client == Seat.None ? Seat.None : seating.Host);
-        }
+        /// <summary>The seat of a lobby pick; <see cref="Seat.None"/> for none.</summary>
+        public static Seat Of(LobbyVehicle vehicle) =>
+            vehicle == LobbyVehicle.Truck ? Seat.Truck : vehicle == LobbyVehicle.Buggy ? Seat.Buggy : Seat.None;
 
         private static Seat Other(Seat seat) => seat == Seat.Truck ? Seat.Buggy : Seat.Truck;
     }

@@ -52,7 +52,7 @@ namespace HaulHop.Tests.Lobby
             Assert.That(lobby.Members[0].Name, Is.EqualTo("Ada"));
             Assert.That(lobby.Members[0].IsOwner && lobby.Members[0].Ready, Is.True);
             Assert.That(recorder.States, Is.EqualTo(new[] { LobbyState.InLobby }));
-            Assert.That(LobbyRules.CanStart(lobby.Members, lobby.IsOwner), Is.True);
+            Assert.That(LobbyRules.CanStart(lobby.Members, lobby.IsOwner), Is.False, "a vehicle has to be picked first");
         }
 
         [Test]
@@ -80,6 +80,53 @@ namespace HaulHop.Tests.Lobby
             Assert.That(lobby.State, Is.EqualTo(LobbyState.None));
             Assert.That(lobby.Members, Is.Empty);
             Assert.That(recorder.States[recorder.States.Count - 1], Is.EqualTo(LobbyState.None));
+        }
+
+        [Test]
+        public void ThePickedVehicleIsKeptAndForgottenWithTheLobby()
+        {
+            var lobby = Make(out var recorder);
+            lobby.Create();
+            Assert.That(lobby.Members[0].Vehicle, Is.EqualTo(LobbyVehicle.None));
+            Assert.That(LobbyRules.CanStart(lobby.Members, lobby.IsOwner), Is.False);
+
+            lobby.SetVehicle(LobbyVehicle.Buggy);
+
+            Assert.That(lobby.Members[0].Vehicle, Is.EqualTo(LobbyVehicle.Buggy));
+            Assert.That(lobby.Members[0].IsOwner, Is.True);
+            Assert.That(LobbyRules.CanStart(lobby.Members, lobby.IsOwner), Is.True);
+            Assert.That(recorder.States.Count, Is.EqualTo(2));
+
+            lobby.Leave();
+            lobby.Create();
+            Assert.That(lobby.Members[0].Vehicle, Is.EqualTo(LobbyVehicle.None));
+        }
+
+        [Test]
+        public void PickingOutsideALobbyIsIgnored()
+        {
+            var lobby = Make(out var recorder);
+
+            lobby.SetVehicle(LobbyVehicle.Truck);
+
+            Assert.That(recorder.States, Is.Empty);
+        }
+
+        [Test]
+        public void ALobbyMadeAfterLeavingIsOwnedAndStartsClean()
+        {
+            // A player who left a game makes a new lobby: nothing of the old one is left, and they own it.
+            var lobby = Make(out _);
+            lobby.Create();
+            lobby.PublishServer("old-host");
+            lobby.Leave();
+
+            lobby.Create();
+
+            Assert.That(lobby.IsOwner, Is.True);
+            Assert.That(lobby.ServerAddress, Is.Null);
+            Assert.That(lobby.Members.Count, Is.EqualTo(1));
+            Assert.That(lobby.Members[0].IsOwner, Is.True);
         }
 
         [Test]

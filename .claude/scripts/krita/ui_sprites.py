@@ -99,4 +99,34 @@ def draw_logo():
     word("HAUL", "Logo_Haul", 4)
     word("HOP", "Logo_Hop", 6)
 draw_logo()
+
+# Vehicle icons for the lobby cards and the in-game hints: side view, facing right, 384x256, white on transparent.
+def draw_vehicles():
+    def ring(cx, cy, r, seed, size=16):
+        return lambda n, v: line_stroke(n, v, [(cx + r * math.cos(2 * math.pi * i / 22 + 0.3), cy + r * math.sin(2 * math.pi * i / 22 + 0.3)) for i in range(24)], size, seed, p=(1, 1, 1))
+    def truck(d, n, v):
+        line_stroke(n, v, [(24, 176), (360, 172)], 14, 101, p=(0.9, 1, 0.8))                              # chassis
+        line_stroke(n, v, [(246, 172), (248, 96), (298, 94), (338, 134), (356, 138), (358, 172)], 14, 102, p=(0.9, 1, 0.8))  # cab
+        line_stroke(n, v, [(266, 112), (292, 112), (318, 136), (266, 136), (266, 114)], 10, 103, p=(0.9, 1, 0.8))             # window
+        line_stroke(n, v, [(40, 154), (236, 152)], 12, 104, p=(0.8, 1, 0.8))                                # flatbed
+        blob(n, v, 120, 146, 14, 105)                                                                       # crane turntable
+        line_stroke(n, v, [(120, 142), (176, 70), (214, 44)], 16, 106, p=(0.9, 1, 0.9))                     # boom
+        line_stroke(n, v, [(214, 48), (216, 112)], 7, 107, p=(0.9, 1, 0.9))                                 # cable
+        line_stroke(n, v, [(198, 114), (234, 114), (230, 126), (202, 126), (198, 116)], 10, 108, p=(0.9, 1, 0.9))             # magnet
+        for k, cx in enumerate((84, 154, 294)):
+            ring(cx, 190, 30, 110 + k)(n, v)
+            blob(n, v, cx, 190, 8, 120 + k)
+    sprite("Icon_Truck", 384, 256, truck)
+    def buggy(d, n, v):
+        line_stroke(n, v, [(54, 166), (98, 142), (206, 140), (262, 156), (328, 164), (332, 190), (56, 190), (54, 168)], 14, 131, p=(0.9, 1, 0.8))  # body
+        line_stroke(n, v, [(120, 142), (146, 84), (226, 82), (252, 150)], 12, 132, p=(0.9, 1, 0.8))         # roll cage
+        line_stroke(n, v, [(146, 84), (150, 142)], 9, 133, p=(0.9, 1, 0.8))
+        line_stroke(n, v, [(176, 112), (214, 110)], 9, 134, p=(0.9, 1, 0.8))                                 # seat
+        for k, cx in enumerate((104, 276)):
+            ring(cx, 202, 42, 140 + k, size=18)(n, v)
+            ring(cx, 202, 18, 150 + k, size=10)(n, v)
+            blob(n, v, cx, 202, 7, 160 + k)
+    sprite("Icon_Buggy", 384, 256, buggy)
+draw_vehicles()
+
 result = results

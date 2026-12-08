@@ -86,7 +86,7 @@ namespace HaulHop.Network
             }
             if (_session.Hosting && _room.Seating.Client == Seat.None) _text.Append("waiting for a friend...\n");
             if (_holding) _text.AppendFormat("load shake {0:0.0} mm (worst frame step)\n", _steadiness.Worst * 1000f);
-            _text.Append(_session.Hosting ? "\nTab trade seats   Backspace reset" : "\nBackspace reset");
+            _text.Append("\nBackspace reset");
             _text.Append("   Esc leave");
             _label.text = _text.ToString();
         }

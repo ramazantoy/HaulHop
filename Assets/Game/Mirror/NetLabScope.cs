@@ -1,5 +1,6 @@
 using AF.Core;
 using HaulHop.Crane;
+using HaulHop.UI;
 using HaulHop.Vehicles;
 using MessagePipe;
 using Mirror;
@@ -46,6 +47,12 @@ namespace HaulHop.Network
         [SerializeField, Required, Tooltip("The debug display.")]
         private UIDocument _hud;
 
+        [SerializeField, Required, Tooltip("The controls of the player's vehicle (Assets/Game/UI/Hints/ControlHints.uxml).")]
+        private UIDocument _hints;
+
+        [SerializeField, Required, Tooltip("The pictures of the control hints (Assets/Game/UI/Prompts/PromptIcons.asset).")]
+        private PromptIcons _promptIcons;
+
         protected override void ConfigureScene(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
             builder.RegisterComponent(_camera);
@@ -62,8 +69,12 @@ namespace HaulHop.Network
             builder.Register<NetClientDrive>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             // The drive listens before the session starts the network.
-            builder.RegisterEntryPoint<NetLabDrive>().AsSelf();
-            builder.RegisterEntryPoint<NetSession>().AsSelf();
+            builder.RegisterEntryPoint<NetLabDrive>().AsSelf().As<ISeatSource>();
+            builder.RegisterInstance(_promptIcons);
+            builder.RegisterEntryPoint<ControlHints>().WithParameter(_hints);
+            builder.RegisterEntryPoint<NetSession>().AsSelf().As<ICoopNetwork>();
+            // The one way back to the menu.
+            builder.Register<CoopExit>(Lifetime.Singleton);
             builder.RegisterEntryPoint<NetLabHud>();
         }
     }

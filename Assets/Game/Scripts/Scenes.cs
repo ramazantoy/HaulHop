@@ -4,7 +4,6 @@ namespace HaulHop
     public static class Scenes
     {
         public const string Menu = "Menu";
-        public const string Gameplay = "Gameplay";
         public const string NetLab = "NetLab";
     }
 }

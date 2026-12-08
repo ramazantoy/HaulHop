@@ -1,0 +1,43 @@
+/* The controls of the vehicle being driven: a column at the left middle, each line a dark label plate with the key pictures
+   (white sprites) and what they do. Nothing here takes the pointer. */
+.hints {
+    position: absolute;
+    left: 28px;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.hint {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 6px 16px 6px 10px;
+    border-radius: 10px;
+    background-color: rgba(42, 36, 32, 0.8);
+}
+
+.hint__icon {
+    width: 44px;
+    height: 44px;
+    margin-right: 2px;
+}
+
+.hint__label {
+    margin-left: 8px;
+    font-size: 24px;
+    color: var(--hh-text);
+}
+
+/* A control without a picture: the blank key, its name on top. */
+.hint__cap-text {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-text-align: middle-center;
+    font-size: 16px;
+    color: var(--hh-text-on-paper);
+}

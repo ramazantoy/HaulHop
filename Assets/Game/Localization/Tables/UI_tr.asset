@@ -18,10 +18,6 @@ MonoBehaviour:
   m_Metadata:
     m_Items: []
   m_TableData:
-  - m_Id: 1352413184
-    m_Localized: Oyna
-    m_Metadata:
-      m_Items: []
   - m_Id: 10897283065065472
     m_Localized: Ayarlar
     m_Metadata:
@@ -245,6 +241,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13433582854615040
     m_Localized: "Y\xFCksek"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089767354368
+    m_Localized: "Vin\xE7 Kamyon"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686016
+    m_Localized: Buggy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686017
+    m_Localized: "Ara\xE7 se\xE7ilmedi"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686018
+    m_Localized: "Arac\u0131n\u0131 se\xE7"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880714190848
+    m_Localized: Gaz / Fren
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299712
+    m_Localized: Direksiyon
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299713
+    m_Localized: El freni
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299714
+    m_Localized: "Z\u0131pla"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299715
+    m_Localized: Nitro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299716
+    m_Localized: "Vinci d\xF6nd\xFCr"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299717
+    m_Localized: "Kolu kald\u0131r / indir"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299718
+    m_Localized: Halat
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299719
+    m_Localized: "M\u0131knat\u0131s"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299720
+    m_Localized: "Arac\u0131 s\u0131f\u0131rla"
     m_Metadata:
       m_Items: []
   references:

@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using AF.Core;
-using Cysharp.Threading.Tasks;
 using HaulHop.Platform;
 using Mirror;
 #if STORE_STEAM
@@ -13,12 +12,12 @@ using VContainer.Unity;
 namespace HaulHop.Network
 {
     /// <summary>
-    /// Hosts or joins when the scene starts, and stops when it ends. What the lobby asked for (<see cref="NetLaunch"/>) decides;
+    /// Hosts or joins when the scene starts, and stops when it ends. What the lobby asked for (<see cref="CoopSession"/>) decides;
     /// without it, in the Editor the main window hosts and a Multiplayer Play Mode window joins, and a player joins when started
     /// with -netjoin. Both windows keep running while unfocused for as long as the session lasts, or the one not being used
-    /// would drop the connection.
+    /// would drop the connection. Leaving for the menu is <see cref="CoopExit"/>'s job, which stops this first.
     /// </summary>
-    internal sealed class NetSession : IStartable, IDisposable
+    internal sealed class NetSession : IStartable, IDisposable, ICoopNetwork
     {
         private const string JOIN_ARGUMENT = "-netjoin";
 
@@ -26,37 +25,38 @@ namespace HaulHop.Network
         private readonly NetLabConfig _config;
         private readonly LatencySimulation _latency;
         private readonly ILobby _lobby;
-        private readonly ISceneLoader _scenes;
         private readonly NetTransportKind _transport;
         private readonly string _address;
         private bool _ranInBackground;
         private bool _started;
-        private bool _leaving;
 
-        public NetSession(NetLabNetworkManager manager, NetLabConfig config, LatencySimulation latency, NetLaunch launch,
-            ILobby lobby, ISceneLoader scenes)
+        public NetSession(NetLabNetworkManager manager, NetLabConfig config, LatencySimulation latency, CoopSession coop, ILobby lobby)
         {
             _manager = manager;
             _config = config;
             _latency = latency;
             _lobby = lobby;
-            _scenes = scenes;
-            if (launch.IsSet)
+            // Nothing asked (the scene opened directly in the Editor, or a Multiplayer Play Mode window): the session is made here.
+            if (!coop.HasRequest)
             {
-                Hosting = launch.Mode == NetLaunchMode.Host;
-                _transport = launch.Transport;
-                _address = launch.Address;
-            }
-            else
-            {
-                Hosting = !Joining();
+                if (Joining())
+                    coop.Join(NetTransportKind.Kcp, string.Empty);
+                else
+                    coop.Host(NetTransportKind.Kcp);
             }
 
             // Taken: a later load of this scene starts from the defaults again.
-            launch.Clear();
+            var request = coop.TakeRequest().Value;
+            Hosting = request.Role == CoopRole.Host;
+            _transport = request.Transport;
+            _address = request.Address;
+            HostSeat = request.HostSeat;
         }
 
         public bool Hosting { get; }
+
+        /// <summary>The vehicle the host chose in the lobby; none when the scene was opened without one.</summary>
+        public Seat HostSeat { get; }
 
         /// <summary>A client that is no longer connecting or connected: the host left, or it never answered.</summary>
         public bool Lost => _started && !Hosting && !NetworkClient.active;
@@ -81,21 +81,10 @@ namespace HaulHop.Network
             }
         }
 
-        /// <summary>Goes back to the menu and leaves the lobby; the scene's disposal stops the network.</summary>
-        public void Leave()
-        {
-            if (_leaving) return;
-            _leaving = true;
-            _lobby.Leave();
-            // Before the load: the scene's objects, the manager among them, are destroyed first and Mirror does not stop itself then.
-            Stop();
-            // This scene is replaced; nothing here is touched after the load.
-            _scenes.Load<MenuState>(Scenes.Menu).Forget();
-        }
-
         public void Dispose() => Stop();
 
-        private void Stop()
+        /// <summary>Stops the client and the server and gives back Run In Background. Before the scene is replaced: its objects, the manager among them, are destroyed first and Mirror does not stop itself then.</summary>
+        public void Stop()
         {
             if (!_started) return;
             _started = false;
@@ -105,12 +94,17 @@ namespace HaulHop.Network
                 if (NetworkServer.active && NetworkClient.active) _manager.StopHost();
                 else if (NetworkClient.active) _manager.StopClient();
                 else if (NetworkServer.active) _manager.StopServer();
-                return;
+            }
+            else
+            {
+                // The manager is already destroyed (the scene is going away): shut Mirror's statics down directly.
+                if (NetworkClient.active) NetworkClient.Shutdown();
+                if (NetworkServer.active) NetworkServer.Shutdown();
             }
 
-            // The manager is already destroyed (the scene is going away): shut Mirror's statics down directly.
-            if (NetworkClient.active) NetworkClient.Shutdown();
-            if (NetworkServer.active) NetworkServer.Shutdown();
+            // A role that outlives its session is what made a player who left a game unable to host the next one.
+            if (NetworkClient.active || NetworkServer.active)
+                Log.Error("Net: the network is still running after the session was stopped.");
         }
 
         private void UseTransport()

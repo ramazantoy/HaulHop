@@ -414,6 +414,62 @@
     color: var(--hh-teal);
 }
 
+/* The vehicle of a card: its drawing and name, and (on the local player's card only) the two buttons that pick it. */
+.lobby-card__vehicle {
+    align-items: center;
+    margin-top: 8px;
+}
+
+.lobby-card__vehicle-icon {
+    width: 192px;
+    height: 128px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Buggy.png");
+    -unity-background-image-tint-color: var(--hh-ink-soft);
+}
+
+.lobby-card__vehicle-icon--truck {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Truck.png");
+}
+
+.lobby-card__vehicle-icon--none {
+    opacity: 0.25;
+}
+
+.lobby-card__vehicle-name {
+    font-size: 26px;
+    min-height: 32px;
+}
+
+.lobby-card__picks {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 12px;
+}
+
+.lobby-card__picks--hidden {
+    display: none;
+}
+
+.unity-button.lobby-pick {
+    min-width: 168px;
+    min-height: 64px;
+    padding: 10px 18px;
+    margin: 0 6px;
+    font-size: 24px;
+}
+
+.unity-button.lobby-pick--chosen {
+    -unity-background-image-tint-color: var(--hh-teal);
+}
+
+.unity-button.lobby-pick:disabled {
+    opacity: 0.4;
+}
+
+.lobby-card--ready .lobby-card__vehicle-icon {
+    -unity-background-image-tint-color: var(--hh-teal);
+}
+
 .lobby-status {
     margin-bottom: 8px;
     font-size: 24px;

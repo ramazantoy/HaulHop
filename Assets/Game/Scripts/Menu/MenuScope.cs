@@ -48,6 +48,7 @@ namespace HaulHop.Menu
             builder.RegisterEntryPoint<CreditsPresenter>().WithParameter(_credits).AsSelf();
             builder.RegisterEntryPoint<FriendsPanel>().AsSelf();
             builder.RegisterEntryPoint<LobbyPanel>().AsSelf();
+            builder.RegisterEntryPoint<CoopLeakCheck>();
             builder.RegisterEntryPoint<MenuPresenter>();
         }
     }

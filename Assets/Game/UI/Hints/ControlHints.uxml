@@ -1,0 +1,4 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="ControlHints.uss" />
+    <ui:VisualElement name="controlHints" class="hints" picking-mode="Ignore" />
+</ui:UXML>

@@ -39,6 +39,9 @@ namespace HaulHop.Platform
 
         void SetReady(bool ready);
 
+        /// <summary>Says which vehicle the local player wants, or <see cref="LobbyVehicle.None"/> to let go. The other member sees it.</summary>
+        void SetVehicle(LobbyVehicle vehicle);
+
         /// <summary>Owner only: tells the members the game is hosted and where.</summary>
         void PublishServer(string address);
 

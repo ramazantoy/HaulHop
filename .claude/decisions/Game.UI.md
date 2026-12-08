@@ -64,9 +64,14 @@ Referans görsel yalnız stil referansı (repoya girmedi). Arka plan düz kahve 
 Doğrulama: Play'de (kare adımlama) `NavigationMove/Submit/Cancel` ile ana → ayarlar → B (odak Ayarlar'da), çıkış onayı (odak Hayır, B kapatır, odak Çık'ta), odaksızken yön ve B, dropdown'da B yalnız popup'ı kapatır, ayar sekmeleri. Sanal gamepad odaksız Editor'da oyuna ulaşmıyor: LB/RB/Y `GameInputTests` ile, gerçek kol kullanıcıda.
 
 ## Lobi (M7, 2026-12-07)
-Ana menüde **Co-op** düğmesi (Oyna'nın altında) `LobbyPanel`'i (Screen) açar; açılışta lobi kurar (açıksa dokunmaz). İki oyuncu kartı
+Ana menüde **Co-op** düğmesi (ilk düğme, açılış odağı; "Oyna" M8 A'da kalktı) `LobbyPanel`'i (Screen) açar; açılışta lobi kurar (açıksa dokunmaz). İki oyuncu kartı
 (avatar, ad, "Ev sahibi/Hazır/Hazır değil"), durum satırı, birincil düğme (sahipte Başlat, misafirde Hazırım/Hazır değilim),
 Arkadaş davet et, Ayrıl. Davet `FriendsPanel` (Modal): çevrimiçi arkadaşlar, lobide olana Katıl, diğerine Davet et. Panel
 kapalıyken de lobiyi izler: menüdeyken kabul edilen davet lobiyi açar, host oyunu açınca misafir kendiliğinden bağlanır. Avatar
 dönüşümü ve texture ömrü `AvatarView`'de (profil rozeti de kullanır). Stil `Menu.uss`'in sonunda (`lobby-*`, `friend-row*`),
 yeni sprite yok. Anahtarlar `UI` tablosunda `lobby.*`, `friends.*`, `menu.coop` (en/tr).
+
+## M8 Faz B — lobi araç satırı, oyun içi kontrol ipuçları (2026-12-08)
+- Lobi kartı: araç çizimi (`Icon_Truck/Icon_Buggy`, Krita), adı, ve yalnız oyuncunun kendi kartında iki seçim düğmesi; seçili düğme teal, rakibin tuttuğu devre dışı. Araç seçilmediyse odak seçim düğmesinde ve durum satırı "Aracını seç".
+- `ControlHints` (`UI/Hints/ControlHints.uxml`): ekranın sol ortasında dikey liste; satır = cihazın tuş resimleri + eylem adı. İçerik koltuğa göre `ControlHintSets` (kamyon: vinç + mıknatıs, buggy: zıpla + nitro). Resim/cihaz/yerleşim/rebind/dil takibi `UiPromptBar` ile aynı (`PromptIconView` ortak). Koltuk kaynağı `ISeatSource` (NetLabDrive). Etiketler `hint.*` anahtarları (en/tr).
+- Bilinen: Direksiyon satırı bileşik binding sırasıyla "D A" gösteriyor; etiket ya da binding sırası ileride düzeltilebilir.

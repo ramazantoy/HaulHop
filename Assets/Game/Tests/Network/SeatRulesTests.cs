@@ -1,4 +1,5 @@
 using HaulHop.Network;
+using HaulHop.Platform;
 using NUnit.Framework;
 
 namespace HaulHop.Tests.Network
@@ -32,22 +33,19 @@ namespace HaulHop.Tests.Network
             Assert.That(left.Client, Is.EqualTo(Seat.None));
         }
 
-        [Test]
-        public void SwappingTradesTheSeats()
-        {
-            var swapped = SeatRules.Swap(new Seating(Seat.Truck, Seat.Buggy));
-
-            Assert.That(swapped.Host, Is.EqualTo(Seat.Buggy));
-            Assert.That(swapped.Client, Is.EqualTo(Seat.Truck));
-        }
+        [TestCase(LobbyVehicle.Truck, Seat.Truck)]
+        [TestCase(LobbyVehicle.Buggy, Seat.Buggy)]
+        [TestCase(LobbyVehicle.None, Seat.None)]
+        public void ALobbyPickMapsToItsSeat(LobbyVehicle pick, Seat expected) =>
+            Assert.That(SeatRules.Of(pick), Is.EqualTo(expected));
 
         [Test]
-        public void AHostAloneChangesVehiclesAndNobodyAppears()
+        public void TheLobbyPickOfTheHostLeavesTheOtherVehicleToTheGuest()
         {
-            var swapped = SeatRules.Swap(new Seating(Seat.Truck, Seat.None));
+            var joined = SeatRules.Join(SeatRules.Start(SeatRules.Of(LobbyVehicle.Buggy)));
 
-            Assert.That(swapped.Host, Is.EqualTo(Seat.Buggy));
-            Assert.That(swapped.Client, Is.EqualTo(Seat.None));
+            Assert.That(joined.Host, Is.EqualTo(Seat.Buggy));
+            Assert.That(joined.Client, Is.EqualTo(Seat.Truck));
         }
     }
 }

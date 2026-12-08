@@ -137,23 +137,6 @@ namespace HaulHop.UI
                 row.Add(Draw(icon));
         }
 
-        private VisualElement Draw(PromptIcon icon)
-        {
-            if (icon.Sprite != null)
-            {
-                var image = new Image { sprite = icon.Sprite, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-                image.AddToClassList(ICON);
-                return image;
-            }
-
-            // No picture for this control: the blank key with its name on it.
-            var cap = new Image { sprite = _icons.BlankKey, scaleMode = ScaleMode.ScaleToFit, pickingMode = PickingMode.Ignore };
-            cap.AddToClassList(ICON);
-            cap.AddToClassList(KEY_CAP);
-            var text = new Label(icon.Text) { pickingMode = PickingMode.Ignore };
-            text.AddToClassList(KEY_TEXT);
-            cap.Add(text);
-            return cap;
-        }
+        private VisualElement Draw(PromptIcon icon) => PromptIconView.Create(icon, _icons.BlankKey, ICON, KEY_CAP, KEY_TEXT);
     }
 }

@@ -7,8 +7,7 @@
                 <ui:VisualElement class="logo__word logo__word--hop"><ui:VisualElement class="logo__ink" picking-mode="Ignore" /></ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="mainButtons" class="menu-buttons">
-                <ui:Button name="playButton" class="menu-button brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.play" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--play" picking-mode="Ignore" /></ui:Button>
-                <ui:Button name="coopButton" class="menu-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.coop" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--play" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="coopButton" class="menu-button brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.coop" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--play" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="settingsButton" class="menu-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.settings" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--settings" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="creditsButton" class="menu-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.credits" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--credits" picking-mode="Ignore" /></ui:Button>
                 <ui:Button name="quitButton" class="menu-button brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.quit" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--quit" picking-mode="Ignore" /></ui:Button>
@@ -66,11 +65,27 @@
                         <ui:Image name="lobbyCardAvatar" class="avatar avatar--l lobby-card__avatar" />
                         <ui:Label name="lobbyCardName" class="lobby-card__name" />
                         <ui:Label name="lobbyCardBadge" class="lobby-card__badge" />
+                        <ui:VisualElement class="lobby-card__vehicle">
+                            <ui:VisualElement name="lobbyCardVehicleIcon" class="lobby-card__vehicle-icon" picking-mode="Ignore" />
+                            <ui:Label name="lobbyCardVehicleName" class="lobby-card__vehicle-name" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="lobbyCardPicks" class="lobby-card__picks">
+                            <ui:Button name="lobbyPickTruck" class="unity-button brush-b lobby-pick"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.vehicle.truck" /></Bindings></ui:Button>
+                            <ui:Button name="lobbyPickBuggy" class="unity-button brush-c lobby-pick"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.vehicle.buggy" /></Bindings></ui:Button>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                     <ui:VisualElement name="lobbyGuestCard" class="lobby-card lobby-card--empty">
                         <ui:Image name="lobbyCardAvatar" class="avatar avatar--l lobby-card__avatar" />
                         <ui:Label name="lobbyCardName" class="lobby-card__name" />
                         <ui:Label name="lobbyCardBadge" class="lobby-card__badge" />
+                        <ui:VisualElement class="lobby-card__vehicle">
+                            <ui:VisualElement name="lobbyCardVehicleIcon" class="lobby-card__vehicle-icon" picking-mode="Ignore" />
+                            <ui:Label name="lobbyCardVehicleName" class="lobby-card__vehicle-name" />
+                        </ui:VisualElement>
+                        <ui:VisualElement name="lobbyCardPicks" class="lobby-card__picks">
+                            <ui:Button name="lobbyPickTruck" class="unity-button brush-b lobby-pick"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.vehicle.truck" /></Bindings></ui:Button>
+                            <ui:Button name="lobbyPickBuggy" class="unity-button brush-c lobby-pick"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.vehicle.buggy" /></Bindings></ui:Button>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label name="lobbyStatus" class="lobby-status" />

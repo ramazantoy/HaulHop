@@ -5,7 +5,6 @@ namespace HaulHop.Menu
     {
         public const string MAIN_SCREEN = "mainScreen";
         public const string MAIN_BUTTONS = "mainButtons";
-        public const string PLAY_BUTTON = "playButton";
         public const string COOP_BUTTON = "coopButton";
         public const string SETTINGS_BUTTON = "settingsButton";
         public const string CREDITS_BUTTON = "creditsButton";
@@ -47,6 +46,11 @@ namespace HaulHop.Menu
         public const string LOBBY_CARD_AVATAR = "lobbyCardAvatar";
         public const string LOBBY_CARD_NAME = "lobbyCardName";
         public const string LOBBY_CARD_BADGE = "lobbyCardBadge";
+        public const string LOBBY_CARD_VEHICLE_ICON = "lobbyCardVehicleIcon";
+        public const string LOBBY_CARD_VEHICLE_NAME = "lobbyCardVehicleName";
+        public const string LOBBY_CARD_PICKS = "lobbyCardPicks";
+        public const string LOBBY_PICK_TRUCK = "lobbyPickTruck";
+        public const string LOBBY_PICK_BUGGY = "lobbyPickBuggy";
         public const string LOBBY_STATUS = "lobbyStatus";
         public const string LOBBY_PRIMARY_BUTTON = "lobbyPrimaryButton";
         public const string LOBBY_INVITE_BUTTON = "lobbyInviteButton";

@@ -66,6 +66,10 @@ public static class ClaudeNetLabSetup
         hud.panelSettings = Load<PanelSettings>("Assets/Game/UI/HaulHopPanel.asset");
         hud.visualTreeAsset = Load<VisualTreeAsset>("Assets/Game/UI/Debug/VehicleHud.uxml");
 
+        var hints = new GameObject("Control Hints").AddComponent<UIDocument>();
+        hints.panelSettings = Load<PanelSettings>("Assets/Game/UI/HaulHopPanel.asset");
+        hints.visualTreeAsset = Load<VisualTreeAsset>("Assets/Game/UI/Hints/ControlHints.uxml");
+
         var host = new GameObject("SceneScope");
         host.SetActive(false);
         var scope = host.AddComponent<NetLabScope>();
@@ -79,6 +83,8 @@ public static class ClaudeNetLabSetup
         Refer(scope, "_buggy", buggy.GetComponent<NetVehicle>());
         Refer(scope, "_crane", truck.GetComponent<NetCrane>());
         Refer(scope, "_hud", hud);
+        Refer(scope, "_hints", hints);
+        Refer(scope, "_promptIcons", Load<HaulHop.UI.PromptIcons>("Assets/Game/UI/Prompts/PromptIcons.asset"));
         host.SetActive(true);
 
         EditorSceneManager.SaveScene(scene, ScenePath);

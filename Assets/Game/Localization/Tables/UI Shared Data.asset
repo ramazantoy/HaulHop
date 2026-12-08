@@ -15,10 +15,6 @@ MonoBehaviour:
   m_TableCollectionName: UI
   m_TableCollectionNameGuidString: fcd9cf219da082142a209d0cc47936b3
   m_Entries:
-  - m_Id: 1352413184
-    m_Key: menu.play
-    m_Metadata:
-      m_Items: []
   - m_Id: 10897283065065472
     m_Key: menu.settings
     m_Metadata:
@@ -241,6 +237,62 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 13433582854615040
     m_Key: settings.quality.high
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089767354368
+    m_Key: lobby.vehicle.truck
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686016
+    m_Key: lobby.vehicle.buggy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686017
+    m_Key: lobby.vehicle.none
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13473089817686018
+    m_Key: lobby.pick_vehicle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880714190848
+    m_Key: hint.throttle
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299712
+    m_Key: hint.steer
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299713
+    m_Key: hint.handbrake
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299714
+    m_Key: hint.jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299715
+    m_Key: hint.nitro
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299716
+    m_Key: hint.crane_yaw
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299717
+    m_Key: hint.crane_boom
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299718
+    m_Key: hint.crane_winch
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299719
+    m_Key: hint.magnet
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13474880781299720
+    m_Key: hint.reset
     m_Metadata:
       m_Items: []
   m_Metadata:

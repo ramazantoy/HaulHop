@@ -6,8 +6,8 @@ namespace HaulHop.Tests.UI
 {
     public sealed class HardcodedTextValidatorTests
     {
-        private const string BOUND = "<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Button text=\"Play\"><Bindings>" +
-                                     "<UnityEngine.Localization.LocalizedString property=\"text\" table=\"UI\" entry=\"menu.play\" />" +
+        private const string BOUND = "<ui:UXML xmlns:ui=\"UnityEngine.UIElements\"><ui:Button text=\"Quit\"><Bindings>" +
+                                     "<UnityEngine.Localization.LocalizedString property=\"text\" table=\"UI\" entry=\"menu.quit\" />" +
                                      "</Bindings></ui:Button></ui:UXML>";
 
         [Test]

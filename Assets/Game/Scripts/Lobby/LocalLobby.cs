@@ -55,6 +55,14 @@ namespace HaulHop.Lobby
         {
         }
 
+        public void SetVehicle(LobbyVehicle vehicle)
+        {
+            if (State != LobbyState.InLobby) return;
+            var me = Members[0];
+            Members = new[] { new LobbyMember(me.Id, me.Name, me.Avatar, me.Ready, me.IsOwner, vehicle) };
+            Publish();
+        }
+
         public void PublishServer(string address)
         {
             if (State != LobbyState.InLobby) return;
