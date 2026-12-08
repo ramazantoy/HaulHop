@@ -342,6 +342,18 @@ MonoBehaviour:
     m_Localized: Resume
     m_Metadata:
       m_Items: []
+  - m_Id: 13510589995036672
+    m_Localized: Waiting for connection
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510591731478528
+    m_Localized: Connection lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510592771665920
+    m_Localized: Could not connect
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

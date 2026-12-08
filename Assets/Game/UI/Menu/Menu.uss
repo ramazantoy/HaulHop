@@ -358,6 +358,10 @@
     color: var(--hh-text-on-paper);
 }
 
+.link-text--hidden {
+    display: none;
+}
+
 .quit-prompt__buttons {
     flex-direction: row;
 }

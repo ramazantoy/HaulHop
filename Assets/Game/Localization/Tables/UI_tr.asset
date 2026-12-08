@@ -343,6 +343,18 @@ MonoBehaviour:
     m_Localized: Devam
     m_Metadata:
       m_Items: []
+  - m_Id: 13510589995036672
+    m_Localized: "Ba\u011Flant\u0131 bekleniyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510591731478528
+    m_Localized: "Ba\u011Flant\u0131 koptu"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510592771665920
+    m_Localized: "Ba\u011Flan\u0131lamad\u0131"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -21,6 +21,15 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="linkLostPrompt" class="screen quit-prompt pause-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="quit-prompt__box">
+                <ui:Label name="linkLostText" class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="link.lost" /></Bindings></ui:Label>
+                <ui:Label name="linkFailedText" class="quit-prompt__text link-text--hidden"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="link.failed" /></Bindings></ui:Label>
+                <ui:VisualElement class="quit-prompt__buttons">
+                    <ui:Button name="linkLostMenuButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.menu" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="promptBar" class="prompt-bar" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

@@ -31,6 +31,13 @@ namespace HaulHop.Network
         {
             if (_hold == null)
                 return;
+            // The link gave up while still behind the curtain: the "connection lost" dialog takes over.
+            if (_drive.Link == LinkState.Lost || _drive.Link == LinkState.Failed)
+            {
+                Release();
+                return;
+            }
+
             var stage = ClientStageRule.Of(NetworkClient.isConnected, _client.Connected, _drive.Phase);
             if (stage == ClientStage.Done)
             {

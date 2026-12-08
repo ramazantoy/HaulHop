@@ -65,6 +65,11 @@
     justify-content: center;
 }
 
+/* The connection notice sits under the pause and waiting plates so none covers another. */
+.waiting--low {
+    top: 140px;
+}
+
 .waiting--hidden {
     display: none;
 }

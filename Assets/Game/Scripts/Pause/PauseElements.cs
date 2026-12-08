@@ -11,5 +11,9 @@ namespace HaulHop.Pause
         public const string LEAVE_PROMPT = "pauseLeavePrompt";
         public const string LEAVE_YES = "pauseLeaveYesButton";
         public const string LEAVE_NO = "pauseLeaveNoButton";
+        public const string LINK_PROMPT = "linkLostPrompt";
+        public const string LINK_LOST_TEXT = "linkLostText";
+        public const string LINK_FAILED_TEXT = "linkFailedText";
+        public const string LINK_MENU = "linkLostMenuButton";
     }
 }

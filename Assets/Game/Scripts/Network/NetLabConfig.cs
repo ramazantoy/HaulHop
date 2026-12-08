@@ -18,6 +18,18 @@ namespace HaulHop.Network
         [SerializeField, Min(0.05f), Tooltip("Silence after which a remote player's vehicle parks (s).")]
         private float _commandTimeout = 0.5f;
 
+        [SerializeField, Min(0.2f), Tooltip("Silence from the other player after which the connection-waiting notice shows (s).")]
+        private float _stallSeconds = 1f;
+
+        [SerializeField, Min(2f), Tooltip("How long a connection that went quiet is waited for before it counts as lost (s). Applied to the KCP transport.")]
+        private float _connectionTimeout = 20f;
+
+        [SerializeField, Min(2f), Tooltip("How long a first connection may take before it counts as failed (s). Applied to the Steam transport.")]
+        private float _connectTimeout = 25f;
+
+        public float StallSeconds => _stallSeconds;
+        public float ConnectionTimeout => _connectionTimeout;
+        public float ConnectTimeout => _connectTimeout;
         public Seat HostSeat => _hostSeat;
         public int SendRate => _sendRate;
         public float BufferMultiplier => _bufferMultiplier;

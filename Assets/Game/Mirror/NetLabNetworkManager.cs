@@ -16,9 +16,13 @@ namespace HaulHop.Network
 
         public event Action ClientLeft;
 
+        /// <summary>On the host: the connection of the player on another machine; null while nobody is connected.</summary>
+        public NetworkConnectionToClient RemoteConnection { get; private set; }
+
         public override void OnServerConnect(NetworkConnectionToClient conn)
         {
             base.OnServerConnect(conn);
+            if (conn != NetworkServer.localConnection) RemoteConnection = conn;
             Log.Info($"Net: server connect {conn.connectionId}, local={conn == NetworkServer.localConnection}");
             if (conn != NetworkServer.localConnection) ClientJoined?.Invoke();
         }
@@ -45,7 +49,9 @@ namespace HaulHop.Network
         public override void OnServerDisconnect(NetworkConnectionToClient conn)
         {
             base.OnServerDisconnect(conn);
-            if (conn != NetworkServer.localConnection) ClientLeft?.Invoke();
+            if (conn == NetworkServer.localConnection) return;
+            if (conn == RemoteConnection) RemoteConnection = null;
+            ClientLeft?.Invoke();
         }
     }
 }

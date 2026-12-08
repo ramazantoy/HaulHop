@@ -21,17 +21,19 @@ namespace HaulHop.UI
         private readonly UIDocument _document;
         private readonly IRoomPhaseSource _room;
         private readonly IGameClock _clock;
+        private readonly ILinkSource _link;
         private VisualElement _root;
         private Label _text;
         private Label _dots;
         private int _shownDots = -1;
         private bool _shown;
 
-        public WaitingNotice(UIDocument document, IRoomPhaseSource room, IGameClock clock)
+        public WaitingNotice(UIDocument document, IRoomPhaseSource room, IGameClock clock, ILinkSource link)
         {
             _document = document;
             _room = room;
             _clock = clock;
+            _link = link;
         }
 
         public void Start()
@@ -46,7 +48,8 @@ namespace HaulHop.UI
 
         public void Tick()
         {
-            var waiting = _room.Phase == RoomPhase.Waiting;
+            // A connection that is over has its own dialog; waiting for a player who cannot come would only confuse.
+            var waiting = _room.Phase == RoomPhase.Waiting && _link.Link != LinkState.Lost && _link.Link != LinkState.Failed;
             if (waiting != _shown)
                 Apply(waiting);
             if (!waiting)

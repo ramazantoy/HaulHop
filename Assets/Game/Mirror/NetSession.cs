@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using AF.Core;
 using HaulHop.Platform;
+using kcp2k;
 using Mirror;
 #if STORE_STEAM
 using Mirror.FizzySteam;
@@ -58,8 +59,8 @@ namespace HaulHop.Network
         /// <summary>The vehicle the host chose in the lobby; none when the scene was opened without one.</summary>
         public Seat HostSeat { get; }
 
-        /// <summary>A client that is no longer connecting or connected: the host left, or it never answered.</summary>
-        public bool Lost => _started && !Hosting && !NetworkClient.active;
+        /// <summary>The network has been started and not stopped since.</summary>
+        public bool Started => _started;
 
         public void Start()
         {
@@ -109,9 +110,17 @@ namespace HaulHop.Network
 
         private void UseTransport()
         {
+            // How long a quiet connection is waited for before it drops (the link notice shows long before).
+            if (_transport == NetTransportKind.Kcp && _latency.wrap is KcpTransport kcp)
+            {
+                kcp.Timeout = Mathf.RoundToInt(_config.ConnectionTimeout * 1000f);
+                // KCP builds its settings in Awake, which has already run: run it again, nothing is connected yet.
+                kcp.SendMessage("Awake", SendMessageOptions.DontRequireReceiver);
+            }
 #if STORE_STEAM
             if (_transport != NetTransportKind.Steam) return;
             var steam = _manager.gameObject.AddComponent<FizzySteamworks>();
+            steam.Timeout = Mathf.CeilToInt(_config.ConnectTimeout);
             _latency.wrap.enabled = false;
             _latency.wrap = steam;
 #endif

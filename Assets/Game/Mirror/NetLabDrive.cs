@@ -2,6 +2,8 @@ using System;
 using AF.Input;
 using HaulHop.Vehicles;
 using MessagePipe;
+using Mirror;
+using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer.Unity;
 
@@ -11,7 +13,7 @@ namespace HaulHop.Network
     /// Drives the network trial as host or client: Backspace puts the player's vehicle back,
     /// Esc leaves the session for the menu, and the camera follows whichever vehicle the player sits in.
     /// </summary>
-    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IPartnerPauseSource
+    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IPartnerPauseSource, ILinkSource
     {
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
         private const string PAUSE = "Gameplay/Pause";
@@ -27,12 +29,14 @@ namespace HaulHop.Network
         private readonly InputAction _resetVehicle;
         private readonly InputAction _pause;
         private readonly ICoopPause _coopPause;
+        private readonly NetLabNetworkManager _manager;
+        private readonly LinkWatch _watch;
         private VehicleBody _followed;
         private IDisposable _subscriptions;
         private IDisposable _mode;
 
         public NetLabDrive(NetSession session, CoopExit exit, NetHostDrive host, NetClientDrive client, NetRoom room, NetRig rig,
-            ChaseCamera chase, InputActionAsset actions, IInputModeService modes, ICoopPause coopPause)
+            ChaseCamera chase, InputActionAsset actions, IInputModeService modes, ICoopPause coopPause, NetLabNetworkManager manager, NetLabConfig config)
         {
             _session = session;
             _exit = exit;
@@ -43,6 +47,8 @@ namespace HaulHop.Network
             _chase = chase;
             _modes = modes;
             _coopPause = coopPause;
+            _manager = manager;
+            _watch = new LinkWatch(config.StallSeconds);
             _resetVehicle = actions.FindAction(RESET_VEHICLE, throwIfNotFound: true);
             _pause = actions.FindAction(PAUSE, throwIfNotFound: true);
         }
@@ -55,6 +61,9 @@ namespace HaulHop.Network
 
         /// <summary>The other player has their pause open.</summary>
         public bool PartnerPaused => _session.Hosting ? _room.ClientPaused : _client.Connected && _room.HostPaused;
+
+        /// <summary>The connection to the other player: a short silence is a stall, the transport giving up is the end.</summary>
+        public LinkState Link => _watch.State;
 
         public void Start()
         {
@@ -72,7 +81,7 @@ namespace HaulHop.Network
         {
             if (_session.Hosting) _host.Tick();
             else _client.Tick();
-            if (_session.Lost) _exit.ToMenu();
+            WatchLink();
             Follow();
         }
 
@@ -83,8 +92,28 @@ namespace HaulHop.Network
             _mode?.Dispose();
         }
 
+        /// <summary>Mirror's own clock stamps each message from the other side, so the silence is read from the same clock.</summary>
+        private void WatchLink()
+        {
+            if (!_session.Started) return;
+            if (_session.Hosting)
+            {
+                // The host never loses its link: no connection is the waiting room, and a dropped one is the client leaving.
+                var remote = _manager.RemoteConnection;
+                _watch.Update(true, remote != null, remote != null ? Time.time - remote.lastMessageTime : 0f);
+                return;
+            }
+
+            var connection = NetworkClient.connection;
+            _watch.Update(NetworkClient.active, NetworkClient.isConnected, connection != null ? Time.time - connection.lastMessageTime : 0f);
+        }
+
         private void OnPause()
         {
+            // The connection is over: the dialog owns the screen, a pause menu would sit under it.
+            if (_watch.State == LinkState.Lost || _watch.State == LinkState.Failed)
+                return;
+
             // Still behind the loading curtain: Esc backs out of joining instead of opening a menu nobody can see.
             if (!_session.Hosting && !_client.Connected)
             {

@@ -339,6 +339,18 @@ MonoBehaviour:
     m_Key: prompt.resume
     m_Metadata:
       m_Items: []
+  - m_Id: 13510589995036672
+    m_Key: hint.link_stalled
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510591731478528
+    m_Key: link.lost
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13510592771665920
+    m_Key: link.failed
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
