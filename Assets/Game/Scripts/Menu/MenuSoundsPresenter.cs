@@ -84,6 +84,6 @@ namespace HaulHop.Menu
 
         private static bool IsBack(string name) =>
             name == MenuElements.SETTINGS_BACK_BUTTON || name == MenuElements.CREDITS_BACK_BUTTON ||
-            name == MenuElements.QUIT_NO_BUTTON;
+            name == MenuElements.QUIT_NO_BUTTON || name == HaulHop.Pause.PauseElements.LEAVE_NO;
     }
 }

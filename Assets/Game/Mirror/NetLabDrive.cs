@@ -15,7 +15,6 @@ namespace HaulHop.Network
     {
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
         private const string PAUSE = "Gameplay/Pause";
-        private const string CANCEL = "UI/Cancel";
 
         private readonly NetSession _session;
         private readonly CoopExit _exit;
@@ -27,7 +26,6 @@ namespace HaulHop.Network
         private readonly IInputModeService _modes;
         private readonly InputAction _resetVehicle;
         private readonly InputAction _pause;
-        private readonly InputAction _cancel;
         private readonly ICoopPause _coopPause;
         private VehicleBody _followed;
         private IDisposable _subscriptions;
@@ -45,7 +43,6 @@ namespace HaulHop.Network
             _chase = chase;
             _modes = modes;
             _coopPause = coopPause;
-            _cancel = actions.FindAction(CANCEL, throwIfNotFound: true);
             _resetVehicle = actions.FindAction(RESET_VEHICLE, throwIfNotFound: true);
             _pause = actions.FindAction(PAUSE, throwIfNotFound: true);
         }
@@ -65,9 +62,8 @@ namespace HaulHop.Network
             _mode = _modes.Request(InputModes.Drive);
             var bag = DisposableBag.CreateBuilder();
             _resetVehicle.Subscribe(_ => Reset()).AddTo(bag);
-            // Esc opens the pause; with the pause menu open the UI map is on and Cancel closes it (the pause panel takes this over).
+            // Esc opens the pause; with it open the UI map is on and Back (the pause panel) closes it.
             _pause.Subscribe(_ => OnPause()).AddTo(bag);
-            _cancel.Subscribe(_ => _coopPause.Close()).AddTo(bag);
             _coopPause.Changed += OnPauseChanged;
             _subscriptions = bag.Build();
         }

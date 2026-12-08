@@ -319,6 +319,30 @@ MonoBehaviour:
     m_Localized: "Arkada\u015F\u0131n duraklatt\u0131"
     m_Metadata:
       m_Items: []
+  - m_Id: 13486452643737600
+    m_Localized: "Duraklat\u0131ld\u0131"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292032
+    m_Localized: Devam et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292033
+    m_Localized: Ayarlar
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292034
+    m_Localized: "Ana men\xFC"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292035
+    m_Localized: "Ana men\xFCye d\xF6n\xFCls\xFCn m\xFC?"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292036
+    m_Localized: Devam
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

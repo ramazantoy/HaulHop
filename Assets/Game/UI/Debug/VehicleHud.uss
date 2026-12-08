@@ -2,9 +2,12 @@
     position: absolute;
     left: 16px;
     top: 16px;
-    padding: 10px 14px;
-    background-color: rgba(20, 14, 10, 0.72);
-    border-radius: 6px;
+    padding: 14px 30px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_C.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
 }
 
 .vehicle-hud__text {

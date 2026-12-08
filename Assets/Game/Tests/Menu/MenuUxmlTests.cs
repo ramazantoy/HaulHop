@@ -21,6 +21,7 @@ namespace HaulHop.Tests.Menu
     {
         private const string MENU_UXML = "Assets/Game/UI/Menu/Menu.uxml";
         private const string LOADING_UXML = "Assets/Game/UI/Loading/Loading.uxml";
+        private const string PAUSE_UXML = "Assets/Game/UI/Pause/Pause.uxml";
         private static readonly string[] _languages = { "en", "tr" };
 
         [Test]
@@ -29,6 +30,23 @@ namespace HaulHop.Tests.Menu
             var root = Load(MENU_UXML);
             var missing = ConstantValues(typeof(MenuElements)).Where(name => root.Q(name) == null).ToList();
             Assert.That(missing, Is.Empty, "Missing in Menu.uxml");
+        }
+
+        [Test]
+        public void EveryElementThePauseMenuLooksUpIsInItsUxml()
+        {
+            var root = Load(PAUSE_UXML);
+            var missing = ConstantValues(typeof(HaulHop.Pause.PauseElements)).Where(name => root.Q(name) == null).ToList();
+            Assert.That(missing, Is.Empty, "Missing in Pause.uxml");
+        }
+
+        [Test]
+        public void ThePauseMenuHasTheSettingsScreenAndPromptBarTheirPresentersNeed()
+        {
+            var root = Load(PAUSE_UXML);
+            var missing = new[] { MenuElements.SETTINGS_SCREEN, MenuElements.SETTINGS_BACK_BUTTON, MenuElements.LANGUAGE_FIELD, MenuElements.PROMPT_BAR }
+                .Where(name => root.Q(name) == null).ToList();
+            Assert.That(missing, Is.Empty, "Missing in Pause.uxml (the settings template or the prompt bar)");
         }
 
         [Test]
@@ -41,6 +59,7 @@ namespace HaulHop.Tests.Menu
 
         [TestCase(MENU_UXML)]
         [TestCase(LOADING_UXML)]
+        [TestCase(PAUSE_UXML)]
         public void EveryBoundTextIsInTheStringTable(string uxml)
         {
             var keys = new List<string>();

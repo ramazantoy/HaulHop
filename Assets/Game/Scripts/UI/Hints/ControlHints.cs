@@ -21,6 +21,7 @@ namespace HaulHop.UI
     public sealed class ControlHints : IStartable, ITickable, IDisposable
     {
         private const string ROOT = "controlHints";
+        private const string HIDDEN = "hints--hidden";
         private const string ROW = "hint";
         private const string ICON = "hint__icon";
         private const string KEY_CAP = "hint__cap";
@@ -29,6 +30,7 @@ namespace HaulHop.UI
 
         private readonly UIDocument _document;
         private readonly ISeatSource _seat;
+        private readonly ICoopPause _pause;
         private readonly IControlSchemeTracker _schemes;
         private readonly IGameClock _clock;
         private readonly InputActionAsset _actions;
@@ -43,11 +45,12 @@ namespace HaulHop.UI
         private Seat _shownSeat = (Seat)255;
         private bool _dirty = true;
 
-        public ControlHints(UIDocument document, ISeatSource seat, IControlSchemeTracker schemes, IGameClock clock, InputActionAsset actions,
+        public ControlHints(UIDocument document, ISeatSource seat, ICoopPause pause, IControlSchemeTracker schemes, IGameClock clock, InputActionAsset actions,
             PromptIcons icons, ISubscriber<BindingsChanged> bindingsChanged, ISubscriber<LocaleChanged> localeChanged)
         {
             _document = document;
             _seat = seat;
+            _pause = pause;
             _schemes = schemes;
             _clock = clock;
             _actions = actions;
@@ -76,6 +79,9 @@ namespace HaulHop.UI
                 _dirty = true;
             }
 
+            // The pause menu has the screen: no hints behind it.
+            _column.EnableInClassList(HIDDEN, _pause.IsOpen);
+
             // The seat is known once the network has put the player in a vehicle.
             if (_seat.Seat != _shownSeat)
                 _dirty = true;
@@ -99,8 +105,18 @@ namespace HaulHop.UI
             _shownSeat = _seat.Seat;
             _family = PromptFamilyRule.From(_device);
             _column.Clear();
+            var index = 0;
             foreach (var hint in ControlHintSets.For(_shownSeat))
-                _column.Add(Row(hint));
+            {
+                var row = Row(hint);
+                // Three plate drawings in turn, so neighbours differ (USS has no nth-child).
+                if (index % 3 == 1)
+                    row.AddToClassList("hint--b");
+                else if (index % 3 == 2)
+                    row.AddToClassList("hint--c");
+                _column.Add(row);
+                index++;
+            }
         }
 
         private VisualElement Row(ControlHint hint)

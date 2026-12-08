@@ -1,5 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="Menu.uss" />
+    <ui:Template name="Settings" src="../Settings/Settings.uxml" />
     <ui:VisualElement name="menuRoot" class="menu-root">
         <ui:VisualElement name="mainScreen" class="screen main-screen">
             <ui:VisualElement class="logo">
@@ -14,38 +15,7 @@
             </ui:VisualElement>
             <ui:Label name="version" class="version" />
         </ui:VisualElement>
-        <ui:VisualElement name="settingsScreen" class="screen screen--hidden screen--gone">
-            <ui:VisualElement class="panel">
-                <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.settings" /></Bindings></ui:Label>
-                <ui:VisualElement name="settingsTabs" class="tabs">
-                    <ui:Button name="generalTab" class="tab brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.general" /></Bindings></ui:Button>
-                    <ui:Button name="displayTab" class="tab brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.display" /></Bindings></ui:Button>
-                    <ui:Button name="audioTab" class="tab brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.audio" /></Bindings></ui:Button>
-                </ui:VisualElement>
-                <ui:VisualElement class="settings-pages">
-                    <ui:VisualElement name="displaySection" class="settings-page">
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.window_mode" /></Bindings></ui:Label><ui:DropdownField name="windowModeField" class="settings-row__control" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.resolution" /></Bindings></ui:Label><ui:DropdownField name="resolutionField" class="settings-row__control" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.vsync" /></Bindings></ui:Label><ui:Toggle name="vsyncToggle" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.fps" /></Bindings></ui:Label><ui:DropdownField name="frameRateField" class="settings-row__control" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.quality" /></Bindings></ui:Label><ui:DropdownField name="qualityField" class="settings-row__control" /></ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="audioSection" class="settings-page settings-page--hidden">
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.master" /></Bindings></ui:Label><ui:Slider name="masterVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.music" /></Bindings></ui:Label><ui:Slider name="musicVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.sfx" /></Bindings></ui:Label><ui:Slider name="sfxVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.volume.ui" /></Bindings></ui:Label><ui:Slider name="uiVolume" class="settings-row__control hh-slider" low-value="0" high-value="1" fill="true" /></ui:VisualElement>
-                    </ui:VisualElement>
-                    <ui:VisualElement name="generalSection" class="settings-page settings-page--hidden">
-                        <ui:VisualElement class="settings-row"><ui:Label class="settings-row__label"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.language" /></Bindings></ui:Label><ui:DropdownField name="languageField" class="settings-row__control" /></ui:VisualElement>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-                <ui:VisualElement class="panel__footer">
-                    <ui:Button name="defaultsButton" class="unity-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="settings.defaults" /></Bindings></ui:Button>
-                    <ui:Button name="settingsBackButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="common.back" /></Bindings></ui:Button>
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
+        <ui:Instance template="Settings" picking-mode="Ignore" />
         <ui:VisualElement name="creditsScreen" class="screen screen--hidden screen--gone">
             <ui:VisualElement class="panel">
                 <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="menu.credits" /></Bindings></ui:Label>

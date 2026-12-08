@@ -33,9 +33,11 @@ namespace HaulHop.UI
         public const string TAB_PREVIOUS = "UI/TabPrevious";
         public const string TAB_NEXT = "UI/TabNext";
         public const string DEFAULTS = "UI/Defaults";
+        public const string RESUME = "UI/Resume";
 
         public const string PROMPT_SELECT = "prompt.select";
         public const string PROMPT_BACK = "prompt.back";
+        public const string PROMPT_RESUME = "prompt.resume";
         public const string PROMPT_TAB = "prompt.tab";
         public const string PROMPT_DEFAULTS = "prompt.defaults";
     }

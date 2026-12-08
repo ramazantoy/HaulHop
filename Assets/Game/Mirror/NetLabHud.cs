@@ -20,6 +20,7 @@ namespace HaulHop.Network
         private const int ShakeWindow = 300;
 
         private readonly UIDocument _document;
+        private readonly ICoopPause _pause;
         private readonly NetSession _session;
         private readonly NetLabDrive _drive;
         private readonly NetClientDrive _client;
@@ -30,12 +31,14 @@ namespace HaulHop.Network
         private readonly HangSteadiness _steadiness = new HangSteadiness(ShakeWindow);
         private readonly StringBuilder _text = new StringBuilder();
         private Label _label;
+        private VisualElement _panel;
         private float _nextRefresh;
         private bool _holding;
 
         public NetLabHud(UIDocument document, NetSession session, NetLabDrive drive, NetClientDrive client, NetRig rig,
-            NetRoom room, LatencySimulation latency, IGameClock clock)
+            NetRoom room, LatencySimulation latency, IGameClock clock, ICoopPause pause)
         {
+            _pause = pause;
             _document = document;
             _session = session;
             _drive = drive;
@@ -46,12 +49,19 @@ namespace HaulHop.Network
             _clock = clock;
         }
 
-        public void Start() => _label = _document.rootVisualElement.Q<Label>(TEXT);
+        public void Start()
+        {
+            _label = _document.rootVisualElement.Q<Label>(TEXT);
+            _panel = _label?.parent;
+        }
 
         /// <summary>After the network has moved the transforms for this frame.</summary>
         public void LateTick()
         {
             Measure();
+            // A display of its own, not part of the game's screen: it gives way to the pause menu like the control hints do.
+            if (_panel != null)
+                _panel.style.display = _pause.IsOpen ? DisplayStyle.None : StyleKeyword.Null;
             if (_label == null || _clock.Time < _nextRefresh) return;
             _nextRefresh = _clock.Time + RefreshSeconds;
             Write();
@@ -87,7 +97,7 @@ namespace HaulHop.Network
             if (_session.Hosting && _room.Seating.Client == Seat.None) _text.Append("waiting for a friend...\n");
             if (_holding) _text.AppendFormat("load shake {0:0.0} mm (worst frame step)\n", _steadiness.Worst * 1000f);
             _text.Append("\nBackspace reset");
-            _text.Append("   Esc leave");
+            _text.Append("   Esc pause");
             _label.text = _text.ToString();
         }
     }

@@ -13,9 +13,22 @@
     flex-direction: row;
     align-items: center;
     margin-bottom: 8px;
-    padding: 6px 16px 6px 10px;
-    border-radius: 10px;
-    background-color: rgba(42, 36, 32, 0.8);
+    min-height: 56px;
+    padding: 6px 28px 6px 20px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_A.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
+}
+
+/* Three plate drawings, so neighbours differ, as on the menu buttons. */
+.hint--b {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_B.png");
+}
+
+.hint--c {
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_C.png");
 }
 
 .hint__icon {
@@ -58,9 +71,12 @@
 
 .waiting__plate {
     flex-direction: row;
-    padding: 12px 28px;
-    border-radius: 12px;
-    background-color: rgba(42, 36, 32, 0.8);
+    padding: 14px 52px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_B.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
 }
 
 .waiting__text,
@@ -74,4 +90,8 @@
 .waiting__dots {
     width: 54px;
     -unity-text-align: middle-left;
+}
+
+.hints--hidden {
+    display: none;
 }

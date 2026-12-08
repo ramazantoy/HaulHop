@@ -944,6 +944,16 @@
                     "interactions": "",
                     "initialStateCheck": false,
                     "priority": 0
+                },
+                {
+                    "name": "Resume",
+                    "type": "Button",
+                    "id": "258fc1ee-1e31-4bb1-b092-c1e4dff77a17",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -1340,6 +1350,17 @@
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Defaults",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "d2668073-0053-4956-a523-3a222af6fc31",
+                    "path": "<Gamepad>/start",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Resume",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

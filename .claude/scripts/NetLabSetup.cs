@@ -70,6 +70,12 @@ public static class ClaudeNetLabSetup
         hints.panelSettings = Load<PanelSettings>("Assets/Game/UI/HaulHopPanel.asset");
         hints.visualTreeAsset = Load<VisualTreeAsset>("Assets/Game/UI/Hints/ControlHints.uxml");
 
+        var pauseMenu = new GameObject("Pause Menu").AddComponent<UIDocument>();
+        pauseMenu.panelSettings = Load<PanelSettings>("Assets/Game/UI/HaulHopPanel.asset");
+        pauseMenu.visualTreeAsset = Load<VisualTreeAsset>("Assets/Game/UI/Pause/Pause.uxml");
+        // Above the hints and the debug display.
+        pauseMenu.sortingOrder = 10;
+
         var host = new GameObject("SceneScope");
         host.SetActive(false);
         var scope = host.AddComponent<NetLabScope>();
@@ -84,6 +90,9 @@ public static class ClaudeNetLabSetup
         Refer(scope, "_crane", truck.GetComponent<NetCrane>());
         Refer(scope, "_hud", hud);
         Refer(scope, "_hints", hints);
+        Refer(scope, "_menuAudio", Load<HaulHop.Menu.MenuAudioConfig>("Assets/Game/Audio/MenuAudio.asset"));
+        Refer(scope, "_pauseDocument", pauseMenu);
+        Refer(scope, "_settingsConfig", Load<HaulHop.Menu.SettingsConfig>("Assets/Game/UI/Menu/SettingsConfig.asset"));
         Refer(scope, "_promptIcons", Load<HaulHop.UI.PromptIcons>("Assets/Game/UI/Prompts/PromptIcons.asset"));
         host.SetActive(true);
 

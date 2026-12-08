@@ -315,6 +315,30 @@ MonoBehaviour:
     m_Key: hint.partner_paused
     m_Metadata:
       m_Items: []
+  - m_Id: 13486452643737600
+    m_Key: pause.title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292032
+    m_Key: pause.resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292033
+    m_Key: pause.settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292034
+    m_Key: pause.menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292035
+    m_Key: pause.leave_question
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292036
+    m_Key: prompt.resume
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

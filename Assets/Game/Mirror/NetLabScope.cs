@@ -1,5 +1,7 @@
 using AF.Core;
 using HaulHop.Crane;
+using HaulHop.Menu;
+using HaulHop.Pause;
 using HaulHop.UI;
 using HaulHop.Vehicles;
 using MessagePipe;
@@ -53,6 +55,15 @@ namespace HaulHop.Network
         [SerializeField, Required, Tooltip("The pictures of the control hints (Assets/Game/UI/Prompts/PromptIcons.asset).")]
         private PromptIcons _promptIcons;
 
+        [SerializeField, Required, Tooltip("The pause menu's document (Assets/Game/UI/Pause/Pause.uxml).")]
+        private UIDocument _pauseDocument;
+
+        [SerializeField, Required, Tooltip("The settings screen's numbers (Assets/Game/UI/Menu/SettingsConfig.asset).")]
+        private SettingsConfig _settingsConfig;
+
+        [SerializeField, Required, Tooltip("The interface sounds of the pause menu, the menu's own (Assets/Game/Audio/MenuAudio.asset).")]
+        private MenuAudioConfig _menuAudio;
+
         protected override void ConfigureScene(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
             builder.RegisterComponent(_camera);
@@ -78,6 +89,7 @@ namespace HaulHop.Network
             builder.RegisterEntryPoint<NetLoadingStages>();
             builder.Register<CoopPause>(Lifetime.Singleton).As<ICoopPause>();
             builder.RegisterEntryPoint<OverlayPauseRoute>();
+            PauseInstaller.Register(builder, _pauseDocument, _settingsConfig, _menuAudio);
             // The one way back to the menu.
             builder.Register<CoopExit>(Lifetime.Singleton);
             builder.RegisterEntryPoint<NetLabHud>();

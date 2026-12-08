@@ -291,8 +291,51 @@
     font-size: 24px;
 }
 
+/* The ink wash behind a pop-up card. It comes in at once (a fade-in of a dark layer reads as a flash) and fades out with the card:
+   a transition takes the length of the state it goes to. The card itself eases in. */
 .quit-prompt {
-    background-color: rgba(26, 16, 10, 0.78);
+    background-image: url("project://database/Assets/Game/UI/Sprites/Dim_Wash.png");
+    -unity-background-image-tint-color: #1A100A;
+    transition-duration: 0s;
+}
+
+.quit-prompt.screen--hidden {
+    opacity: 0;
+    scale: 1 1;
+    transition-duration: 0.18s;
+}
+
+.quit-prompt > .quit-prompt__box,
+.quit-prompt > .pause-board {
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out-cubic;
+}
+
+/* The pause screens sit on the pause-wide wash below: they carry none of their own. */
+.quit-prompt.pause-prompt {
+    background-image: none;
+}
+
+.pause-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Dim_Wash.png");
+    -unity-background-image-tint-color: #1A100A;
+    transition-duration: 0s;
+}
+
+.pause-dim--hidden {
+    opacity: 0;
+    transition-duration: 0.18s;
+}
+
+.quit-prompt.screen--hidden > .quit-prompt__box,
+.quit-prompt.screen--hidden > .pause-board {
+    opacity: 0;
+    scale: 0.94 0.94;
 }
 
 .quit-prompt__box {
@@ -524,4 +567,33 @@
 
 .friends-empty--hidden {
     display: none;
+}
+
+/* A screen taken from a template sits in a container that must not take the layout or the pointer: the screen inside is absolute. */
+.menu-root > TemplateContainer,
+.pause-root > TemplateContainer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+/* The pause menu: the same paper card as the quit question, its buttons stacked. */
+.pause-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.pause-board {
+    width: 560px;
+}
+
+.pause-title {
+    color: var(--hh-text-on-paper);
+    align-self: center;
+    margin-bottom: 24px;
 }

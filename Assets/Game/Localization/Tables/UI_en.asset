@@ -318,6 +318,30 @@ MonoBehaviour:
     m_Localized: Your friend paused
     m_Metadata:
       m_Items: []
+  - m_Id: 13486452643737600
+    m_Localized: Paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292032
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292033
+    m_Localized: Settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292034
+    m_Localized: Main menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292035
+    m_Localized: Leave to the main menu?
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13486452677292036
+    m_Localized: Resume
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

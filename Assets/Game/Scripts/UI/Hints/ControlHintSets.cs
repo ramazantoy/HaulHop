@@ -27,8 +27,6 @@ namespace HaulHop.UI
 
         private static readonly ControlHint[] _truck =
         {
-            new ControlHint("Gameplay/Throttle", UiText.HINT_THROTTLE),
-            new ControlHint("Gameplay/Steer", UiText.HINT_STEER),
             new ControlHint("Gameplay/Handbrake", UiText.HINT_HANDBRAKE),
             new ControlHint("Gameplay/CraneYaw", UiText.HINT_CRANE_YAW),
             new ControlHint("Gameplay/CraneBoom", UiText.HINT_CRANE_BOOM),
@@ -39,8 +37,6 @@ namespace HaulHop.UI
 
         private static readonly ControlHint[] _buggy =
         {
-            new ControlHint("Gameplay/Throttle", UiText.HINT_THROTTLE),
-            new ControlHint("Gameplay/Steer", UiText.HINT_STEER),
             new ControlHint("Gameplay/Handbrake", UiText.HINT_HANDBRAKE),
             new ControlHint("Gameplay/Jump", UiText.HINT_JUMP),
             new ControlHint("Gameplay/Nitro", UiText.HINT_NITRO),

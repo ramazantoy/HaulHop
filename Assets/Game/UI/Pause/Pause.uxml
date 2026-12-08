@@ -1,0 +1,26 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="../Menu/Menu.uss" />
+    <ui:Template name="Settings" src="../Settings/Settings.uxml" />
+    <ui:VisualElement name="pauseRoot" class="pause-root" picking-mode="Ignore">
+        <ui:VisualElement name="pauseDim" class="pause-dim pause-dim--hidden" picking-mode="Ignore" />
+        <ui:VisualElement name="pausePanel" class="screen quit-prompt pause-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="menu-buttons pause-board">
+                <ui:Label class="panel__title pause-title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.title" /></Bindings></ui:Label>
+                <ui:Button name="pauseResumeButton" class="menu-button brush-a"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.resume" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--play" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="pauseSettingsButton" class="menu-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.settings" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--settings" picking-mode="Ignore" /></ui:Button>
+                <ui:Button name="pauseMenuButton" class="menu-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.menu" /></Bindings><ui:VisualElement class="menu-button__icon menu-button__icon--quit" picking-mode="Ignore" /></ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Instance template="Settings" picking-mode="Ignore" />
+        <ui:VisualElement name="pauseLeavePrompt" class="screen quit-prompt pause-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="quit-prompt__box">
+                <ui:Label class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.leave_question" /></Bindings></ui:Label>
+                <ui:VisualElement class="quit-prompt__buttons">
+                    <ui:Button name="pauseLeaveNoButton" class="unity-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="quit.no" /></Bindings></ui:Button>
+                    <ui:Button name="pauseLeaveYesButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="quit.yes" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="promptBar" class="prompt-bar" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>
