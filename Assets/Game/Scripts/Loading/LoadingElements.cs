@@ -5,5 +5,6 @@ namespace HaulHop.Loading
     {
         public const string SCREEN = "loadingScreen";
         public const string PROGRESS = "loadingProgress";
+        public const string STAGE = "loadingStage";
     }
 }

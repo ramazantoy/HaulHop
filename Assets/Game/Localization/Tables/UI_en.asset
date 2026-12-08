@@ -298,6 +298,22 @@ MonoBehaviour:
     m_Localized: Reset vehicle
     m_Metadata:
       m_Items: []
+  - m_Id: 13479686665154560
+    m_Localized: Waiting for the other player
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617622052864
+    m_Localized: Connecting to the host
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617663995904
+    m_Localized: Receiving the world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617663995905
+    m_Localized: Starting
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

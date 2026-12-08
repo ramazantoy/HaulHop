@@ -87,3 +87,11 @@ Doğrulama (Editor, 2026-12-08): Menü → Co-op → Başlat → NetLab (host, s
 - Araç `LobbyVehicle {None, Truck, Buggy}` üye verisi (`vehicle`, `ready` gibi). `VehiclePickRules`: aynı araç iki kişide olmaz; çakışmada lobi sahibi kazanır, misafir bırakır (`GuestMustYield`) ve hazırlığını geri çeker.
 - `LobbyRules.CanStart`: sahibin aracı seçili, iki üyede farklı araç. Misafir araçsız hazır olamaz (hazırı geri alabilir).
 - Host'un koltuğu lobiden gelir: `LobbyPanel` → `CoopSession.Host(transport, SeatRules.Of(vehicle))` → `NetSession.HostSeat` → `NetHostDrive`. NetLab'de Tab ile araç takası yok (oyunda araç takası mekaniği yok; ileride gelirse farklı bir mekanik olarak eklenir). `SwitchVehicle` action'ı VehicleLab/CourseDrive için kalır.
+
+## M8 Faz C (kısmi) — birlikte başlama (2026-12-08)
+- `RoomPhase {Waiting, Running}` (`NetRoom` SyncVar, host yayınlar). `RoomPhaseRule.Of(clientSeated, clientReady)`: Running yalnız ikinci oyuncu bağlı **ve** dünyası geldiğini söylemişse (client `NetRoom` hazır olunca bağlantı başına bir kez reliable `CmdReady`).
+- `Waiting`'de host dahil iki araç ve vinç park (`NetHostDrive.Tick`); kamera (`Look`) serbest, yani host etrafa bakabilir ama hareket edemez. Client düşerse ready silinir, Waiting'e döner.
+- UI: `WaitingNotice` (ControlHints belgesinde) "Diğer oyuncu bekleniyor" + 1-2-3 nokta animasyonu (`WaitingDots`), üst ortada tek plaka.
+- Açık: gerçek yükleme perdesi/aşamaları (client'ın boş sahne görmesi) bu fazın kalanı.
+- **Yükleme perdesi (Faz C):** `ILoadingCurtain` (`LoadingScreen` uygular): `Hold()` handle'ı canlıyken loader'ın `Hide`'ı perdeyi kaldırmaz (son handle bırakılınca kalkar), `SetStage(textKey, progress)` yükleme ekranında satır + çubuk. `NetLoadingStages` (NetLab scope entry point) client'ta **kurucuda** hold alır (loader Hide'dan önce); `ClientStageRule`: Connecting (bağlanılıyor) → World (dünya alınıyor) → Starting (başlıyor) → Done (`RoomPhase.Running`, perde kalkar). Scene kapanınca/Dispose'ta hold bırakılır. Host perdede beklemez, kendi dünyasını ve bekleme yazısını görür.
+- Eksik: Steam `FindingRoute` aşaması (Steam testi ertelendi), bağlanma zaman aşımı (Faz E), iki pencerede client perde akışının elle doğrulaması.

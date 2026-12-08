@@ -41,3 +41,37 @@
     font-size: 16px;
     color: var(--hh-text-on-paper);
 }
+
+/* Waiting for the other player: one dark plate at the top middle; the dots have a width of their own so the text does not shift. */
+.waiting {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 64px;
+    flex-direction: row;
+    justify-content: center;
+}
+
+.waiting--hidden {
+    display: none;
+}
+
+.waiting__plate {
+    flex-direction: row;
+    padding: 12px 28px;
+    border-radius: 12px;
+    background-color: rgba(42, 36, 32, 0.8);
+}
+
+.waiting__text,
+.waiting__dots {
+    margin: 0;
+    padding: 0;
+    font-size: 34px;
+    color: var(--hh-text);
+}
+
+.waiting__dots {
+    width: 54px;
+    -unity-text-align: middle-left;
+}

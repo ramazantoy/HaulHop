@@ -69,10 +69,12 @@ namespace HaulHop.Network
             builder.Register<NetClientDrive>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             // The drive listens before the session starts the network.
-            builder.RegisterEntryPoint<NetLabDrive>().AsSelf().As<ISeatSource>();
+            builder.RegisterEntryPoint<NetLabDrive>().AsSelf().As<ISeatSource>().As<IRoomPhaseSource>();
             builder.RegisterInstance(_promptIcons);
             builder.RegisterEntryPoint<ControlHints>().WithParameter(_hints);
+            builder.RegisterEntryPoint<WaitingNotice>().WithParameter(_hints);
             builder.RegisterEntryPoint<NetSession>().AsSelf().As<ICoopNetwork>();
+            builder.RegisterEntryPoint<NetLoadingStages>();
             // The one way back to the menu.
             builder.Register<CoopExit>(Lifetime.Singleton);
             builder.RegisterEntryPoint<NetLabHud>();

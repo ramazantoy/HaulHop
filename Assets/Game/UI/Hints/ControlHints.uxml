@@ -1,4 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements">
     <ui:Style src="ControlHints.uss" />
     <ui:VisualElement name="controlHints" class="hints" picking-mode="Ignore" />
+    <ui:VisualElement name="waitingNotice" class="waiting" picking-mode="Ignore">
+        <ui:VisualElement class="waiting__plate" picking-mode="Ignore">
+            <ui:Label name="waitingText" class="waiting__text" picking-mode="Ignore" />
+            <ui:Label name="waitingDots" class="waiting__dots" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
 </ui:UXML>

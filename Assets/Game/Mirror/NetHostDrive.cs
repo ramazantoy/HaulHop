@@ -25,6 +25,7 @@ namespace HaulHop.Network
         private readonly CommandInbox _inbox;
         private Seating _seating;
         private bool _listening;
+        private bool _clientReady;
 
         public NetHostDrive(NetRoom room, NetRig rig, NetLabNetworkManager manager, IVehicleInput input, ICraneInput craneInput,
             IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session)
@@ -42,6 +43,9 @@ namespace HaulHop.Network
 
         public Seat Seat => _seating.Host;
 
+        /// <summary>Both players are in the world: until then every vehicle stands still, the host's too.</summary>
+        public RoomPhase Phase => RoomPhaseRule.Of(_seating.Client != Seat.None, _clientReady);
+
         public void Start()
         {
             _listening = true;
@@ -49,6 +53,7 @@ namespace HaulHop.Network
             _manager.ClientLeft += OnLeft;
             _room.CommandReceived += OnCommand;
             _room.ResetRequested += OnResetRequested;
+            _room.ClientReady += OnClientReady;
         }
 
         public void Dispose()
@@ -59,6 +64,7 @@ namespace HaulHop.Network
             _manager.ClientLeft -= OnLeft;
             _room.CommandReceived -= OnCommand;
             _room.ResetRequested -= OnResetRequested;
+            _room.ClientReady -= OnClientReady;
         }
 
         /// <summary>Puts the host's own vehicle back.</summary>
@@ -68,21 +74,24 @@ namespace HaulHop.Network
         {
             if (!_room.isServer) return;
             var now = _clock.Time;
-            var local = _input.Read();
-            var localCrane = _craneInput.Read();
-            Drive(Seat.Truck, local, now);
-            Drive(Seat.Buggy, local, now);
-            var crane = _seating.Host == Seat.Truck ? localCrane
+            var running = Phase == RoomPhase.Running;
+            var local = running ? _input.Read() : VehicleControls.Parked;
+            var localCrane = running ? _craneInput.Read() : CraneControls.Idle;
+            Drive(Seat.Truck, local, now, running);
+            Drive(Seat.Buggy, local, now, running);
+            var crane = !running ? CraneControls.Idle
+                : _seating.Host == Seat.Truck ? localCrane
                 : _seating.Client == Seat.Truck ? _inbox.TakeCrane(now)
                 : CraneControls.Idle;
             _rig.Crane.Crane.Operate(crane);
-            _room.Publish(_seating, _inbox.Sequence, _latency.latency);
+            _room.Publish(_seating, _inbox.Sequence, _latency.latency, Phase);
         }
 
-        private void Drive(Seat seat, in VehicleControls local, float now)
+        private void Drive(Seat seat, in VehicleControls local, float now, bool running)
         {
             var vehicle = _rig.Of(seat);
-            var controls = _seating.Host == seat ? local
+            var controls = !running ? VehicleControls.Parked
+                : _seating.Host == seat ? local
                 : _seating.Client == seat ? _inbox.TakeVehicle(now)
                 : VehicleControls.Parked;
             vehicle.Body.Drive(controls);
@@ -99,14 +108,18 @@ namespace HaulHop.Network
         private void OnJoined()
         {
             _seating = SeatRules.Join(_seating);
+            _clientReady = false;
             _inbox.Clear();
         }
 
         private void OnLeft()
         {
             _seating = SeatRules.Leave(_seating);
+            _clientReady = false;
             _inbox.Clear();
         }
+
+        private void OnClientReady() => _clientReady = true;
 
         private void OnCommand(SeatCommand command) => _inbox.Receive(command, _clock.Time);
 

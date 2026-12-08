@@ -13,12 +13,19 @@ namespace HaulHop.Network
         [SyncVar] private Seat _clientSeat;
         [SyncVar] private ushort _appliedSequence;
         [SyncVar] private float _latency;
+        [SyncVar] private RoomPhase _phase;
 
         /// <summary>On the host: a command arrived from the other player.</summary>
         public event Action<SeatCommand> CommandReceived;
 
         /// <summary>On the host: the other player asked for their vehicle to be put back.</summary>
         public event Action ResetRequested;
+
+        /// <summary>On the host: the other player's machine has the world.</summary>
+        public event Action ClientReady;
+
+        /// <summary>Waiting until both players are in the world, then running.</summary>
+        public RoomPhase Phase => _phase;
 
         public Seating Seating => new Seating(_hostSeat, _clientSeat);
 
@@ -29,8 +36,9 @@ namespace HaulHop.Network
         public float Latency => _latency;
 
         /// <summary>On the host: what the client should know.</summary>
-        public void Publish(in Seating seating, ushort appliedSequence, float latency)
+        public void Publish(in Seating seating, ushort appliedSequence, float latency, RoomPhase phase)
         {
+            _phase = phase;
             _hostSeat = seating.Host;
             _clientSeat = seating.Client;
             _appliedSequence = appliedSequence;
@@ -40,6 +48,9 @@ namespace HaulHop.Network
         /// <summary>On the client.</summary>
         public void Send(in SeatCommand command) => CmdSend(command);
 
+        /// <summary>On the client: the world has arrived and the vehicles are here.</summary>
+        public void ReportReady() => CmdReady();
+
         /// <summary>On the client.</summary>
         public void RequestReset() => CmdReset();
 
@@ -47,6 +58,12 @@ namespace HaulHop.Network
         private void CmdSend(SeatCommand command, NetworkConnectionToClient sender = null)
         {
             if (sender != NetworkServer.localConnection) CommandReceived?.Invoke(command);
+        }
+
+        [Command(requiresAuthority = false)]
+        private void CmdReady(NetworkConnectionToClient sender = null)
+        {
+            if (sender != NetworkServer.localConnection) ClientReady?.Invoke();
         }
 
         [Command(requiresAuthority = false)]

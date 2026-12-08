@@ -11,7 +11,7 @@ namespace HaulHop.Network
     /// Drives the network trial as host or client: Backspace puts the player's vehicle back,
     /// Esc leaves the session for the menu, and the camera follows whichever vehicle the player sits in.
     /// </summary>
-    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource
+    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource
     {
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
         private const string PAUSE = "Gameplay/Pause";
@@ -47,6 +47,9 @@ namespace HaulHop.Network
 
         /// <summary>The vehicle this player sits in; <see cref="Seat.None"/> until connected.</summary>
         public Seat Seat => _session.Hosting ? _host.Seat : _client.Connected ? _room.Seating.Client : Seat.None;
+
+        /// <summary>The host decides; the client reads what it published. Waiting until connected.</summary>
+        public RoomPhase Phase => _session.Hosting ? _host.Phase : _client.Connected ? _room.Phase : RoomPhase.Waiting;
 
         public void Start()
         {

@@ -32,6 +32,10 @@ namespace HaulHop.Menu
         public const string LOBBY_VEHICLE_BUGGY = "lobby.vehicle.buggy";
         public const string LOBBY_VEHICLE_NONE = "lobby.vehicle.none";
         public const string LOBBY_PICK_VEHICLE = "lobby.pick_vehicle";
+        public const string LOADING_CONNECTING = "loading.connecting";
+        public const string LOADING_WORLD = "loading.world";
+        public const string LOADING_STARTING = "loading.starting";
+        public const string HINT_WAITING = "hint.waiting";
         public const string HINT_THROTTLE = "hint.throttle";
         public const string HINT_STEER = "hint.steer";
         public const string HINT_HANDBRAKE = "hint.handbrake";

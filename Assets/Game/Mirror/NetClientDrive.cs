@@ -13,6 +13,7 @@ namespace HaulHop.Network
         private readonly ICraneInput _craneInput;
         private readonly IGameClock _clock;
         private readonly LatencySimulation _latency;
+        private bool _readySent;
         private ushort _sequence;
         private byte _jumps;
         private byte _magnets;
@@ -34,7 +35,19 @@ namespace HaulHop.Network
 
         public void Tick()
         {
-            if (!Connected) return;
+            if (!Connected)
+            {
+                _readySent = false;
+                return;
+            }
+
+            // The world is here: tell the host, once per connection.
+            if (!_readySent)
+            {
+                _readySent = true;
+                _room.ReportReady();
+            }
+
             var now = _clock.Time;
             // The host sets the simulated delay; both directions get the same.
             _latency.latency = _room.Latency;

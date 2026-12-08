@@ -299,6 +299,22 @@ MonoBehaviour:
     m_Localized: "Arac\u0131 s\u0131f\u0131rla"
     m_Metadata:
       m_Items: []
+  - m_Id: 13479686665154560
+    m_Localized: "Di\u011Fer oyuncu bekleniyor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617622052864
+    m_Localized: "Ev sahibine ba\u011Flan\u0131l\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617663995904
+    m_Localized: "D\xFCnya al\u0131n\u0131yor"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617663995905
+    m_Localized: "Ba\u015Fl\u0131yor"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -42,7 +42,7 @@ namespace HaulHop
 
         protected override void ConfigureGame(IContainerBuilder builder, MessagePipeOptions messagePipe)
         {
-            builder.RegisterComponent(_loadingScreen).As<ILoadingScreen>();
+            builder.RegisterComponent(_loadingScreen).As<ILoadingScreen>().As<ILoadingCurtain>();
 
             // First: a store's launch check is the first boot step, so a refused launch quits before anything loads. The Mock
             // in the Editor and in builds without a store; a store build (AF/Build/Steam, AF/Build/Epic) passes its store's

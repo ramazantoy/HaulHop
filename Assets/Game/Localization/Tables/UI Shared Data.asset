@@ -295,6 +295,22 @@ MonoBehaviour:
     m_Key: hint.reset
     m_Metadata:
       m_Items: []
+  - m_Id: 13479686665154560
+    m_Key: hint.waiting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617622052864
+    m_Key: loading.connecting
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617663995904
+    m_Key: loading.world
+    m_Metadata:
+      m_Items: []
+  - m_Id: 13481617663995905
+    m_Key: loading.starting
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

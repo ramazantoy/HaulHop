@@ -1,0 +1,55 @@
+using System;
+using HaulHop.Loading;
+using Mirror;
+using VContainer.Unity;
+
+namespace HaulHop.Network
+{
+    /// <summary>
+    /// Keeps the loading screen up for a joining player until the game has started, saying where it is (connecting, receiving the
+    /// world, starting), so the scene is never seen empty. The host does not wait on the curtain: it sees its own world and the
+    /// waiting notice. The hold is taken in the constructor, before the scene loader uncovers the new scene.
+    /// </summary>
+    internal sealed class NetLoadingStages : ITickable, IDisposable
+    {
+        private readonly ILoadingCurtain _curtain;
+        private readonly NetLabDrive _drive;
+        private readonly NetClientDrive _client;
+        private IDisposable _hold;
+        private ClientStage _shown = (ClientStage)(-1);
+
+        public NetLoadingStages(ILoadingCurtain curtain, NetSession session, NetLabDrive drive, NetClientDrive client)
+        {
+            _curtain = curtain;
+            _drive = drive;
+            _client = client;
+            if (!session.Hosting)
+                _hold = curtain.Hold();
+        }
+
+        public void Tick()
+        {
+            if (_hold == null)
+                return;
+            var stage = ClientStageRule.Of(NetworkClient.isConnected, _client.Connected, _drive.Phase);
+            if (stage == ClientStage.Done)
+            {
+                Release();
+                return;
+            }
+
+            if (stage == _shown)
+                return;
+            _shown = stage;
+            _curtain.SetStage(ClientStageRule.TextKey(stage), ClientStageRule.Progress(stage));
+        }
+
+        public void Dispose() => Release();
+
+        private void Release()
+        {
+            _hold?.Dispose();
+            _hold = null;
+        }
+    }
+}
