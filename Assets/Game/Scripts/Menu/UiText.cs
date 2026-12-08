@@ -33,6 +33,7 @@ namespace HaulHop.Menu
         public const string LOBBY_VEHICLE_NONE = "lobby.vehicle.none";
         public const string LOBBY_PICK_VEHICLE = "lobby.pick_vehicle";
         public const string LOADING_CONNECTING = "loading.connecting";
+        public const string LOADING_ROUTE = "loading.route";
         public const string LOADING_WORLD = "loading.world";
         public const string LOADING_STARTING = "loading.starting";
         public const string HINT_PARTNER_PAUSED = "hint.partner_paused";

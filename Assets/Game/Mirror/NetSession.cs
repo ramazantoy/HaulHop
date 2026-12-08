@@ -26,13 +26,15 @@ namespace HaulHop.Network
         private readonly NetLabConfig _config;
         private readonly LatencySimulation _latency;
         private readonly ILobby _lobby;
+        private readonly ITransportRoute _route;
         private readonly NetTransportKind _transport;
         private readonly string _address;
         private bool _ranInBackground;
         private bool _started;
 
-        public NetSession(NetLabNetworkManager manager, NetLabConfig config, LatencySimulation latency, CoopSession coop, ILobby lobby)
+        public NetSession(NetLabNetworkManager manager, NetLabConfig config, LatencySimulation latency, CoopSession coop, ILobby lobby, ITransportRoute route)
         {
+            _route = route;
             _manager = manager;
             _config = config;
             _latency = latency;
@@ -121,6 +123,8 @@ namespace HaulHop.Network
             if (_transport != NetTransportKind.Steam) return;
             var steam = _manager.gameObject.AddComponent<FizzySteamworks>();
             steam.Timeout = Mathf.CeilToInt(_config.ConnectTimeout);
+            // New connections get this; it is what the connection-lost dialog waits for.
+            _route.SetDropTimeout(_config.ConnectionTimeout);
             _latency.wrap.enabled = false;
             _latency.wrap = steam;
 #endif

@@ -58,15 +58,18 @@ namespace HaulHop
             builder.RegisterEntryPoint<SteamPlayerProfile>().As<IPlayerProfile>();
             builder.RegisterEntryPoint<SteamInputRawPadSuppressor>();
             builder.RegisterEntryPoint<SteamLobby>().As<ILobby>();
+            builder.RegisterEntryPoint<SteamTransportRoute>().As<ITransportRoute>();
 #elif STORE_EPIC
             // Its identity is in the EOS plugin's configuration (Tools > EOS Plugin > EOS Configuration).
             builder.UsePlatform(messagePipe, platform, new EpicPlatform());
             builder.Register<LocalPlayerProfile>(Lifetime.Singleton).As<IPlayerProfile>(); // Epic's own profile is milestone E1.
             builder.Register<LocalLobby>(Lifetime.Singleton).As<ILobby>();
+            builder.Register<NoTransportRoute>(Lifetime.Singleton).As<ITransportRoute>();
 #else
             builder.UsePlatform(messagePipe, platform);
             builder.Register<LocalPlayerProfile>(Lifetime.Singleton).As<IPlayerProfile>();
             builder.Register<LocalLobby>(Lifetime.Singleton).As<ILobby>();
+            builder.Register<NoTransportRoute>(Lifetime.Singleton).As<ITransportRoute>();
 #endif
             builder.RegisterMessageBroker<PlayerProfileChanged>(messagePipe);
             builder.RegisterMessageBroker<LobbyChanged>(messagePipe);

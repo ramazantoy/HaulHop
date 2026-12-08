@@ -355,6 +355,10 @@ MonoBehaviour:
     m_Localized: "Ba\u011Flan\u0131lamad\u0131"
     m_Metadata:
       m_Items: []
+  - m_Id: 13513654789746688
+    m_Localized: "Yol aran\u0131yor"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

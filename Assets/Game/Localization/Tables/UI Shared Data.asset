@@ -351,6 +351,10 @@ MonoBehaviour:
     m_Key: link.failed
     m_Metadata:
       m_Items: []
+  - m_Id: 13513654789746688
+    m_Key: loading.route
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

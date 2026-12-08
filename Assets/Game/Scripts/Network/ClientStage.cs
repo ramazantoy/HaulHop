@@ -6,6 +6,7 @@ namespace HaulHop.Network
     public enum ClientStage
     {
         Connecting,
+        FindingRoute,
         World,
         Starting,
         Done,
@@ -14,11 +15,12 @@ namespace HaulHop.Network
     public static class ClientStageRule
     {
         /// <param name="linked">The connection to the host is up.</param>
+        /// <param name="findingRoute">The store's network layer is still looking for a path to the host (Steam).</param>
         /// <param name="worldHere">The host's world has arrived on this machine.</param>
-        public static ClientStage Of(bool linked, bool worldHere, RoomPhase phase)
+        public static ClientStage Of(bool linked, bool worldHere, RoomPhase phase, bool findingRoute = false)
         {
             if (!linked)
-                return ClientStage.Connecting;
+                return findingRoute ? ClientStage.FindingRoute : ClientStage.Connecting;
             if (!worldHere)
                 return ClientStage.World;
             return phase == RoomPhase.Running ? ClientStage.Done : ClientStage.Starting;
@@ -27,6 +29,7 @@ namespace HaulHop.Network
         /// <summary>The loading screen's line for the stage (an entry of the UI string table).</summary>
         public static string TextKey(ClientStage stage) =>
             stage == ClientStage.Connecting ? UiText.LOADING_CONNECTING
+            : stage == ClientStage.FindingRoute ? UiText.LOADING_ROUTE
             : stage == ClientStage.World ? UiText.LOADING_WORLD
             : UiText.LOADING_STARTING;
 
@@ -36,6 +39,7 @@ namespace HaulHop.Network
             switch (stage)
             {
                 case ClientStage.Connecting: return 0.55f;
+                case ClientStage.FindingRoute: return 0.65f;
                 case ClientStage.World: return 0.75f;
                 case ClientStage.Starting: return 0.92f;
                 default: return 1f;

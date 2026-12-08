@@ -1,5 +1,6 @@
 using System;
 using HaulHop.Loading;
+using HaulHop.Platform;
 using Mirror;
 using VContainer.Unity;
 
@@ -15,11 +16,13 @@ namespace HaulHop.Network
         private readonly ILoadingCurtain _curtain;
         private readonly NetLabDrive _drive;
         private readonly NetClientDrive _client;
+        private readonly ITransportRoute _route;
         private IDisposable _hold;
         private ClientStage _shown = (ClientStage)(-1);
 
-        public NetLoadingStages(ILoadingCurtain curtain, NetSession session, NetLabDrive drive, NetClientDrive client)
+        public NetLoadingStages(ILoadingCurtain curtain, NetSession session, NetLabDrive drive, NetClientDrive client, ITransportRoute route)
         {
+            _route = route;
             _curtain = curtain;
             _drive = drive;
             _client = client;
@@ -38,7 +41,7 @@ namespace HaulHop.Network
                 return;
             }
 
-            var stage = ClientStageRule.Of(NetworkClient.isConnected, _client.Connected, _drive.Phase);
+            var stage = ClientStageRule.Of(NetworkClient.isConnected, _client.Connected, _drive.Phase, _route.FindingRoute);
             if (stage == ClientStage.Done)
             {
                 Release();

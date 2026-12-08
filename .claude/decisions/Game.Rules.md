@@ -28,3 +28,4 @@ Oyuna özel kalıcı kurallar. İndeks: `Game.md`.
     (Asset Store, Synty) repoya girmez. Üçüncü taraf her şeyin atfı `Assets/Game/Credits.txt`'de. Meshy ile üretilen model/doku (kullanıcının hesabında CC0) kendi iş sayılır, repoya girebilir; üretildiği araç `Credits.txt`'e yazılır (2026-12-02, kullanıcı kararı).
 - **Doküman düzeni:** CLAUDE.md ve `Game.md` şişirilmez, pointer görevi görür. Oyun kuralı `Game.Rules.md`'ye, alt sistem
   kararı kendi `Game.<Konu>.md` dosyasına yazılır; ajan yalnız işinin dosyasını okur.
+- **Co-op'ta pause:** pause oyuncuya özel `PausedState`'tir (`ICoopPause`); `IPauseService` handle'ı ve `Time.timeScale = 0` kullanılmaz, çünkü fizik host'ta koşar ve timeScale karşı oyuncuyu da dondurur. Pause'daki oyuncunun koltuğu park eder (`SeatCommand.PausedFlag`, `SeatControlRule`), dünya akar. CLAUDE.md'deki `IPauseService` kuralı yerel pause'lar (ses, overlay) için aynen geçerli. Ayrıntı `Game.Network.md` Faz D.

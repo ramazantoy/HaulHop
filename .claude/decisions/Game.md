@@ -33,3 +33,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M5 | Çalışan vinç ve mıknatıs: tabla, kol, halat, yük eklemde, kendi halat görseli, renkli bırakma halkası (`Game.Crane.md`) | 2026-12-05 |
 | M6 | Mirror denemesi: `NetLab` sahnesi, sunucu yetkili iki oyuncu, asılı buggy client'ta (`Game.Network.md`) | client doğrulaması bekliyor |
 | M7 | Steam lobisi + kendi Steam transport'u: Co-op menüsü, lobi (hazır, davet, katıl), NetLab'e host/client, Esc ile çıkış (`Game.Network.md`, `Game.UI.md`) | bitti (Steam'li iki kişilik deneme çalıştı); bağlanırken yükleme ekranı ve ölçümler açık |
+| M8 | Co-op akışı: tek kişilik yol gitti, oturum modeli ve tek çıkış, lobide araç seçimi, birlikte başlama + gerçek yükleme perdesi, oyuncuya özel pause menüsü (dünya durmaz), anlık kopma bandı ve "Bağlantı koptu" modal'ı (`Game.Network.md` Faz A-E) | kod bitti (2026-12-08); Steam `FindingRoute` aşaması, iki pencere/Steam denemeleri açık |
