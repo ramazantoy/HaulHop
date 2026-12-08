@@ -69,3 +69,4 @@ Doğrulama (Editor, 2026-12-07): Menü → Co-op → lobi → Başlat → NetLab
 - ~~FizzySteamworks lisansı~~ MIT, kullanılıyor (yukarıda). Steam üzerinden gerçek bağlantı iki hesapla denenmedi.
 - ~~Steam'li iki kişilik deneme~~ yapıldı (yukarıda); davet overlay'siz akışı ve host çıkınca menüye dönüş işledi.
 - ~~NetLab'de menüye dönüş~~ Esc ile var. Duraklatma menüsü yok.
+- **Yeniden bağlanma ve host save'i (M8'den sonra, ayrı milestone; 2026-12-08):** oturum tamamen düştükten sonra client'ın aynı koltuğa dönmesi ya da host'un oyunu sonradan açması host'un kaydını ister. Anlık fizik durumu (konumlar, asılı yük, mıknatıs eklemi) kaydedilmez: eklem ve yük titremesi yüzünden aynı sahne birebir kurulamaz. Durak (checkpoint) bazlı: host bir durağı geçince ilerleme (durak, taşınan yükler, araç seçimleri) `Savable<TData>` ile yazılır, yüklemede araçlar son durağın başlangıcına konur. M8 yalnız zemini hazırlar (koltuk ve rol lobiden bağımsız, geçici kopma ile oturum sonu ayrı).
