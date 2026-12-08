@@ -63,12 +63,12 @@
                 <ui:Label class="panel__title"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.title" /></Bindings></ui:Label>
                 <ui:VisualElement class="lobby-cards">
                     <ui:VisualElement name="lobbyHostCard" class="lobby-card lobby-card--empty">
-                        <ui:Image name="lobbyCardAvatar" class="lobby-card__avatar" />
+                        <ui:Image name="lobbyCardAvatar" class="avatar avatar--l lobby-card__avatar" />
                         <ui:Label name="lobbyCardName" class="lobby-card__name" />
                         <ui:Label name="lobbyCardBadge" class="lobby-card__badge" />
                     </ui:VisualElement>
                     <ui:VisualElement name="lobbyGuestCard" class="lobby-card lobby-card--empty">
-                        <ui:Image name="lobbyCardAvatar" class="lobby-card__avatar" />
+                        <ui:Image name="lobbyCardAvatar" class="avatar avatar--l lobby-card__avatar" />
                         <ui:Label name="lobbyCardName" class="lobby-card__name" />
                         <ui:Label name="lobbyCardBadge" class="lobby-card__badge" />
                     </ui:VisualElement>
@@ -101,7 +101,7 @@
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="profile" class="profile profile--hidden">
-            <ui:Image name="profileAvatar" class="profile__avatar" />
+            <ui:Image name="profileAvatar" class="avatar avatar--s profile__avatar" />
             <ui:Label name="profileName" class="profile__name" />
         </ui:VisualElement>
         <ui:VisualElement name="promptBar" class="prompt-bar" picking-mode="Ignore" />

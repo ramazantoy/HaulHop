@@ -148,23 +148,32 @@
     display: none;
 }
 
-.profile__avatar {
-    width: 44px;
-    height: 44px;
-    margin-right: 14px;
-    border-radius: 22px;
+/* Every player picture: .avatar + a size modifier (+ a context class for margin/colour). The Steam picture is set as the
+   background by AvatarView, so the round mask applies; with no picture the placeholder icon below shows. */
+.avatar {
+    border-radius: 50%;
+    overflow: hidden;
     border-width: 2px;
     border-color: var(--hh-paper);
-    background-color: var(--hh-ink-soft);
-}
-
-.profile--no-avatar > .profile__avatar {
     background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Player.png");
     -unity-background-image-tint-color: var(--hh-paper);
 }
 
+.avatar--s { width: 44px; height: 44px; }
+.avatar--m { width: 48px; height: 48px; }
+.avatar--l { width: 120px; height: 120px; border-width: 3px; }
+
+.profile__avatar {
+    margin-right: 14px;
+    background-color: var(--hh-ink-soft);
+}
+
 .profile__name {
     font-size: 24px;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--hh-text);
 }
 
@@ -381,18 +390,17 @@
 }
 
 .lobby-card__avatar {
-    width: 120px;
-    height: 120px;
     margin-bottom: 14px;
-    border-radius: 60px;
-    border-width: 3px;
     border-color: var(--hh-ink-soft);
-    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Player.png");
     -unity-background-image-tint-color: var(--hh-ink-soft);
 }
 
 .lobby-card__name {
     font-size: 30px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     min-height: 38px;
 }
 
@@ -432,18 +440,16 @@
 }
 
 .friend-row__avatar {
-    width: 48px;
-    height: 48px;
     margin-right: 16px;
-    border-radius: 24px;
-    border-width: 2px;
-    border-color: var(--hh-paper);
-    background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Player.png");
-    -unity-background-image-tint-color: var(--hh-paper);
 }
 
 .friend-row__name {
     flex-grow: 1;
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 26px;
     color: var(--hh-text);
     -unity-text-align: middle-left;

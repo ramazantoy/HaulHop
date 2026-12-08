@@ -113,6 +113,8 @@ namespace HaulHop.Menu
             row.AddToClassList(ROW);
             row.AddToClassList("brush-a");
             var avatar = new Image();
+            avatar.AddToClassList("avatar");
+            avatar.AddToClassList("avatar--m");
             avatar.AddToClassList("friend-row__avatar");
             avatar.pickingMode = PickingMode.Ignore;
             var avatarView = new AvatarView(avatar);
