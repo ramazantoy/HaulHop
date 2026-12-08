@@ -9,6 +9,7 @@ namespace HaulHop.Network
     internal sealed class NetClientDrive
     {
         private readonly NetRoom _room;
+        private readonly ICoopPause _pause;
         private readonly IVehicleInput _input;
         private readonly ICraneInput _craneInput;
         private readonly IGameClock _clock;
@@ -18,8 +19,9 @@ namespace HaulHop.Network
         private byte _jumps;
         private byte _magnets;
 
-        public NetClientDrive(NetRoom room, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency)
+        public NetClientDrive(NetRoom room, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency, ICoopPause pause)
         {
+            _pause = pause;
             _room = room;
             _input = input;
             _craneInput = craneInput;
@@ -61,7 +63,7 @@ namespace HaulHop.Network
 
             _sequence = unchecked((ushort)(_sequence + 1));
             Probe.Sent(_sequence, now);
-            _room.Send(ControlPacking.Pack(_sequence, vehicle, crane, _jumps, _magnets));
+            _room.Send(ControlPacking.Pack(_sequence, vehicle, crane, _jumps, _magnets, _pause.IsOpen));
         }
 
         public void Reset()

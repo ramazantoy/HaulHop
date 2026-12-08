@@ -314,6 +314,10 @@ MonoBehaviour:
     m_Localized: Starting
     m_Metadata:
       m_Items: []
+  - m_Id: 13484896867332096
+    m_Localized: Your friend paused
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

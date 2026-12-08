@@ -35,6 +35,7 @@ namespace HaulHop.Menu
         public const string LOADING_CONNECTING = "loading.connecting";
         public const string LOADING_WORLD = "loading.world";
         public const string LOADING_STARTING = "loading.starting";
+        public const string HINT_PARTNER_PAUSED = "hint.partner_paused";
         public const string HINT_WAITING = "hint.waiting";
         public const string HINT_THROTTLE = "hint.throttle";
         public const string HINT_STEER = "hint.steer";

@@ -315,6 +315,10 @@ MonoBehaviour:
     m_Localized: "Ba\u015Fl\u0131yor"
     m_Metadata:
       m_Items: []
+  - m_Id: 13484896867332096
+    m_Localized: "Arkada\u015F\u0131n duraklatt\u0131"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

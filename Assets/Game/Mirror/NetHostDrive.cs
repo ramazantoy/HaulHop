@@ -16,6 +16,7 @@ namespace HaulHop.Network
         private const float FallHeight = -20f;
 
         private readonly NetRoom _room;
+        private readonly ICoopPause _pause;
         private readonly NetRig _rig;
         private readonly NetLabNetworkManager _manager;
         private readonly IVehicleInput _input;
@@ -28,9 +29,10 @@ namespace HaulHop.Network
         private bool _clientReady;
 
         public NetHostDrive(NetRoom room, NetRig rig, NetLabNetworkManager manager, IVehicleInput input, ICraneInput craneInput,
-            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session)
+            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session, ICoopPause pause)
         {
             _room = room;
+            _pause = pause;
             _rig = rig;
             _manager = manager;
             _input = input;
@@ -75,25 +77,27 @@ namespace HaulHop.Network
             if (!_room.isServer) return;
             var now = _clock.Time;
             var running = Phase == RoomPhase.Running;
-            var local = running ? _input.Read() : VehicleControls.Parked;
-            var localCrane = running ? _craneInput.Read() : CraneControls.Idle;
+            var local = _input.Read();
+            var localCrane = _craneInput.Read();
             Drive(Seat.Truck, local, now, running);
             Drive(Seat.Buggy, local, now, running);
-            var crane = !running ? CraneControls.Idle
-                : _seating.Host == Seat.Truck ? localCrane
+            var truckPaused = _seating.Host == Seat.Truck ? _pause.IsOpen : _seating.Client == Seat.Truck && _inbox.Paused;
+            var crane = _seating.Host == Seat.Truck ? localCrane
                 : _seating.Client == Seat.Truck ? _inbox.TakeCrane(now)
                 : CraneControls.Idle;
+            crane = SeatControlRule.Crane(running, truckPaused, crane);
             _rig.Crane.Crane.Operate(crane);
-            _room.Publish(_seating, _inbox.Sequence, _latency.latency, Phase);
+            _room.Publish(_seating, _inbox.Sequence, _latency.latency, Phase, _pause.IsOpen, _inbox.Paused);
         }
 
         private void Drive(Seat seat, in VehicleControls local, float now, bool running)
         {
             var vehicle = _rig.Of(seat);
-            var controls = !running ? VehicleControls.Parked
-                : _seating.Host == seat ? local
+            var paused = _seating.Host == seat ? _pause.IsOpen : _seating.Client == seat && _inbox.Paused;
+            var controls = _seating.Host == seat ? local
                 : _seating.Client == seat ? _inbox.TakeVehicle(now)
                 : VehicleControls.Parked;
+            controls = SeatControlRule.Vehicle(running, paused, controls);
             vehicle.Body.Drive(controls);
             if (vehicle.Body.transform.position.y < FallHeight) PutBack(seat);
         }

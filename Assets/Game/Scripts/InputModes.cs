@@ -27,6 +27,7 @@ namespace HaulHop
         public static InputOptions CreateOptions() =>
             new InputOptions { Paused = Paused }
                 .ForState<MenuState>(Menu)
-                .ForState<PlayingState>(Gameplay);
+                .ForState<PlayingState>(Gameplay)
+                .ForState<PausedState>(Paused);
     }
 }

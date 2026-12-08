@@ -10,13 +10,15 @@ namespace HaulHop.Network
         private const float AxisScale = 127f;
         private const byte HandbrakeFlag = 1;
         private const byte NitroFlag = 2;
+        private const byte PausedFlag = 4;
 
         public static SeatCommand Pack(ushort sequence, in VehicleControls vehicle, in CraneControls crane, byte jumpCount,
-            byte magnetCount)
+            byte magnetCount, bool paused = false)
         {
             var held = 0;
             if (vehicle.Handbrake) held |= HandbrakeFlag;
             if (vehicle.Nitro) held |= NitroFlag;
+            if (paused) held |= PausedFlag;
             return new SeatCommand
             {
                 Sequence = sequence,
@@ -30,6 +32,9 @@ namespace HaulHop.Network
                 MagnetCount = magnetCount,
             };
         }
+
+        /// <summary>The sender has their pause menu open: a state, so every command carries it.</summary>
+        public static bool IsPaused(in SeatCommand command) => (command.Held & PausedFlag) != 0;
 
         public static VehicleControls Vehicle(in SeatCommand command, bool jump) => new VehicleControls(
             Axis(command.Throttle), Axis(command.Steer), (command.Held & HandbrakeFlag) != 0, jump,

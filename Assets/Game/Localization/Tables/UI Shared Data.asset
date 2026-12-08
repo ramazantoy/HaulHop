@@ -311,6 +311,10 @@ MonoBehaviour:
     m_Key: loading.starting
     m_Metadata:
       m_Items: []
+  - m_Id: 13484896867332096
+    m_Key: hint.partner_paused
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

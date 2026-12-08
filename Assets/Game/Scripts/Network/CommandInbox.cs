@@ -22,6 +22,9 @@ namespace HaulHop.Network
         /// <summary>The sequence of the newest command taken in.</summary>
         public ushort Sequence => _last.Sequence;
 
+        /// <summary>The newest command says its sender has the pause open. Silence is not a pause (that is a lost link).</summary>
+        public bool Paused => _hasCommand && ControlPacking.IsPaused(_last);
+
         /// <summary>Forgets everything: the next command starts the count again.</summary>
         public void Clear()
         {
