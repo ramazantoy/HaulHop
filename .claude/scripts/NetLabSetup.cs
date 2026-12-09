@@ -52,7 +52,10 @@ public static class ClaudeNetLabSetup
         manager.dontDestroyOnLoad = false;
         // The session turns Run In Background on for as long as it lasts and puts it back.
         manager.runInBackground = false;
-        manager.autoCreatePlayer = false;
+        // Mirror sends a scene's objects to a ready client only if its connection has a player: each gets an empty one. Without
+        // it a client connects and waits behind the loading screen for a world that never comes.
+        manager.autoCreatePlayer = true;
+        manager.playerPrefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Game/Mirror/NetPlayer.prefab");
         manager.offlineScene = "";
         manager.onlineScene = "";
         manager.maxConnections = 2;

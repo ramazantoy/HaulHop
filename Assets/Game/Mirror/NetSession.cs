@@ -71,6 +71,9 @@ namespace HaulHop.Network
             _started = true;
             _manager.sendRate = _config.SendRate;
             _manager.snapshotSettings.bufferTimeMultiplier = _config.BufferMultiplier;
+            // Without a player object per connection a client never receives the scene (it waits behind the loading screen).
+            if (_manager.playerPrefab == null || !_manager.autoCreatePlayer)
+                Log.Error("Net: the manager has no player prefab or does not create players; a joining client will never get the world.");
             UseTransport();
             if (Hosting)
             {
