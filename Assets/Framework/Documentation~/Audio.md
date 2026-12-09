@@ -29,7 +29,8 @@ volume parameter is missing stops the build; a missing group's error lists the m
 group to the mixer, expose its volume (right-click Volume in the group's inspector, then rename the parameter in the
 Exposed Parameters list), and add an `AudioChannel` for it.
 
-Options: `PrewarmVoices` (sources created up front, 8; the pool grows past it) and `MuteWhenUnfocused` (on).
+Options: `PrewarmVoices` (sources created up front, 8; the pool grows past it), `MuteWhenUnfocused` (on) and the emitter
+options under Sound emitters below.
 
 ## Sound cues
 
@@ -64,6 +65,43 @@ ends, which happens under the loading screen (see Scenes in Core.md); an additiv
 Sounds played through the root's instance are not affected. Scene code whose sound must outlive the scene, such as a
 jingle that plays over the scene change, asks for `IGlobalSounds`, which is the root's. To fade a scene's loops out before
 it goes, stop their handles with a fade before calling `Load`.
+
+## Sound emitters
+
+`ISounds.PlayAt` puts a sound in one place for good, and every sound holds a voice for as long as it plays. A loop that
+follows a moving object (an engine), or many loops spread over a scene (ambience), needs an emitter:
+
+```csharp
+private SoundEmitter _engine;
+
+_engine = emitters.Attach(_engineCue, transform);   // follows the transform
+var wind = emitters.At(_windCue, new Vector3(...));  // fixed; SetPosition moves it
+
+_engine.SetPitch(Mathf.Lerp(0.8f, 1.8f, rpm));      // each frame the value changes
+_engine.SetVolume(throttle);
+_engine.Stop(0.5f);                                  // ends it for good
+```
+
+`ISoundEmitters` is resolved per scope like `ISounds`: emitters made through a scene's instance end, voices and all, when
+that scene's scope ends. The cue must loop; a one-shot belongs to `ISounds.PlayAt`. Emitters are always 3D.
+
+An emitter is a logical source. It holds a real voice only while it is **audible**: the listener is within the cue's
+`MaxDistance`, and fewer than `MaxEmitterVoices` nearer emitters (of every scope) hold one. Out of range it holds nothing, so
+a scene can have far more emitters than voices. `IsAudible` tells whether it holds a voice now. Volume and pitch are the
+emitter's own (the cue's volume and a pitch from its range until set) and are written to a voice the moment it is given, so
+an emitter that comes into range sounds right from the first frame. Each time a voice is given, the clip starts at a random
+point, so several engines of one kind are not in step.
+
+Options on `AudioOptions`:
+- `MaxEmitterVoices` (16): voices the emitters share. The nearest emitters get them.
+- `EmitterHysteresis` (5 m): meters beyond `MaxDistance` an emitter keeps its voice, so one on the edge does not switch on
+  and off. A voice in use also wins against a newcomer that is less than this much nearer.
+- `EmitterFadeSeconds` (0.1): the fade when a voice is taken away because of range or a nearer emitter.
+- `EmitterChangesPerFrame` (4): voices given or taken away in one frame; the rest follow in the next frames, because
+  starting or stopping many sources at once costs CPU. With this limit `MaxEmitterVoices` still holds.
+
+`SoundCue` has a `DopplerLevel` (default 0, off) that applies to `PlayAt` and to emitters. A source whose position is
+copied from a network-smoothed transform can make the pitch waver; keep it at 0 until it is tried.
 
 ## Music
 

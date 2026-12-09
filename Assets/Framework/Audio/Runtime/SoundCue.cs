@@ -41,6 +41,9 @@ namespace AF.Audio
         [SerializeField]
         private AudioRolloffMode _rolloff = AudioRolloffMode.Logarithmic;
 
+        [SerializeField, Range(0f, 5f), Tooltip("Pitch shift from the speed between the source and the listener. 0 is off.")]
+        private float _dopplerLevel;
+
         public AudioMixerGroup Output => _output;
         public float Volume => _volume;
         public bool Loop => _loop;
@@ -48,6 +51,7 @@ namespace AF.Audio
         public float MinDistance => _minDistance;
         public float MaxDistance => _maxDistance;
         public AudioRolloffMode Rolloff => _rolloff;
+        public float DopplerLevel => _dopplerLevel;
         internal AudioClip[] Clips => _clips;
 
         /// <summary>A cue made in code, for tests.</summary>
@@ -59,6 +63,15 @@ namespace AF.Audio
             cue._playWhilePaused = playWhilePaused;
             cue._clips = clips;
             return cue;
+        }
+
+        /// <summary>Sets the 3D fields of a cue made in code, for tests.</summary>
+        internal SoundCue With3D(float minDistance, float maxDistance, float dopplerLevel = 0f)
+        {
+            _minDistance = minDistance;
+            _maxDistance = maxDistance;
+            _dopplerLevel = dopplerLevel;
+            return this;
         }
 
         internal AudioClip PickClip() => _clips.Length == 0 ? null : _clips[Random.Range(0, _clips.Length)];

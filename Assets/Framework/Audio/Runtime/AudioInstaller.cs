@@ -41,9 +41,11 @@ namespace AF.Audio
             // Scoped: each scope's instance owns the sounds played through it.
             builder.Register<ISounds, ScopeSounds>(Lifetime.Scoped);
             builder.Register<IGlobalSounds, ScopeSounds>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<EmitterRunner>().AsSelf();
+            builder.Register<ISoundEmitters, SoundEmitters>(Lifetime.Scoped);
             builder.RegisterEntryPoint<MusicPlayer>().As<IMusic>();
             builder.RegisterEntryPoint<AudioVolumes>().As<IAudioVolumes>();
-            builder.RegisterEntryPoint<ListenerFollower>().As<IAudioListener>();
+            builder.RegisterEntryPoint<ListenerFollower>().As<IAudioListener>().AsSelf();
         }
     }
 }

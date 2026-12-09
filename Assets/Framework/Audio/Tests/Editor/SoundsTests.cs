@@ -79,6 +79,27 @@ namespace AF.Audio.Tests
         }
 
         [Test]
+        public void Play_SetsTheDopplerLevelFromTheCue_EveryTime()
+        {
+            var sounds = new ScopeSounds(_player);
+            var moving = SoundCue.Create(null, clips: _clip).With3D(1f, 30f, 2f);
+            try
+            {
+                var first = sounds.PlayAt(moving, Vector3.zero);
+                Assert.AreEqual(2f, first.Voice.Source.dopplerLevel, 0.0001f);
+                first.Stop();
+
+                var second = sounds.PlayAt(_cue, Vector3.zero);
+                Assert.AreSame(first.Voice, second.Voice, "The source is reused.");
+                Assert.AreEqual(0f, second.Voice.Source.dopplerLevel, 0.0001f, "Doppler is off unless the cue asks for it.");
+            }
+            finally
+            {
+                Object.DestroyImmediate(moving);
+            }
+        }
+
+        [Test]
         public void EndingScope_StopsItsSoundsOnly()
         {
             var scene = new ScopeSounds(_player);

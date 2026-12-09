@@ -10,6 +10,9 @@ Oyuna özel kalıcı kurallar. İndeks: `Game.md`.
 - **Template:** framework burada yamanmaz. Kapsam: `Assets/Framework/`, `.claude/scripts/`, `.claude/decisions/`'ın
   framework dosyaları ve CLAUDE.md'nin HaulHop dışı bölümleri. Bulunan sorun ya da eksik `decisions/Game.Template.md`
   "Template'e gidenler"e yazılır, template'te düzeltilir, sonra `git fetch template` + `git cherry-pick -x <sha>` ile alınır.
+  İstisna (2026-12-09, kullanıcı kararı): araç sesleri için `ISoundEmitters` doğrudan bu repodaki `Assets/Framework/Audio/`'ya
+  eklendi (template'te varmış gibi, `Game.Template.md`'de kayıtlı, template'e ayrı bir bağlamda taşınır). Aynı yolu başka iş
+  için varsaymayın; her seferinde kullanıcı söyler.
 - **Faz = milestone:** hangi milestone'un yapılacağını kullanıcı söyler; Claude faz listesi önermez. Her milestone
   oynanabilir halde biter. Dış asset'i bekleyen milestone placeholder'la biter, asset işi ayrı milestone olur. Commit mesajı
   kısa, emir kipinde ve İngilizce.

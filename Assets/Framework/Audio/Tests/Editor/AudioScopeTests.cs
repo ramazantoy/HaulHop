@@ -54,6 +54,35 @@ namespace AF.Audio.Tests
             }
         }
 
+        [Test]
+        public void ChildScopeEmitters_EndWithTheChild_AndShareTheRootsVoices()
+        {
+            var root = BuildRoot();
+            try
+            {
+                var child = root.CreateScope(_ => { });
+                var sceneEmitters = child.Resolve<ISoundEmitters>();
+                Assert.AreNotSame(root.Resolve<ISoundEmitters>(), sceneEmitters);
+
+                var scene = sceneEmitters.At(_loop, Vector3.zero);
+                var rootOwned = root.Resolve<ISoundEmitters>().At(_loop, Vector3.zero);
+                var runner = root.Resolve<EmitterRunner>();
+                runner.PostLateTick();
+                Assert.IsTrue(scene.IsAudible);
+                Assert.IsTrue(rootOwned.IsAudible);
+
+                child.Dispose();
+
+                Assert.IsFalse(scene.IsAlive);
+                Assert.IsTrue(rootOwned.IsAudible);
+                Assert.AreEqual(1, runner.AudibleCount);
+            }
+            finally
+            {
+                Assert.DoesNotThrow(() => root.Dispose());
+            }
+        }
+
         private static IObjectResolver BuildRoot()
         {
             var builder = new ContainerBuilder();

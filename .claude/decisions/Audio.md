@@ -23,6 +23,22 @@ modülü, Game (`AudioChannels.cs`, `GameRootScope`, `GameMixer.mixer`, üç sah
 | Mixer'ın yaratılması | Scratchpad editor kodu: menünün `DoCreateAudioMixer.Action`'ı, `CreateNewGroup` + `AddChildToParent`, `AddExposedParameter` + ad, `views`'a "View" | Public API yok; elle YAML yasak. Sonuç menüden yaratılanla aynı yapıda |
 | Yeni mesaj / asset | ~~Mesaj yok~~ (2026-11-01: F7'de `AudioVolumeChanged` → Settings.md "F7 kararları"); template'te ses dosyası, cue ve prefab yok, yalnız mixer | IL2CPP struct mesaj riski eklenmez; minimal |
 
+## Emitter'lar (HaulHop'ta eklendi, 2026-12-09; template'e taşınacak)
+Hareketli/konumlu döngü sesi için. Template'te yok; HaulHop'un araç sesleri ister, kullanıcı kararıyla bu repodaki framework'e
+template'te varmış gibi eklendi (`Game.Template.md`). Kodu `Audio/Runtime/`: `ISoundEmitters`, `SoundEmitter`, `Emitter`,
+`SoundEmitters` (Scoped), `EmitterRunner` (root entry point), saf `AudibleRange` ve `EmitterBudget`.
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Ayrı servis | `ISounds`'a eklenmedi: `ISoundEmitters.Attach(cue, Transform)` / `At(cue, pos)` → `SoundEmitter` (`IsAlive`, `IsAudible`, `SetVolume/SetPitch/SetPosition`, `Stop(fade)`). Emitter **mantıksal** kaynak, voice'u yalnız duyulabilirken tutar. Cue döngü olmalı (`ArgumentException`); tek seferlik ses `PlayAt` | `SoundHandle` bir voice'un yaşamı; emitter menzil dışında voice tutmaz, handle ise tutardı |
+| Voice kaynağı | Aynı `VoicePlayer` havuzu: `Play(cue, konum, sahip)`; sahip `SoundEmitters` örneği, scope bitince `StopOwned` hem emitter'ları hem (fade'de olanlar dahil) voice'ları keser | Ses sistemi tek havuz ve tek sahiplik modeli; ikinci havuz yok |
+| Menzil | `AudibleRange.Next(wasAudible, mesafe, cue.MaxDistance, histerezis)`: voice almak menzil içinde, bırakmak menzil + `EmitterHysteresis` (5 m) dışında | Sınırda açılıp kapanma titremesin; ayrı menzil değeri yok, cue'nun `MaxDistance`'ı |
+| Bütçe | `EmitterBudget.Pick`: en düşük N anahtar (`MaxEmitterVoices`, 16); anahtar = mesafe, voice'u olanda mesafe − histerezis (yapışkan). Sonsuz anahtar (menzil dışı) hiç seçilmez. Kare başına en çok `EmitterChangesPerFrame` (4) voice verme/alma; önce geri verilir, bütçe aşılmaz | Çok kaynağı aynı anda durdurmak/başlatmak CPU sıçratıyor (UUM-404, 6000.x'te açık) |
+| Geri verme | `EmitterFadeSeconds` (0,1 sn) fade ile; verirken fade yok. Başlangıç `source.time` rastgele | Menzil kenarında logaritmik sönümde ses tamamen sönmüyor (çıt); aynı tür motorlar faz kilitli olmasın |
+| Dinleyici | `EmitterRunner` `PostLateTick`'te mesafeyi `ListenerFollower.Position`'dan (artık `AsSelf` kayıtlı) alır; hedefi izler, hedef Unity'de yok olursa emitter biter | Tek AudioListener root'ta |
+| Doppler | `SoundCue.DopplerLevel` (0–5, varsayılan **0**); `VoicePlayer.Play` her çalışta yazar. Önceden voice'larda Unity varsayılanı 1 kalıyordu, `PlayAt` artık 0 | Her çalışta tüm alanlar yeniden yazılır kuralı; ağdan yumuşatılmış konum ton titretir |
+| Testler | `AudibleRangeTests` 4, `EmitterBudgetTests` 4, `EmittersTests` 13, `SoundsTests` +1, `AudioScopeTests` +1 (Audio assembly 59). Her dosyada kaynak bilerek bozuldu, test kırıldı (margin 0; seçim ters; yapışkanlık yok; `MoveVoice` yok; `StopOwned` yok → fade'deki voice için yeni test eklendi) | |
+| Açık | Voice'u devre dışı bırakma yöntemleri (havuzda `SetActive(false)`, `enabled`, hiç oluşturmama) için 6000.3 Profiler ölçümü yapılmadı: kazanç varsayılmıyor. `IGlobalSounds` benzeri sahneyi aşan emitter yok (gerekirse eklenir) | |
+
 ## Doğrulananlar (F6, kaynaktan, Editor'da ve Windows IL2CPP dev build'inde)
 | Konu | Sonuç → kural |
 |---|---|

@@ -71,6 +71,7 @@ namespace AF.Audio
             source.minDistance = cue.MinDistance;
             source.maxDistance = cue.MaxDistance;
             source.rolloffMode = cue.Rolloff;
+            source.dopplerLevel = cue.DopplerLevel;
             voice.Fade = default;
             voice.Stopping = false;
             source.Play();

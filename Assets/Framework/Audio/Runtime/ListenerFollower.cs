@@ -17,6 +17,9 @@ namespace AF.Audio
             _listener.gameObject.AddComponent<AudioListener>();
         }
 
+        /// <summary>Where the listener is, for the range of the emitters.</summary>
+        public Vector3 Position => _listener.position;
+
         public void Follow(Transform target) => _target = target;
 
         public void PostLateTick()
