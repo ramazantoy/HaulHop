@@ -171,6 +171,17 @@ namespace AF.Audio.Tests
         }
 
         [Test]
+        public void StoppingAnInaudibleVoiceWithAFade_GoesBackAtOnce_WithoutATween()
+        {
+            var handle = new ScopeSounds(_player).Play(_loop);
+            handle.SetVolume(0.0000003f);
+
+            handle.Stop(0.1f);
+
+            Assert.IsFalse(handle.IsPlaying, "A fade from silence to silence has nothing to do.");
+        }
+
+        [Test]
         public void SetVolume_IsIgnoredWhileFadingOut_ButPitchStillApplies()
         {
             var handle = new ScopeSounds(_player).Play(_loop);

@@ -80,6 +80,9 @@ namespace AF.Audio
             return new SoundHandle(this, voice, life);
         }
 
+        /// <summary>Below this volume (about -60 dB) a voice is silent for every purpose of a fade.</summary>
+        private const float InaudibleVolume = 0.001f;
+
         public void Stop(SoundVoice voice, PoolLife life, float fadeSeconds)
         {
             if (!life.IsCurrent)
@@ -87,7 +90,8 @@ namespace AF.Audio
             // Not awaited: stopping it is safe.
             voice.Fade.Stop();
             var source = voice.Source;
-            if (fadeSeconds <= 0f || source.volume <= 0f)
+            // Too quiet to hear (and to tween: PrimeTween warns about a fade that ends where it is) goes back at once.
+            if (fadeSeconds <= 0f || source.volume <= InaudibleVolume)
             {
                 life.Despawn();
                 return;
