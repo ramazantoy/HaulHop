@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using MessagePipe;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using VContainer;
 
 namespace AF.Input
@@ -12,6 +13,7 @@ namespace AF.Input
         private readonly IPublisher<ControlSchemeChanged> _changed;
         private readonly Func<InputDevice, bool> _counts;
         private readonly Action<object, InputActionChange> _onActionChange;
+        private readonly IDisposable _anyButton;
 
         [Inject]
         public ControlSchemeTracker(InputActionAsset actions, IPublisher<ControlSchemeChanged> changed)
@@ -38,13 +40,21 @@ namespace AF.Input
 
             _onActionChange = OnActionChange;
             InputSystem.onActionChange += _onActionChange;
+
+            // Button presses are seen even while no action of the current mode listens to the device (a mode that has no
+            // keyboard binding for the pressed key, or a stick that keeps the shared action busy).
+            _anyButton = InputSystem.onAnyButtonPress.Call(control => Consider(control.device));
         }
 
         public string Current { get; private set; }
         public InputDevice Device { get; private set; }
         public bool UsesMouse { get; private set; } = true;
 
-        public void Dispose() => InputSystem.onActionChange -= _onActionChange;
+        public void Dispose()
+        {
+            InputSystem.onActionChange -= _onActionChange;
+            _anyButton?.Dispose();
+        }
 
         private void OnActionChange(object target, InputActionChange change)
         {
@@ -52,15 +62,23 @@ namespace AF.Input
                 return;
 
             // Pointer actions perform on every mouse move; only a different device can change the scheme.
-            var device = action.activeControl?.device;
+            Consider(action.activeControl?.device);
+        }
+
+        private void Consider(InputDevice device)
+        {
             if (device == null || device == Device || !_counts(device))
                 return;
-            Device = device;
 
             // With the other connected devices: a scheme that needs a keyboard and a mouse matches neither of them alone.
             var connected = InputSystem.devices.Where(_counts).ToList();
             var scheme = InputControlScheme.FindControlSchemeForDevices(connected, _actions.controlSchemes, mustIncludeDevice: device);
-            if (scheme == null || scheme.Value.name == Current)
+            if (scheme == null)
+                return;
+
+            // Only a device that resolved to a scheme becomes the current one, or its next input would be skipped as "same device".
+            Device = device;
+            if (scheme.Value.name == Current)
                 return;
 
             var previous = Current;
