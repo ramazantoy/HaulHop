@@ -45,6 +45,7 @@ namespace HaulHop.VehicleLab
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             builder.RegisterEntryPoint<VehicleLab>();
             builder.RegisterEntryPoint<VehicleHud>();
+            builder.RegisterEntryPoint<VehicleFx>();
         }
     }
 }

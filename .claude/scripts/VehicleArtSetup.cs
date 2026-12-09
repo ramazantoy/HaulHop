@@ -1,7 +1,7 @@
 // The vehicle models. Assets: model and texture import settings and one URP Lit material per part, with Meshy's separate
 // metallic and roughness maps packed into the mask URP reads. Prefabs: the two vehicle prefabs, their models fitted to the
 // numbers in the vehicle configs (the configs themselves are not touched). Both are safe to run again; after Prefabs,
-// rebuild the lab with VehicleLabSetup.cs.
+// rebuild the lab with VehicleLabSetup.cs and run VehicleFxSetup.Prefabs (it re-adds the effects the prefabs lose here).
 // Run: unity command script run --file .claude/scripts/VehicleArtSetup.cs --entry ClaudeVehicleArtSetup.Assets --timeout 500
 //      unity command script run --file .claude/scripts/VehicleArtSetup.cs --entry ClaudeVehicleArtSetup.Prefabs
 using System.Collections.Generic;

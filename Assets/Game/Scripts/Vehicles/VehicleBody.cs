@@ -41,6 +41,8 @@ namespace HaulHop.Vehicles
         private float _lastImpact;
         private float _lastLanding;
         private float _fallSpeed;
+        private int _landingCount;
+        private int _impactCount;
         private Pose _spawn;
         private float[] _shownCompression;
         private Vector3 _lastShown;
@@ -66,6 +68,28 @@ namespace HaulHop.Vehicles
         public VehicleTelemetry Telemetry => new VehicleTelemetry(
             ForwardSpeed, _rpm, _controls.Throttle, _steer, _wheels?.GroundedCount ?? 0, _lastImpact, _lastLanding,
             _buggy?.Nitro ?? -1f, _buggy?.Boosting ?? false);
+
+        /// <summary>What this vehicle's sounds and effects are driven by.</summary>
+        public VehicleFeel Feel
+        {
+            get
+            {
+                var grounded = 0u;
+                var slip = 0f;
+                if (!IsProxy)
+                {
+                    for (var i = 0; i < WheelCount; i++)
+                    {
+                        var wheel = _wheels.State(i);
+                        if (!wheel.Grounded) continue;
+                        grounded |= 1u << i;
+                        slip = Mathf.Max(slip, Mathf.Abs(wheel.ForwardSlip), Mathf.Abs(wheel.SideSlip));
+                    }
+                }
+                return new VehicleFeel(ForwardSpeed, _controls.Throttle, _rpm, Mathf.Clamp01(slip), grounded, _buggy?.Boosting ?? false,
+                    _buggy?.Nitro ?? -1f, _controls.Park, _buggy?.JumpCount ?? 0, _landingCount, _lastLanding, _impactCount, _lastImpact);
+            }
+        }
 
         private float ForwardSpeed => Vector3.Dot(_body.linearVelocity, transform.forward);
 
@@ -149,7 +173,11 @@ namespace HaulHop.Vehicles
             var wasAirborne = _wheels.GroundedCount == 0;
             _wheels.Step(new WheelCommand(_steer, drive.Drive, drive.Brake, drive.Rolling, _controls.Handbrake, _controls.Park), dt);
             var grounded = _wheels.GroundedCount;
-            if (wasAirborne && grounded > 0) _lastLanding = _fallSpeed;
+            if (wasAirborne && grounded > 0)
+            {
+                _lastLanding = _fallSpeed;
+                _landingCount = FeelCounter.Next(_landingCount);
+            }
             _fallSpeed = Mathf.Max(0f, -_body.linearVelocity.y);
 
             _buggy?.Step(_body, _controls, _jumpPending, grounded, speed, _config.MaxSpeed, Carried, dt);
@@ -179,6 +207,10 @@ namespace HaulHop.Vehicles
             }
         }
 
-        private void OnCollisionEnter(Collision collision) => _lastImpact = collision.impulse.magnitude / _body.mass;
+        private void OnCollisionEnter(Collision collision)
+        {
+            _lastImpact = collision.impulse.magnitude / _body.mass;
+            _impactCount = FeelCounter.Next(_impactCount);
+        }
     }
 }

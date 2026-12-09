@@ -20,6 +20,9 @@ namespace HaulHop.Vehicles
         public float Nitro => _nitro.Amount;
         public bool Boosting => _nitro.Boosting;
 
+        /// <summary>Jumps made, counted with <see cref="FeelCounter"/>.</summary>
+        public int JumpCount { get; private set; }
+
         public void Step(Rigidbody body, in VehicleControls controls, bool jumpPressed, int groundedWheels, float forwardSpeed, float maxSpeed,
             bool carried, float deltaTime)
         {
@@ -33,7 +36,10 @@ namespace HaulHop.Vehicles
                 return;
             }
             if (jumpPressed && _jump.TryJump(groundedWheels))
+            {
                 body.AddForce(transform.up * _config.JumpSpeed, ForceMode.VelocityChange);
+                JumpCount = FeelCounter.Next(JumpCount);
+            }
 
             if (_nitro.Tick(controls.Nitro, deltaTime) && forwardSpeed < maxSpeed + _config.NitroExtraSpeed)
                 body.AddForce(transform.forward * _config.NitroForce);

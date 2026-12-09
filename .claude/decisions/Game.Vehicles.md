@@ -52,3 +52,15 @@ Araç fiziği parkurdan, ağdan, modelden ve sesten bağımsız, izole bir labor
 - `CourseRules` basamak yüksekliğini teker yarıçapına göre denetlemiyor; parkur araçlara bağlanınca eklenmeli. Çekiş kontrolü güç kaydırmasını (gazla kuyruk attırma) da kısar; drift el freniyle.
 - `TagManager.asset` Editor'da v2→v3 format yükseltmesiyle diske yazılabiliyor (içerik aynı); commit'e girmesin.
 - M4b: aracı izleyen 3D ses için `ISounds`'ta hareketli kaynak yok (`Game.Template.md`).
+
+## Araç sesi ve efekti (M9 Faz 2, 2026-12-09)
+- Tek sözleşme `VehicleFeel` (saf struct, `Scripts/Vehicles/Feel/`); ses ve efekt yalnız `VehicleBody.Feel`'i okur. Host/VehicleLab'de
+  fizikten; vekil (client) için şimdilik sıfır, `_feel` SyncVar Faz 4'te. Olaylar 3 bitlik sayaç (`FeelCounter`): iniş, çarpma, zıplama.
+- Kurallar saf ve testli: `EngineVoice` (rpm/gaz → rölanti + yük katmanı hacim ve ton), `SkidRule`, `DustRule`, `HitRule`, `Smoothing`
+  (yukarı/aşağı ayrı hız). Ton ana araç: her döngünün tonu config eğrisinden, yumuşatılarak.
+- Döngüler `ISoundEmitters` ile araca bağlı (menzil dışında voice yok). Tek seferlikler `ISounds.PlayAt`, iniş tozu `ParticleBurst` havuzu.
+- Config `Vehicles/{Truck,Buggy}.Fx.asset` (`VehicleFxConfig`); prefab kurulumu `.claude/scripts/VehicleFxSetup.cs`
+  (`VehicleArtSetup.Prefabs`'tan sonra çalıştırılır). Sesler kendi üretimimiz (`.claude/scripts/SynthVehicleFx.py`).
+- Play'de sayıyla doğrulandı (VehicleLab): gazla ton ve hacim yükselir, bırakınca rölantiye iner, kayma/toz hızla artar, iniş
+  sayacı ve toz patlaması doğar. Kulakla/gözle denenmedi (açık).
+- Açık: client vekili (Faz 4), vinç sesi (Faz 3), zıplama sayacı yalnız birim testle doğrulandı (Play'de sanal tuş zıplatmadı).

@@ -1,0 +1,218 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c94a87307816356459cc4a364133ff3e, type: 3}
+  m_Name: Buggy.Fx
+  m_EditorClassIdentifier: Game::HaulHop.Vehicles.VehicleFxConfig
+  _engineIdle: {fileID: 11400000, guid: 56ae15bf9dccda448bf813b2ca80267c, type: 2}
+  _engineLoad: {fileID: 11400000, guid: 0e589fee7fab6c64a83ad6151a65a970, type: 2}
+  _roll: {fileID: 11400000, guid: 0b1ca8455b516da48a559dc9cd7a08c5, type: 2}
+  _skid: {fileID: 11400000, guid: 5d124a296d596714b8b3064314b5f9fc, type: 2}
+  _nitro: {fileID: 11400000, guid: 68392a1438df7eb48873d2378484b515, type: 2}
+  _hit: {fileID: 11400000, guid: 4a8c389a6afabfd41aa7e583ec291ab4, type: 2}
+  _jump: {fileID: 11400000, guid: 7f6ea7ea4417e274498779a02b96f6ff, type: 2}
+  _idleVolume:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 0.4
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _idlePitch:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.9
+      inSlope: 0
+      outSlope: 0.35000002
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1.25
+      inSlope: 0.35000002
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _loadVolume:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.3
+      value: 0.6
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _loadPitch:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.8
+      inSlope: 0
+      outSlope: 0.99999994
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1.8
+      inSlope: 0.99999994
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _coastShare: 0.35
+  _engineVolumeRise: 8
+  _engineVolumeFall: 5
+  _enginePitchRise: 4
+  _enginePitchFall: 2
+  _rollVolume:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 0.25
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 26
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _rollPitch:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0.8
+      inSlope: 0
+      outSlope: 0.023076922
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 26
+      value: 1.4
+      inSlope: 0.023076922
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _skidThreshold: 0.5
+  _skidFull: 1
+  _skidMinSpeed: 3
+  _skidPitch: {x: 0.9, y: 1.15}
+  _tyreRise: 12
+  _tyreFall: 6
+  _nitroPitch: {x: 1, y: 1.25}
+  _nitroRise: 10
+  _nitroFall: 4
+  _landingMinSpeed: 2.5
+  _landingHardSpeed: 9
+  _impactMinSpeed: 2
+  _impactHardSpeed: 8
+  _hitVolume: {x: 0.35, y: 1}
+  _hitPitch: {x: 1.15, y: 0.8}
+  _landingDust: {fileID: 7110953133245225879, guid: fe9af0395fc75e548af076161d10ad8a, type: 3}
+  _landingDustScale: {x: 0.6, y: 1.4}
+  _dustMinSpeed: 1.5
+  _dustFullSpeed: 22.1
+  _dustRate: 22
+  _dustSkidRate: 40

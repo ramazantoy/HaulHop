@@ -40,4 +40,5 @@ HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTIO
 ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 Steam and the Steam logo are trademarks of Valve Corporation.
+Vehicle sounds and the dust texture are synthesized by the project's own script (SynthVehicleFx.py).
 Made with Unity.
