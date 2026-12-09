@@ -1,4 +1,4 @@
-// The vehicle sounds and dust. Assets: import settings of the synthesized clips and the dust texture (SynthVehicleFx.py makes them),
+// The vehicle and crane sounds and effects, dust and sparks. Assets: import settings of the synthesized clips and the dust texture (SynthVehicleFx.py makes them),
 // the dust and flame materials, the sound cues, the landing dust prefab and one VehicleFxConfig per vehicle. Prefabs: gives
 // the two vehicle prefabs their dust emitters, the buggy its nitro flame, and a VehicleFxView that ties them to the config.
 // Both are safe to run again: cues, materials and prefabs are rewritten, a config that already exists keeps its tuned numbers
@@ -9,6 +9,7 @@
 using System.Collections.Generic;
 using System.IO;
 using AF.Audio;
+using HaulHop.Crane;
 using HaulHop.Fx;
 using HaulHop.Vehicles;
 using UnityEditor;
@@ -51,15 +52,119 @@ public static class ClaudeVehicleFxSetup
 
         Config("Truck", truckIdle, truckLoad, roll, skid, null, hit, null, burst, idlePitch: (0.85f, 1.1f), loadPitch: (0.75f, 1.45f), topSpeed: 16f);
         Config("Buggy", buggyIdle, buggyLoad, roll, skid, nitro, hit, jump, burst, idlePitch: (0.9f, 1.25f), loadPitch: (0.8f, 1.8f), topSpeed: 26f);
+        CraneAssets(group, flameMaterial);
         return "ok";
     }
+
+    /// <summary>Only the crane's sounds on the truck prefab: for a prefab that already has its dust emitters, so nothing else is rewritten.</summary>
+    public static string Crane() => CraneView();
 
     public static string Prefabs()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) throw new System.InvalidOperationException("Leave Play mode first.");
         var dust = AssetDatabase.LoadAssetAtPath<Material>(FxFolder + "/DustPuff.mat");
         var flame = AssetDatabase.LoadAssetAtPath<Material>(FxFolder + "/FlamePuff.mat");
-        return Vehicle("Truck", dust, null) + "\n" + Vehicle("Buggy", dust, flame);
+        return string.Join("\n", Vehicle("Truck", dust, null), Vehicle("Buggy", dust, flame), CraneView());
+    }
+
+    // ---- Crane ----
+
+    private static void CraneAssets(AudioMixerGroup group, Material sparkMaterial)
+    {
+        var hydraulic = Cue("CraneHydraulic", group, true, 0.5f, 3f, 40f, "crane_hydraulic");
+        var winch = Cue("CraneWinch", group, true, 0.5f, 2f, 35f, "crane_winch");
+        var hum = Cue("MagnetHum", group, true, 0.45f, 2f, 30f, "magnet_hum");
+        var on = Cue("MagnetOn", group, false, 0.7f, 2f, 30f, "magnet_on");
+        var off = Cue("MagnetOff", group, false, 0.6f, 2f, 30f, "magnet_off");
+        var grip = Cue("MagnetGrip", group, false, 0.9f, 3f, 45f, "magnet_grip");
+        var release = Cue("MagnetRelease", group, false, 0.8f, 3f, 40f, "magnet_release");
+        var sparks = SparkPrefab(sparkMaterial);
+
+        var path = $"{VehicleFolder}/Crane.Fx.asset";
+        var config = AssetDatabase.LoadAssetAtPath<CraneFxConfig>(path);
+        if (config == null)
+        {
+            config = ScriptableObject.CreateInstance<CraneFxConfig>();
+            AssetDatabase.CreateAsset(config, path);
+        }
+        // Only references: the tuned numbers stay.
+        var so = new SerializedObject(config);
+        so.FindProperty("_hydraulic").objectReferenceValue = hydraulic;
+        so.FindProperty("_winch").objectReferenceValue = winch;
+        so.FindProperty("_hum").objectReferenceValue = hum;
+        so.FindProperty("_magnetOn").objectReferenceValue = on;
+        so.FindProperty("_magnetOff").objectReferenceValue = off;
+        so.FindProperty("_grip").objectReferenceValue = grip;
+        so.FindProperty("_release").objectReferenceValue = release;
+        so.FindProperty("_sparks").objectReferenceValue = sparks;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorUtility.SetDirty(config);
+        AssetDatabase.SaveAssetIfDirty(config);
+    }
+
+    private static ParticleBurst SparkPrefab(Material material)
+    {
+        var root = new GameObject("SparkBurst");
+        var system = root.AddComponent<ParticleSystem>();
+        system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        var main = system.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.duration = 0.2f;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.55f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(2f, 5.5f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.07f, 0.16f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.85f, 0.45f, 1f), new Color(1f, 0.55f, 0.2f, 1f));
+        main.gravityModifier = 1.4f;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.maxParticles = 32;
+        main.stopAction = ParticleSystemStopAction.None;
+        var emission = system.emission;
+        emission.rateOverTime = 0f;
+        emission.SetBursts(new[] { new ParticleSystem.Burst(0f, 18) });
+        var shape = system.shape;
+        shape.enabled = true;
+        shape.shapeType = ParticleSystemShapeType.Hemisphere;
+        shape.radius = 0.2f;
+        // Hemisphere's dome faces +Z: turned to look down, the sparks fly out and down from the face.
+        shape.rotation = new Vector3(90f, 0f, 0f);
+        var color = system.colorOverLifetime;
+        color.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(0.8f, 0.5f), new GradientAlphaKey(0f, 1f) });
+        color.color = gradient;
+        Render(system, material);
+
+        var burst = root.AddComponent<ParticleBurst>();
+        var so = new SerializedObject(burst);
+        so.FindProperty("_system").objectReferenceValue = system;
+        so.FindProperty("_seconds").floatValue = 1f;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        var saved = PrefabUtility.SaveAsPrefabAsset(root, FxFolder + "/SparkBurst.prefab");
+        Object.DestroyImmediate(root);
+        return saved.GetComponent<ParticleBurst>();
+    }
+
+    /// <summary>Gives the truck's TruckCrane its sounds and sparks.</summary>
+    private static string CraneView()
+    {
+        var path = $"{VehicleFolder}/Prefabs/Truck.prefab";
+        var config = AssetDatabase.LoadAssetAtPath<CraneFxConfig>($"{VehicleFolder}/Crane.Fx.asset");
+        var root = PrefabUtility.LoadPrefabContents(path);
+        try
+        {
+            var crane = root.GetComponent<TruckCrane>();
+            var so = new SerializedObject(crane);
+            so.FindProperty("_fx").objectReferenceValue = config;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+        return "Truck: crane sounds set";
     }
 
     // ---- Assets ----

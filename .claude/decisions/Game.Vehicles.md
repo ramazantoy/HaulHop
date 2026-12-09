@@ -64,3 +64,15 @@ Araç fiziği parkurdan, ağdan, modelden ve sesten bağımsız, izole bir labor
 - Play'de sayıyla doğrulandı (VehicleLab): gazla ton ve hacim yükselir, bırakınca rölantiye iner, kayma/toz hızla artar, iniş
   sayacı ve toz patlaması doğar. Kulakla/gözle denenmedi (açık).
 - Açık: client vekili (Faz 4), vinç sesi (Faz 3), zıplama sayacı yalnız birim testle doğrulandı (Play'de sanal tuş zıplatmadı).
+
+## Vinç ve mıknatıs sesi (M9 Faz 3, 2026-12-09)
+- `CraneFeelTracker` (saf, `Scripts/Crane/Feel/`) ardışık `CraneState`'ten hız (tabla/kol ve halat, tam hıza oranla 0-1, tabla ±180 geçişi küçük sayılır)
+  ve tek seferlik olay (mıknatıs açıldı/kapandı, yük tuttu/bıraktı) çıkarır; ilk adım yalnız başlangıcı öğrenir. Durum iki tarafta aynı olduğu için ağ eklemesi yok.
+- `CraneFx` (giriş noktası, `TruckCrane.Fx`'ten config alır; yoksa uyarı, sessiz): hidrolik döngüsü tablada, vinç döngüsü kol ucunda, mıknatıs uğultusu
+  mıknatısta emitter. Ton: hidrolik hızla yükselir, yükle ×0,85; halat sarılırken ×1,12; uğultu yük tutarken 0,9. Tık, clank ve bırakma `ISounds.PlayAt`
+  ile mıknatıs yüzünde, yapışmada pooled `SparkBurst`.
+- Config `Vehicles/Crane.Fx.asset` (`CraneFxConfig`); kurulum `VehicleFxSetup.cs` (`Assets` her şeyi, `Crane` yalnız kamyon prefab'ına config'i bağlar:
+  `Prefabs` prefab'ı baştan yazıp dosya kimliklerini karıştırır, yalnız gerekince çalıştır).
+- Play'de sayıyla doğrulandı (VehicleLab): Q tablada hidrolik 0,41 hacim/1,18 ton, F'de halat 0,27/1,02, mıknatıs açınca uğultu 0,22→0,45, yük
+  tutunca ton 0,90 ve hidrolik tonu 0,72, 18 kıvılcım doğdu. Kulakla/gözle denenmedi. Sanal tuşla Space (WasPressedThisFrame) yakalanmadı:
+  mıknatıs `Operate` ile elle açıldı.

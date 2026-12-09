@@ -5032,6 +5032,7 @@ MonoBehaviour:
   _tip: {fileID: 2184085245320329884}
   _magnet: {fileID: 8573214381917952857}
   _magnetCollider: {fileID: 2656412637106819699}
+  _fx: {fileID: 11400000, guid: 7926f517bc5f5b44b80f173b891acd66, type: 2}
 --- !u!114 &1874391649739418217
 MonoBehaviour:
   m_ObjectHideFlags: 0

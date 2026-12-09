@@ -30,5 +30,5 @@ Kod `Assets/Game/Scripts/Crane/` (`HaulHop.Crane`), config `Assets/Game/Vehicles
 - 5 m set: parkurda set alçaltma, kamyonu yüksekten yükletme ya da teleskop kol (durak 1-2 milestone'unda karar).
 - Katlı duruşta mıknatıs kabinin önünde asılı; sürerken sallanıp kamyonun içinden geçebilir (çarpışma kapalı).
 - Kullanıcı sürdü: "fena değil" (2026-12-05). Gevşek halatın görünümü ayrıca doğrulanmadı.
-- Tuş ipucu/HUD, üstten bırakma kamerası, ses yok.
+- Tuş ipucu/HUD, üstten bırakma kamerası. Ses ve tutma kıvılcımı M9 Faz 3'te (`Game.Vehicles.md`).
 - Kullanıcı fikri (2026-12-05): tutma/bırakma için mıknatıs VFX'i. Planlanmadı.

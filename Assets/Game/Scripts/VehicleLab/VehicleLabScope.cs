@@ -46,6 +46,7 @@ namespace HaulHop.VehicleLab
             builder.RegisterEntryPoint<VehicleLab>();
             builder.RegisterEntryPoint<VehicleHud>();
             builder.RegisterEntryPoint<VehicleFx>();
+            builder.RegisterEntryPoint<CraneFx>();
         }
     }
 }

@@ -38,6 +38,9 @@ namespace HaulHop.Crane
         [SerializeField, Required, Tooltip("The magnet's collider; its underside is the face that holds.")]
         private BoxCollider _magnetCollider;
 
+        [SerializeField, Tooltip("The crane's sounds and sparks. Empty for a silent crane.")]
+        private CraneFxConfig _fx;
+
         private readonly Collider[] _near = new Collider[Candidates];
         private readonly Vector3[] _points = new Vector3[Candidates];
         private readonly Magnetic[] _found = new Magnetic[Candidates];
@@ -52,6 +55,7 @@ namespace HaulHop.Crane
         private bool _proxy;
 
         public CraneConfig Config => _config;
+        public CraneFxConfig Fx => _fx;
         public CraneState State => _state;
         public Rigidbody Truck => _vehicle.Body;
         public Transform Tip => _tip;

@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 001397c94e38cdb4f991debd5fba5b90, type: 3}
+  m_Name: Crane.Fx
+  m_EditorClassIdentifier: Game::HaulHop.Crane.CraneFxConfig
+  _hydraulic: {fileID: 11400000, guid: 19c9e601bbbdc1f42a80d981f9dba26f, type: 2}
+  _winch: {fileID: 11400000, guid: 516da039019162349a703168c1483aea, type: 2}
+  _hum: {fileID: 11400000, guid: 70e64ae3010121d4c8bd8199dc70bd8a, type: 2}
+  _magnetOn: {fileID: 11400000, guid: 129b2ede12c1c864c960976d029d7633, type: 2}
+  _magnetOff: {fileID: 11400000, guid: aca64b0543e390643bf3ee3253a12ef5, type: 2}
+  _grip: {fileID: 11400000, guid: a4a4dfd3f93688e479def841919c1aa6, type: 2}
+  _release: {fileID: 11400000, guid: b9d6566cdc84a974ba9d3860476401ff, type: 2}
+  _sparks: {fileID: 3486706896800177080, guid: 8470e46b9f3caca4089309752555afd0, type: 3}
+  _hydraulicVolume:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.1
+      value: 0.55
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _hydraulicPitch: {x: 0.85, y: 1.25}
+  _loadedPitch: 0.85
+  _hydraulicRise: 10
+  _hydraulicFall: 5
+  _winchVolume:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.1
+      value: 0.5
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  _winchPitch: {x: 0.8, y: 1.2}
+  _reelPitch: 1.12
+  _winchRise: 10
+  _winchFall: 5
+  _humOn: 0.5
+  _humHolding: 1
+  _humPitch: 1
+  _humHoldingPitch: 0.9
+  _humRise: 12
+  _humFall: 8

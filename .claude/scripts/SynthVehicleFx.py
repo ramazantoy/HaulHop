@@ -1,4 +1,4 @@
-"""Synthesizes the vehicle sound loops and one-shots and the dust puff texture: our own work, no third-party source.
+"""Synthesizes the vehicle and crane sound loops and one-shots and the dust puff texture: our own work, no third-party source.
 
 Loops are built from whole cycles and circularly filtered, so they repeat without a seam. Every output is mono 16-bit
 44.1 kHz. Run from the project root (needs numpy, scipy and Pillow):
@@ -138,6 +138,82 @@ def impact(seed, start, body):
     return normalize(x)
 
 
+def hydraulic(seconds, seed):
+    """A pump whine with a low motor throb and a hiss of oil; loops."""
+    rng = np.random.default_rng(seed)
+    length = int(seconds * SR)
+    t = np.arange(length) / SR
+    x = np.zeros(length)
+    for k, amp in ((1, 1.0), (2, 0.5), (3, 0.3), (5, 0.15)):
+        f = round(210 * k * seconds) / seconds
+        x += amp * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28))
+    throb = 1.0 + 0.3 * np.sin(2 * np.pi * (round(11 * seconds) / seconds) * t)
+    hiss = highpass(periodic_noise(length, 1500, 7000, rng, slope=0.1), 1200) * 0.25
+    rumble = lowpass(periodic_noise(length, 40, 200, rng, slope=0.0), 160) * 0.8
+    return normalize(np.tanh(1.6 * (x * 0.4 * throb + rumble)) + hiss)
+
+
+def winch(seconds, seed):
+    """A geared motor with a ratcheting cable drum: a steady click train over a whirr; loops."""
+    rng = np.random.default_rng(seed)
+    length = int(seconds * SR)
+    t = np.arange(length) / SR
+    clicks_per_second = round(26 * seconds) / seconds
+    phase = (t * clicks_per_second) % 1.0
+    click = np.exp(-phase * 55.0) * (0.7 + 0.3 * np.sin(2 * np.pi * 3 * t / seconds * np.round(seconds)))
+    ring = click * np.sin(2 * np.pi * 900 * t)
+    whirr = np.sin(2 * np.pi * (round(130 * seconds) / seconds) * t) * 0.5
+    whirr += np.sin(2 * np.pi * (round(260 * seconds) / seconds) * t + 1.0) * 0.3
+    noise = periodic_noise(length, 300, 4000, rng, slope=0.5) * 0.25
+    return normalize(ring * 1.3 + whirr + noise)
+
+
+def magnet_hum(seconds, seed):
+    """Mains hum and its harmonics with a faint electrical crackle; loops."""
+    rng = np.random.default_rng(seed)
+    length = int(seconds * SR)
+    t = np.arange(length) / SR
+    x = np.zeros(length)
+    for k, amp in ((1, 1.0), (2, 0.7), (3, 0.55), (4, 0.3), (6, 0.2)):
+        f = round(50 * k * seconds) / seconds
+        x += amp * np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28))
+    x = np.tanh(1.8 * x / np.max(np.abs(x)))
+    crackle = np.zeros(length)
+    crackle[rng.integers(0, length, size=int(seconds * 14))] = rng.uniform(0.3, 1.0, size=int(seconds * 14))
+    crackle = highpass(lowpass(crackle, 7000), 2000) * 2.0
+    swell = 1.0 + 0.08 * np.sin(2 * np.pi * (round(3 * seconds) / seconds) * t)
+    return normalize(x * swell + crackle * 0.5)
+
+
+def magnet_switch(rising, seed):
+    """A relay click and a zap that climbs when the magnet goes on and falls when it goes off."""
+    rng = np.random.default_rng(seed)
+    length = int(0.45 * SR)
+    t = np.arange(length) / SR
+    click = highpass(rng.standard_normal(length), 800) * np.exp(-t * 220) * 1.2
+    sweep = (150 + 650 * (1 - np.exp(-t * 14))) if rising else (700 - 520 * (1 - np.exp(-t * 14)))
+    zap = np.sin(2 * np.pi * np.cumsum(sweep) / SR) * np.exp(-t * (11 if rising else 8)) * 0.6
+    hum = np.sin(2 * np.pi * 100 * t) * np.exp(-t * 9) * 0.4
+    x = click + zap + hum
+    x[:32] *= np.linspace(0.0, 1.0, 32)
+    return normalize(x)
+
+
+def clank(seed, heavy):
+    """Metal meeting metal: a thud, inharmonic ringing and a scrape of grit."""
+    rng = np.random.default_rng(seed)
+    length = int(0.9 * SR)
+    t = np.arange(length) / SR
+    thud = np.sin(2 * np.pi * np.cumsum(60 + 120 * np.exp(-t * 40)) / SR) * np.exp(-t * (14 if heavy else 22))
+    ring = np.zeros(length)
+    for freq, amp in ((420, 1.0), (910, 0.7), (1530, 0.5), (2370, 0.3)):
+        ring += amp * np.sin(2 * np.pi * freq * t + rng.uniform(0, 6.28)) * np.exp(-t * (9 + freq / 400))
+    grit = highpass(lowpass(rng.standard_normal(length), 6000), 1500) * np.exp(-t * 60) * 0.8
+    x = thud * 1.2 + ring * (0.7 if heavy else 0.4) + grit
+    x[:32] *= np.linspace(0.0, 1.0, 32)
+    return normalize(x)
+
+
 def write_wav(name, x):
     os.makedirs(AUDIO_DIR, exist_ok=True)
     wavfile.write(os.path.join(AUDIO_DIR, name), SR, (np.clip(x, -1, 1) * 32767).astype(np.int16))
@@ -174,6 +250,13 @@ def main():
     write_wav("impact_1.wav", impact(41, 120, 9.0))
     write_wav("impact_2.wav", impact(42, 95, 7.5))
     write_wav("impact_3.wav", impact(43, 140, 11.0))
+    write_wav("crane_hydraulic.wav", hydraulic(1.6, 51))
+    write_wav("crane_winch.wav", winch(1.5, 52))
+    write_wav("magnet_hum.wav", magnet_hum(1.6, 53))
+    write_wav("magnet_on.wav", magnet_switch(True, 54))
+    write_wav("magnet_off.wav", magnet_switch(False, 55))
+    write_wav("magnet_grip.wav", clank(56, True))
+    write_wav("magnet_release.wav", clank(57, False))
     dust_puff()
     print("done")
 
