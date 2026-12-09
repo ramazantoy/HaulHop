@@ -25,6 +25,15 @@ namespace HaulHop.Vehicles
             _dust = _config.LandingDust == null ? null : pools.For(_config.LandingDust);
         }
 
+        /// <summary>Takes in the counts without answering them: what happened while nobody could hear it is not played late.</summary>
+        public void Absorb(in VehicleFeel feel)
+        {
+            _jumps = feel.JumpCount;
+            _landings = feel.LandingCount;
+            _impacts = feel.ImpactCount;
+            _primed = true;
+        }
+
         public void Tick(in VehicleFeel feel)
         {
             var jumped = _primed && FeelCounter.Happened(_jumps, feel.JumpCount);

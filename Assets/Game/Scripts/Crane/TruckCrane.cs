@@ -56,6 +56,9 @@ namespace HaulHop.Crane
 
         public CraneConfig Config => _config;
         public CraneFxConfig Fx => _fx;
+
+        /// <summary>Shown from another machine's simulation: nothing here is simulated.</summary>
+        public bool IsProxy => _proxy;
         public CraneState State => _state;
         public Rigidbody Truck => _vehicle.Body;
         public Transform Tip => _tip;

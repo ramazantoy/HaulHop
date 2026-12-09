@@ -58,6 +58,14 @@ namespace HaulHop.Vehicles
             ImpactSpeed = impactSpeed;
         }
 
+        /// <summary>The same with another throttle and engine speed.</summary>
+        public VehicleFeel WithDrive(float throttle, float rpm) => new VehicleFeel(Speed, throttle, rpm, Skid, GroundedMask, Boosting, Nitro, Parked,
+            JumpCount, LandingCount, LandingSpeed, ImpactCount, ImpactSpeed);
+
+        /// <summary>Standing still with the engine idling: no throttle, no slip, no boost, held by its seat. The counts stay.</summary>
+        public VehicleFeel Idling() => new VehicleFeel(0f, 0f, 0f, 0f, GroundedMask, false, Nitro, true, JumpCount, LandingCount, LandingSpeed,
+            ImpactCount, ImpactSpeed);
+
         public bool IsGrounded(int wheel) => (GroundedMask & (1u << wheel)) != 0;
 
         public bool AnyGrounded => GroundedMask != 0;

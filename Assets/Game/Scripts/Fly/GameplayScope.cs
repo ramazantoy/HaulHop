@@ -2,6 +2,7 @@ using AF.Core;
 using HaulHop.Course;
 using HaulHop.Crane;
 using HaulHop.Drive;
+using HaulHop.Network;
 using HaulHop.Vehicles;
 using MessagePipe;
 using UnityEngine;
@@ -51,6 +52,9 @@ namespace HaulHop.Fly
             builder.Register<FreeCamera>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             builder.RegisterEntryPoint<CourseDrive>();
+            builder.Register<ILinkSource, AlwaysOkLink>(Lifetime.Singleton);
+            builder.RegisterEntryPoint<VehicleFx>();
+            builder.RegisterEntryPoint<CraneFx>();
         }
     }
 }

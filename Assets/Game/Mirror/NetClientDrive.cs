@@ -9,6 +9,7 @@ namespace HaulHop.Network
     internal sealed class NetClientDrive
     {
         private readonly NetRoom _room;
+        private readonly NetRig _rig;
         private readonly ICoopPause _pause;
         private readonly IVehicleInput _input;
         private readonly ICraneInput _craneInput;
@@ -19,10 +20,11 @@ namespace HaulHop.Network
         private byte _jumps;
         private byte _magnets;
 
-        public NetClientDrive(NetRoom room, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency, ICoopPause pause)
+        public NetClientDrive(NetRoom room, NetRig rig, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency, ICoopPause pause)
         {
             _pause = pause;
             _room = room;
+            _rig = rig;
             _input = input;
             _craneInput = craneInput;
             _clock = clock;
@@ -58,6 +60,10 @@ namespace HaulHop.Network
             var vehicle = _input.Read();
             var crane = _craneInput.Read();
             if (_room.Seating.Client != Seat.Truck) crane = CraneControls.Idle;
+            // This machine's driver hears the engine answer the throttle at once; the other vehicle follows the host.
+            var seat = _room.Seating.Client;
+            _rig.Of(seat).Body.ShowLocalThrottle(vehicle.Throttle);
+            _rig.Of(seat == Seat.Buggy ? Seat.Truck : Seat.Buggy).Body.ClearLocalThrottle();
             if (vehicle.Jump) _jumps = PressCounter.Press(_jumps);
             if (crane.ToggleMagnet) _magnets = PressCounter.Press(_magnets);
 

@@ -76,3 +76,17 @@ Araç fiziği parkurdan, ağdan, modelden ve sesten bağımsız, izole bir labor
 - Play'de sayıyla doğrulandı (VehicleLab): Q tablada hidrolik 0,41 hacim/1,18 ton, F'de halat 0,27/1,02, mıknatıs açınca uğultu 0,22→0,45, yük
   tutunca ton 0,90 ve hidrolik tonu 0,72, 18 kıvılcım doğdu. Kulakla/gözle denenmedi. Sanal tuşla Space (WasPressedThisFrame) yakalanmadı:
   mıknatıs `Operate` ile elle açıldı.
+
+## Araç sesi ve efekti, ağ (M9 Faz 4, 2026-12-09)
+- `NetVehicle._feel` (tek `ulong` SyncVar, `FeelPacking`): gaz, kayma, yerdeki tekerler, nitro, boost/park, zıplama/iniş/çarpma sayacı (3 bit) ve iniş/çarpma
+  hızı. Hız ve rpm eşlenmez: client hızı gövdenin kare farkından (`ProxySpeed`, yumuşatılmış, 3 m'den büyük sıçrama durdurur), rpm'i `Drivetrain`'den
+  hız + gazla kendi hesaplar. Boyut 8 bayt, değiştiği her gönderimde.
+- Client'ın kendi aracı: gaz katmanı yerel girdiden (`VehicleBody.ShowLocalThrottle`, host `Parked` derse yok sayılır); kayma, nitro, zıplama host'tan.
+  Öbür araç yerel gazı bırakır (`ClearLocalThrottle`).
+- `FeelStaleRule`: yalnız vekil araçlarda bağlantı `Ok` değilse araç rölantiye iner (gaz/kayma/nitro 0, park); `Lost/Failed` döngüleri söndürür
+  (`VehicleLoops.Tick(audible)`). Bu arada geçen sayaç olayları geç çalınmaz (`VehicleOneShots.Absorb`). Kapalı (aktif olmayan) araç ses vermez.
+- `VehicleFx` ve `CraneFx` public, `ILinkSource` ister: `NetLabScope`'ta NetLabDrive'ınki, `VehicleLabScope`/`GameplayScope`'ta `AlwaysOkLink`.
+- Doğrulama: 18 yeni test (`FeelPackingTests` 7, `ProxySpeedTests` 5, `FeelStaleRuleTests` 6; hepsi bilerek bozularak denendi), tam koşu 556/556, `ClaudeValidate.All` 0/0.
+  Lab'de vekil elle kuruldu (BecomeProxy + ShowFeel + ShowLocalThrottle): Feel doğru okundu, yerel gaz üstüne yazdı. Gameplay ve NetLab Play'de sahne
+  kurulumu hatasız (NetLab'de Mirror'ın `NetworkConnection`'ı serialization sırasında `Time.time` istiyor: Mirror'ın kendi uyarısı, bu işten değil).
+- **Denenmedi:** iki pencerede host ile client'ın birbirini duyması/görmesi, client'ın kendi motoru, pause'da rölanti, Stalled/Lost davranışı, Doppler (0'da bırakıldı).

@@ -1,5 +1,6 @@
 using AF.Core;
 using HaulHop.Crane;
+using HaulHop.Network;
 using HaulHop.Vehicles;
 using MessagePipe;
 using UnityEngine;
@@ -45,6 +46,7 @@ namespace HaulHop.VehicleLab
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             builder.RegisterEntryPoint<VehicleLab>();
             builder.RegisterEntryPoint<VehicleHud>();
+            builder.Register<ILinkSource, AlwaysOkLink>(Lifetime.Singleton);
             builder.RegisterEntryPoint<VehicleFx>();
             builder.RegisterEntryPoint<CraneFx>();
         }

@@ -74,6 +74,8 @@ namespace HaulHop.Network
             builder.RegisterInstance(_chaseCamera);
             builder.RegisterInstance(_config);
             builder.RegisterInstance(new NetRig(_truck, _buggy, _crane));
+            builder.RegisterInstance(new VehicleRoster(_truck.Body, _buggy.Body));
+            builder.RegisterComponent(_crane.Crane);
             builder.Register<IVehicleInput, VehicleInputReader>(Lifetime.Singleton);
             builder.Register<ICraneInput, CraneInputReader>(Lifetime.Singleton);
             builder.Register<NetHostDrive>(Lifetime.Singleton);
@@ -94,6 +96,8 @@ namespace HaulHop.Network
             // The one way back to the menu.
             builder.Register<CoopExit>(Lifetime.Singleton);
             builder.RegisterEntryPoint<NetLabHud>();
+            builder.RegisterEntryPoint<VehicleFx>();
+            builder.RegisterEntryPoint<CraneFx>();
         }
     }
 }

@@ -19,6 +19,7 @@ namespace HaulHop.Network
 
         [SyncVar] private ulong _wheels;
         [SyncVar] private float _steer;
+        [SyncVar] private ulong _feel;
 
         public VehicleBody Body => _body;
 
@@ -48,6 +49,7 @@ namespace HaulHop.Network
             for (var i = 0; i < count; i++) wheels = WheelPacking.Set(wheels, i, _body.Wheel(i).Compression);
             _wheels = wheels;
             _steer = _body.SteerAngle;
+            _feel = FeelPacking.Pack(_body.Feel);
         }
 
         private void Show()
@@ -55,6 +57,7 @@ namespace HaulHop.Network
             var count = Mathf.Min(_body.WheelCount, WheelPacking.MaxWheels);
             for (var i = 0; i < count; i++) _body.ShowWheel(i, WheelPacking.Get(_wheels, i));
             _body.ShowSteer(_steer);
+            _body.ShowFeel(_feel);
         }
     }
 }

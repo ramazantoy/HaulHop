@@ -1,5 +1,6 @@
 using System;
 using AF.Core;
+using HaulHop.Network;
 using UnityEngine;
 
 namespace HaulHop.Vehicles
@@ -13,6 +14,9 @@ namespace HaulHop.Vehicles
     {
         /// <summary>A proxy that moves this far in a frame was placed, not rolled (m).</summary>
         private const float Jump = 3f;
+
+        /// <summary>A proxy's speed follows the measured one at this rate per second.</summary>
+        private const float ProxySpeedRate = 8f;
 
         [SerializeField, Required, Tooltip("How this vehicle drives.")]
         private VehicleConfig _config;
@@ -47,6 +51,10 @@ namespace HaulHop.Vehicles
         private float[] _shownCompression;
         private Vector3 _lastShown;
         private float _roll;
+        private ulong _shownFeel;
+        private float _proxySpeed;
+        private float _localThrottle;
+        private bool _hasLocalThrottle;
 
         public string DisplayName => _displayName;
         public VehicleConfig Config => _config;
@@ -74,21 +82,30 @@ namespace HaulHop.Vehicles
         {
             get
             {
+                if (IsProxy) return ProxyFeel();
                 var grounded = 0u;
                 var slip = 0f;
-                if (!IsProxy)
+                for (var i = 0; i < WheelCount; i++)
                 {
-                    for (var i = 0; i < WheelCount; i++)
-                    {
-                        var wheel = _wheels.State(i);
-                        if (!wheel.Grounded) continue;
-                        grounded |= 1u << i;
-                        slip = Mathf.Max(slip, Mathf.Abs(wheel.ForwardSlip), Mathf.Abs(wheel.SideSlip));
-                    }
+                    var wheel = _wheels.State(i);
+                    if (!wheel.Grounded) continue;
+                    grounded |= 1u << i;
+                    slip = Mathf.Max(slip, Mathf.Abs(wheel.ForwardSlip), Mathf.Abs(wheel.SideSlip));
                 }
                 return new VehicleFeel(ForwardSpeed, _controls.Throttle, _rpm, Mathf.Clamp01(slip), grounded, _buggy?.Boosting ?? false,
                     _buggy?.Nitro ?? -1f, _controls.Park, _buggy?.JumpCount ?? 0, _landingCount, _lastLanding, _impactCount, _lastImpact);
             }
+        }
+
+        /// <summary>A proxy's feel: what the host sent, with the speed from how this body moves and the engine speed from both.</summary>
+        private VehicleFeel ProxyFeel()
+        {
+            var sent = FeelPacking.Unpack(_shownFeel, _proxySpeed, 0f);
+            // The driver of this vehicle is on this machine: its engine answers the local throttle at once, not after a round trip.
+            var throttle = _hasLocalThrottle && !sent.Parked ? _localThrottle : sent.Throttle;
+            var rpm = Drivetrain.Compute(throttle, _proxySpeed, _config.DriveForce, _config.MaxSpeed, _config.MaxReverseSpeed, _config.BrakeForce,
+                _config.RollingResistance).Rpm;
+            return sent.WithDrive(throttle, rpm);
         }
 
         private float ForwardSpeed => Vector3.Dot(_body.linearVelocity, transform.forward);
@@ -134,6 +151,19 @@ namespace HaulHop.Vehicles
 
         /// <summary>On a proxy: a wheel's suspension, 0 (hanging) to 1 (fully compressed).</summary>
         public void ShowWheel(int index, float compression) => _shownCompression[index] = compression;
+
+        /// <summary>On a proxy: what the host's vehicle feels like (<see cref="FeelPacking"/>).</summary>
+        public void ShowFeel(ulong packed) => _shownFeel = packed;
+
+        /// <summary>On a proxy that this machine's player drives: the throttle just given, for the engine to follow without the round trip.</summary>
+        public void ShowLocalThrottle(float throttle)
+        {
+            _localThrottle = throttle;
+            _hasLocalThrottle = true;
+        }
+
+        /// <summary>On a proxy: nobody here drives it; its engine follows what the host sends.</summary>
+        public void ClearLocalThrottle() => _hasLocalThrottle = false;
 
         /// <summary>On a proxy: the steered wheels' angle (degrees).</summary>
         public void ShowSteer(float angle) => _steer = angle;
@@ -195,6 +225,7 @@ namespace HaulHop.Vehicles
             var position = transform.position;
             var travelled = Vector3.Dot(position - _lastShown, transform.forward);
             _lastShown = position;
+            _proxySpeed = ProxySpeed.Next(_proxySpeed, travelled, Time.deltaTime, ProxySpeedRate, Jump);
             if (Mathf.Abs(travelled) < Jump) _roll = ProxyWheel.Roll(_roll, travelled, _config.WheelRadius);
             if (_wheelVisuals == null) return;
             var rotation = transform.rotation;

@@ -15,6 +15,10 @@ namespace HaulHop.Vehicles
         private readonly SoundEmitter _roll;
         private readonly SoundEmitter _skid;
         private readonly SoundEmitter _nitro;
+        /// <summary>Per second, how fast every loop fades when the vehicle goes quiet.</summary>
+        private const float FadeRate = 6f;
+
+        private float _fade = 1f;
         private float _idleVolume;
         private float _idlePitch;
         private float _loadVolume;
@@ -42,28 +46,30 @@ namespace HaulHop.Vehicles
             _nitroPitch = config.NitroPitch.x;
         }
 
-        public void Tick(in VehicleFeel feel, float deltaTime)
+        /// <summary>One frame. <paramref name="audible"/> false fades every loop out (the vehicle is gone or its link is).</summary>
+        public void Tick(in VehicleFeel feel, float deltaTime, bool audible = true)
         {
+            _fade = Smoothing.Step(_fade, audible ? 1f : 0f, FadeRate, FadeRate, deltaTime);
             var mix = EngineVoice.Compute(feel.Rpm, feel.Throttle, feel.Parked, _config);
             Follow(_idle, _config.EngineIdle, ref _idleVolume, ref _idlePitch, mix.IdleVolume, mix.IdlePitch,
-                _config.EngineVolumeRise, _config.EngineVolumeFall, _config.EnginePitchRise, _config.EnginePitchFall, deltaTime);
+                _config.EngineVolumeRise, _config.EngineVolumeFall, _config.EnginePitchRise, _config.EnginePitchFall, deltaTime, _fade);
             Follow(_load, _config.EngineLoad, ref _loadVolume, ref _loadPitch, mix.LoadVolume, mix.LoadPitch,
-                _config.EngineVolumeRise, _config.EngineVolumeFall, _config.EnginePitchRise, _config.EnginePitchFall, deltaTime);
+                _config.EngineVolumeRise, _config.EngineVolumeFall, _config.EnginePitchRise, _config.EnginePitchFall, deltaTime, _fade);
 
             var speed = Mathf.Abs(feel.Speed);
             var rolling = feel.AnyGrounded ? _config.RollVolume.Evaluate(speed) : 0f;
             Follow(_roll, _config.Roll, ref _rollVolume, ref _rollPitch, Mathf.Max(0f, rolling), _config.RollPitch.Evaluate(speed),
-                _config.TyreRise, _config.TyreFall, _config.TyreRise, _config.TyreFall, deltaTime);
+                _config.TyreRise, _config.TyreFall, _config.TyreRise, _config.TyreFall, deltaTime, _fade);
 
             var squeal = SkidRule.Amount(feel, _config);
             Follow(_skid, _config.Skid, ref _skidVolume, ref _skidPitch, squeal, Mathf.Lerp(_config.SkidPitch.x, _config.SkidPitch.y, squeal),
-                _config.TyreRise, _config.TyreFall, _config.TyreRise, _config.TyreFall, deltaTime);
+                _config.TyreRise, _config.TyreFall, _config.TyreRise, _config.TyreFall, deltaTime, _fade);
 
             if (_config.Nitro == null) return;
             var burning = feel.Boosting ? 1f : 0f;
             var tankEmpty = 1f - Mathf.Clamp01(feel.Nitro);
             Follow(_nitro, _config.Nitro, ref _nitroVolume, ref _nitroPitch, burning, Mathf.Lerp(_config.NitroPitch.x, _config.NitroPitch.y, tankEmpty),
-                _config.NitroRise, _config.NitroFall, _config.NitroRise, _config.NitroFall, deltaTime);
+                _config.NitroRise, _config.NitroFall, _config.NitroRise, _config.NitroFall, deltaTime, _fade);
         }
 
         private static SoundEmitter Start(ISoundEmitters emitters, SoundCue cue, Transform vehicle)
@@ -75,12 +81,12 @@ namespace HaulHop.Vehicles
         }
 
         private static void Follow(SoundEmitter emitter, SoundCue cue, ref float volume, ref float pitch, float targetVolume, float targetPitch,
-            float volumeRise, float volumeFall, float pitchRise, float pitchFall, float deltaTime)
+            float volumeRise, float volumeFall, float pitchRise, float pitchFall, float deltaTime, float fade)
         {
             volume = Smoothing.Step(volume, targetVolume, volumeRise, volumeFall, deltaTime);
             pitch = Smoothing.Step(pitch, targetPitch, pitchRise, pitchFall, deltaTime);
             // The emitter's volume replaces the cue's, so the cue's own level is part of it.
-            emitter.SetVolume(volume * cue.Volume);
+            emitter.SetVolume(volume * cue.Volume * fade);
             emitter.SetPitch(pitch);
         }
     }
