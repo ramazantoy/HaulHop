@@ -69,6 +69,8 @@ namespace HaulHop.Crane
             // A crane shown from another machine goes quiet once the link to it is gone.
             var audible = _crane.isActiveAndEnabled && !(_crane.IsProxy && Vehicles.FeelStaleRule.Silences(_link.Link));
             _fade = Vehicles.Smoothing.Step(_fade, audible ? 1f : 0f, FadeRate, FadeRate, deltaTime);
+            // Switched off, the crane has not set itself up yet: nothing to read, and what it will do once awake is no movement.
+            if (!_crane.isActiveAndEnabled) return;
             var feel = _tracker.Step(_crane.State, _crane.Load != null, _crane.Config.Limits, deltaTime);
 
             var hydraulicPitch = Mathf.Lerp(_config.HydraulicPitch.x, _config.HydraulicPitch.y, feel.Hydraulic) * (feel.Holding ? _config.LoadedPitch : 1f);

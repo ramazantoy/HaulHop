@@ -50,10 +50,17 @@ namespace HaulHop.Vehicles
             var deltaTime = Time.deltaTime;
             foreach (var rig in _rigs)
             {
+                // A vehicle that is switched off (the network wakes its scene objects only when it spawns them) has not even built its
+                // wheels: it has no feel to read, and its loops fade out.
+                if (!rig.Vehicle.isActiveAndEnabled)
+                {
+                    rig.Loops.Tick(default, deltaTime, false);
+                    continue;
+                }
                 var raw = rig.Vehicle.Feel;
                 var link = rig.Vehicle.IsProxy ? _link.Link : LinkState.Ok;
                 var feel = FeelStaleRule.Apply(link, raw);
-                var audible = rig.Vehicle.isActiveAndEnabled && !FeelStaleRule.Silences(link);
+                var audible = !FeelStaleRule.Silences(link);
                 // Events that passed while the link was bad are not played late.
                 if (link != LinkState.Ok) rig.OneShots.Absorb(raw);
                 else rig.OneShots.Tick(feel);
