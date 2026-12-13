@@ -17,6 +17,9 @@ namespace HaulHop.Course
         private const string LEDGE = "Ledge";
         private const float PlateThickness = 0.06f;
         private const float ModelPlateThickness = 0.08f;
+        private const float PlatformThickness = 0.3f;
+        private const float LeverHeight = 1.4f;
+        private const float LeverArm = 1.6f;
         private const float PoleRadius = 0.12f;
         private const float PoleHeight = 4f;
         private const float DiskThickness = 0.05f;
@@ -108,6 +111,8 @@ namespace HaulHop.Course
                 case MarkerKind.PlateTruck: AddPlate(go, data, palette.PlateTruck, palette); break;
                 case MarkerKind.PlateBuggy: AddPlate(go, data, palette.PlateBuggy, palette); break;
                 case MarkerKind.Gate when data.Link != CourseMarkerData.NoLink: AddGate(go, data.Size, palette); break;
+                case MarkerKind.Elevator when data.Link != CourseMarkerData.NoLink: AddElevator(go, data.Size, palette); break;
+                case MarkerKind.Lever when data.Link != CourseMarkerData.NoLink: AddLever(go, data.Radius, palette); break;
                 case MarkerKind.CheckpointTruck:
                 case MarkerKind.CheckpointBuggy:
                 case MarkerKind.MidpointTruck:
@@ -126,7 +131,6 @@ namespace HaulHop.Course
             if (data.Link != CourseMarkerData.NoLink) marker.AddComponent<MechanismPlate>().Configure(disk.GetComponent<Renderer>());
         }
 
-        /// <summary>The leaf of a gate that opens: a solid kinematic box standing in the gate, lifted by its <see cref="MechanismDoor"/>.</summary>
         /// <summary>The plate's model in place of the plain disk: laid flat, as wide as the plate and as thick as a plate is.</summary>
         private static void DressPlate(GameObject disk, float radius, CoursePalette palette)
         {
@@ -138,6 +142,7 @@ namespace HaulHop.Course
             disk.GetComponent<MeshRenderer>().sharedMaterial = palette.PlateMaterial;
         }
 
+        /// <summary>The leaf of a gate that opens: a solid kinematic box standing in the gate, lifted by its <see cref="MechanismLift"/>.</summary>
         private static void AddGate(GameObject marker, Vector3 size, CoursePalette palette)
         {
             var material = palette.Surface(CourseSurface.Wood);
@@ -165,7 +170,80 @@ namespace HaulHop.Course
             var body = leaf.AddComponent<Rigidbody>();
             body.isKinematic = true;
             body.interpolation = RigidbodyInterpolation.Interpolate;
-            marker.AddComponent<MechanismDoor>().Configure(body, size);
+            marker.AddComponent<MechanismLift>().Configure(body, size, new Vector3(0f, size.y * 0.5f, size.z * 0.5f), -1f, false);
+        }
+
+        /// <summary>
+        /// An elevator: a flat kinematic platform at the marker's foot that lifts as high as the marker's height, which is the top of
+        /// the cliff it climbs. The marker's size is the platform's width and length.
+        /// </summary>
+        private static void AddElevator(GameObject marker, Vector3 size, CoursePalette palette)
+        {
+            var platform = new GameObject("Platform");
+            platform.transform.SetParent(marker.transform, false);
+            var rest = new Vector3(0f, PlatformThickness * 0.5f, 0f);
+            platform.transform.localPosition = rest;
+            var body = new Vector3(size.x, PlatformThickness, size.z);
+            platform.transform.localScale = body;
+            platform.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
+            platform.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Metal);
+            platform.AddComponent<BoxCollider>();
+            if (palette.ElevatorMesh != null)
+            {
+                // The model sits in a child that undoes the platform's scale, so it comes out as big as the platform.
+                var bounds = palette.ElevatorMesh.bounds;
+                var fit = new Vector3(1f / bounds.size.x, 1f / bounds.size.y, 1f / bounds.size.z);
+                var model = new GameObject("Model");
+                model.transform.SetParent(platform.transform, false);
+                model.transform.localScale = fit;
+                model.transform.localPosition = -Vector3.Scale(bounds.center, fit);
+                model.AddComponent<MeshFilter>().sharedMesh = palette.ElevatorMesh;
+                model.AddComponent<MeshRenderer>().sharedMaterial = palette.ElevatorMaterial;
+                Object.DestroyImmediate(platform.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(platform.GetComponent<MeshFilter>());
+            }
+            var rigid = platform.AddComponent<Rigidbody>();
+            rigid.isKinematic = true;
+            rigid.interpolation = RigidbodyInterpolation.Interpolate;
+            marker.AddComponent<MechanismLift>().Configure(rigid, body, rest, size.y - PlatformThickness, true);
+        }
+
+        /// <summary>A lever: a disk to stand on, a post and an arm that swings from it. The arm turns about the marker's X axis.</summary>
+        private static void AddLever(GameObject marker, float radius, CoursePalette palette)
+        {
+            var disk = AddDisk(marker.transform, radius, PlateThickness, palette.PlateBuggy);
+            var armHeight = LeverHeight;
+            if (palette.LeverMesh != null)
+            {
+                // The model is the base and the post; it is as wide as the disk and keeps its proportions, and the arm sits on its top.
+                var bounds = palette.LeverMesh.bounds;
+                var scale = radius * 2f / Mathf.Max(bounds.size.x, bounds.size.z);
+                disk.transform.localScale = Vector3.one * scale;
+                disk.transform.localPosition = new Vector3(0f, bounds.extents.y * scale - bounds.center.y * scale, 0f) ;
+                disk.GetComponent<MeshFilter>().sharedMesh = palette.LeverMesh;
+                disk.GetComponent<MeshRenderer>().sharedMaterial = palette.LeverMaterial;
+                armHeight = bounds.size.y * scale;
+            }
+            var post = new GameObject("Post");
+            post.transform.SetParent(marker.transform, false);
+            post.transform.localPosition = Vector3.up * (LeverHeight * 0.5f);
+            post.transform.localScale = new Vector3(0.4f, LeverHeight * 0.5f, 0.4f);
+            if (palette.LeverMesh == null)
+            {
+                post.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
+                post.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Metal);
+            }
+
+            var pivot = new GameObject("Arm");
+            pivot.transform.SetParent(marker.transform, false);
+            pivot.transform.localPosition = Vector3.up * armHeight;
+            var grip = new GameObject("Grip");
+            grip.transform.SetParent(pivot.transform, false);
+            grip.transform.localPosition = Vector3.up * (LeverArm * 0.5f);
+            grip.transform.localScale = new Vector3(0.25f, LeverArm * 0.5f, 0.25f);
+            grip.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
+            grip.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Hazard);
+            marker.AddComponent<MechanismLever>().Configure(disk.GetComponent<Renderer>(), pivot.transform);
         }
 
         private static GameObject AddDisk(Transform parent, float radius, float thickness, Material material)

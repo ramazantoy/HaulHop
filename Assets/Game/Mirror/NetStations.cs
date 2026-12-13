@@ -1,5 +1,9 @@
 using System;
+using System.Collections.Generic;
+using AF.Core;
+using HaulHop.Stations;
 using Mirror;
+using UnityEngine;
 
 namespace HaulHop.Network
 {
@@ -11,7 +15,29 @@ namespace HaulHop.Network
     {
         [SyncVar] private byte[] _state;
 
+        [SerializeField, Tooltip("One per elevator, in the order of the course's elevators: carries the platform to the client with the vehicles.")]
+        private NetworkTransformUnreliable[] _platformSyncs = new NetworkTransformUnreliable[0];
+
         private byte[] _sent;
+
+        /// <summary>
+        /// Points each of the sync components at the platform of the elevator of the same number. The course is rebuilt from its
+        /// config and its platforms with it, so they are bound when the scene starts and not saved.
+        /// </summary>
+        public void Bind(IReadOnlyList<MechanismLift> lifts)
+        {
+            var platforms = new List<Transform>();
+            foreach (var lift in lifts)
+            {
+                if (lift.Carries) platforms.Add(lift.Body);
+            }
+            if (platforms.Count != _platformSyncs.Length)
+            {
+                Log.Error($"The course has {platforms.Count} elevators and the network room {_platformSyncs.Length} syncs for them: run the scene setup.");
+                return;
+            }
+            for (var i = 0; i < platforms.Count; i++) _platformSyncs[i].target = platforms[i];
+        }
 
         /// <summary>On a client: what the host last sent; null before it has sent anything.</summary>
         public byte[] State => _state;

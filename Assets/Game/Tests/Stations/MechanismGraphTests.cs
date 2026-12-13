@@ -18,7 +18,7 @@ namespace HaulHop.Tests.Stations
             var graph = MechanismGraph.From(new[]
             {
                 Marker(MarkerKind.PlateBuggy, 1, CourseMarkerData.NoLink), Marker(MarkerKind.Gate, 1, CourseMarkerData.NoLink),
-                Marker(MarkerKind.CheckpointTruck, 1, 0), Marker(MarkerKind.Lever, 1, 0),
+                Marker(MarkerKind.CheckpointTruck, 1, 0), Marker(MarkerKind.Lever, 1, CourseMarkerData.NoLink),
             });
             Assert.That(graph.Switches, Is.Empty);
             Assert.That(graph.Movers, Is.Empty);
@@ -75,24 +75,31 @@ namespace HaulHop.Tests.Stations
 
         [TestCase(true)]
         [TestCase(false)]
-        public void TheHighLedgeHasOneCompletePairSolvedOrNot(bool solved)
+        public void TheFirstTwoStationsHaveTheirMechanismsCompleteSolvedOrNot(bool solved)
         {
             var spec = CourseSpec.Horseshoe();
             CourseTestHelper.Set(spec, "_solved", solved);
             var graph = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
 
-            Assert.That(graph.Switches.Count, Is.EqualTo(1));
-            Assert.That(graph.Movers.Count, Is.EqualTo(1));
-            Assert.That(graph.Switches[0].Truck, Is.False, "the buggy's plate");
+            // The river gate: the buggy's lever and the gate. The high ledge: the buggy's plate and its gate, the lever and the elevator.
+            Assert.That(graph.Switches.Count, Is.EqualTo(3));
+            Assert.That(graph.Movers.Count, Is.EqualTo(3));
+            Assert.That(graph.Switches.Select(s => s.Latching), Is.EqualTo(new[] { true, false, true }));
+            Assert.That(graph.Switches.Any(s => s.Truck), Is.False, "the buggy works every switch");
+            Assert.That(graph.Movers.Select(m => m.Elevator), Is.EqualTo(new[] { false, false, true }));
             Assert.That(graph.IsComplete(), Is.True);
-            Assert.That(graph.Wanted(0, new[] { true }), Is.True);
+            Assert.That(graph.Wanted(0, new[] { true, false, false }), Is.True, "the first lever opens the first gate");
+            Assert.That(graph.Wanted(1, new[] { true, false, false }), Is.False);
+            Assert.That(graph.Wanted(1, new[] { false, true, false }), Is.True);
+            Assert.That(graph.Wanted(2, new[] { false, false, true }), Is.True);
         }
 
         [Test]
-        public void AGateThatDoesNotWorkLeavesNothingToWork()
+        public void MechanismsThatDoNotWorkLeaveNothingToWork()
         {
             var spec = CourseSpec.Horseshoe();
             CourseTestHelper.Set(CourseTestHelper.Station<HighLedgeSettings>(spec), "_working", false);
+            CourseTestHelper.Set(CourseTestHelper.Station<GateTunnelSettings>(spec), "_working", false);
             var graph = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
             Assert.That(graph.Switches, Is.Empty);
             Assert.That(graph.Movers, Is.Empty);
@@ -106,6 +113,38 @@ namespace HaulHop.Tests.Stations
             var a = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
             var b = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
             Assert.That(a.Switches.Select(s => s.Position), Is.EqualTo(b.Switches.Select(s => s.Position)));
+        }
+
+        [Test]
+        public void ALeverIsALatchingSwitchAndAnElevatorAMover()
+        {
+            var graph = MechanismGraph.From(new[] { Marker(MarkerKind.Lever, 2, 1), Marker(MarkerKind.Elevator, 2, 1) });
+            Assert.That(graph.Switches.Count, Is.EqualTo(1));
+            Assert.That(graph.Switches[0].Latching, Is.True);
+            Assert.That(graph.Switches[0].Truck, Is.False, "the buggy pulls the lever");
+            Assert.That(graph.Movers[0].Elevator, Is.True);
+            Assert.That(graph.Wanted(0, new[] { true }), Is.True);
+            Assert.That(graph.IsComplete(), Is.True);
+        }
+
+        [Test]
+        public void APlateAndALeverOfOneStationDoNotWorkEachOthersMovers()
+        {
+            var graph = MechanismGraph.From(new[]
+            {
+                Marker(MarkerKind.PlateBuggy, 2, 0), Marker(MarkerKind.Gate, 2, 0),
+                Marker(MarkerKind.Lever, 2, 1), Marker(MarkerKind.Elevator, 2, 1),
+            });
+            Assert.That(graph.Wanted(0, new[] { false, true }), Is.False);
+            Assert.That(graph.Wanted(1, new[] { false, true }), Is.True);
+            Assert.That(graph.Wanted(1, new[] { true, false }), Is.False);
+        }
+
+        [Test]
+        public void AnElevatorWithoutALeverIsNotComplete()
+        {
+            var graph = MechanismGraph.From(new[] { Marker(MarkerKind.Elevator, 2, 1) });
+            Assert.That(graph.IsComplete(), Is.False);
         }
     }
 }

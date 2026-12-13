@@ -26,6 +26,20 @@ namespace HaulHop.Stations
         [SerializeField, Min(0f), Tooltip("How far past the gate's faces something counts as in its way when it shuts (m).")]
         private float _gateClearance = 0.3f;
 
+        [Header("Elevators")]
+        [SerializeField, Min(0.1f), Tooltip("Time an elevator takes to go from the ground to the top or back (s).")]
+        private float _elevatorTravelSeconds = 5f;
+
+        [Header("Levers")]
+        [SerializeField, Range(10f, 60f), Tooltip("How far the lever swings to each side (degrees).")]
+        private float _leverAngle = 35f;
+
+        [SerializeField, Min(0.05f), Tooltip("Time the lever takes to swing from one side to the other (s).")]
+        private float _leverSwingSeconds = 0.3f;
+
+        public float ElevatorTravelSeconds => _elevatorTravelSeconds;
+        public float LeverAngle => _leverAngle;
+        public float LeverSwingSeconds => _leverSwingSeconds;
         public float PlateMinHeight => _plateMinHeight;
         public float PlateMaxHeight => _plateMaxHeight;
         public float HoldSeconds => _holdSeconds;

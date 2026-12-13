@@ -17,6 +17,7 @@ namespace HaulHop.Network
             _net = net;
             _drive = drive;
             _clock = clock;
+            _net.Bind(drive.Lifts);
         }
 
         public void FixedTick()

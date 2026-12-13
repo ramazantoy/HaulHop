@@ -43,6 +43,10 @@ namespace HaulHop.Course
         [SerializeField, Range(1f, 5f), Tooltip("Radius of the lever plate (m).")]
         private float _leverRadius = 2.2f;
 
+        [SerializeField, Tooltip("The gate works: the buggy's lever opens it. Off, it is a leaf that stands shut or a gap, as the course is solved or not.")]
+        private bool _working = true;
+
+        public bool Working => _working;
         public override StationKind Kind => StationKind.GateTunnel;
         public float WallZ => _wallZ;
         public float WallThickness => _wallThickness;

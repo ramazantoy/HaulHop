@@ -22,14 +22,17 @@ namespace HaulHop.Stations
 
         private readonly StationsConfig _config;
         private readonly MechanismGraph _graph;
-        private readonly MechanismPlate[] _plates;
-        private readonly MechanismDoor[] _doors;
+        private readonly ISwitchView[] _plates;
+        private readonly MechanismLift[] _doors;
+        private readonly LeverRule[] _levers;
         private readonly Transform _truck;
         private readonly Transform _buggy;
         private readonly SwitchHold[] _holds;
         private readonly bool[] _on;
         private readonly float[] _open;
         private readonly byte[] _data;
+        private float _rideMin = float.NaN;
+        private float _rideMax = float.NaN;
         private float _plateSeenAt;
         private bool _timing;
         private bool _anyPressed;
@@ -42,8 +45,8 @@ namespace HaulHop.Stations
             _buggy = vehicles.All[1].transform;
 
             var markers = new List<CourseMarkerData>();
-            var plates = new List<MechanismPlate>();
-            var doors = new List<MechanismDoor>();
+            var plates = new List<ISwitchView>();
+            var doors = new List<MechanismLift>();
             foreach (var marker in course.GetComponentsInChildren<CourseMarker>(true))
             {
                 if (marker.Link == CourseMarkerData.NoLink) continue;
@@ -53,9 +56,13 @@ namespace HaulHop.Stations
                 {
                     case MarkerKind.PlateTruck:
                     case MarkerKind.PlateBuggy:
-                        if (!Take(marker, plates)) continue;
+                        if (!Take<MechanismPlate, ISwitchView>(marker, plates)) continue;
+                        break;
+                    case MarkerKind.Lever:
+                        if (!Take<MechanismLever, ISwitchView>(marker, plates)) continue;
                         break;
                     case MarkerKind.Gate:
+                    case MarkerKind.Elevator:
                         if (!Take(marker, doors)) continue;
                         break;
                     default: continue;
@@ -67,6 +74,11 @@ namespace HaulHop.Stations
             _plates = plates.ToArray();
             _doors = doors.ToArray();
             _holds = new SwitchHold[_plates.Length];
+            _levers = new LeverRule[_plates.Length];
+            foreach (var plate in _plates)
+            {
+                if (plate is MechanismLever lever) lever.Setup(config.LeverAngle, config.LeverSwingSeconds);
+            }
             _on = new bool[_plates.Length];
             _open = new float[_doors.Length];
             _data = new byte[StationsPacking.Size(_plates.Length, _doors.Length)];
@@ -97,17 +109,19 @@ namespace HaulHop.Stations
                 var plate = _graph.Switches[i];
                 var vehicle = (plate.Truck ? _truck : _buggy).position;
                 var pressed = PlateRule.Pressed(plate, vehicle, _config.PlateMinHeight, _config.PlateMaxHeight);
-                _on[i] = _holds[i].Step(pressed, now, _config.HoldSeconds);
+                _on[i] = plate.Latching ? _levers[i].Step(pressed, now, _config.HoldSeconds) : _holds[i].Step(pressed, now, _config.HoldSeconds);
                 _plates[i].Show(_on[i]);
             }
             for (var i = 0; i < _open.Length; i++)
             {
                 var wanted = _graph.Wanted(i, _on);
-                var blocked = !wanted && _doors[i].IsBlocked(_config.GateLift, _config.GateClearance);
-                _open[i] = MoverRule.Step(_open[i], wanted, blocked, deltaTime, _config.GateTravelSeconds);
-                _doors[i].SetOpen(_open[i], _config.GateLift);
+                var lift = _doors[i].TravelOr(_config.GateLift);
+                var blocked = !wanted && _doors[i].IsBlocked(lift, _config.GateClearance);
+                _open[i] = MoverRule.Step(_open[i], wanted, blocked, deltaTime, TravelSeconds(i));
+                _doors[i].SetOpen(_open[i], lift);
             }
             StationsPacking.Write(_data, _on, _open);
+            MeasureRide();
         }
 
         /// <summary>On a client, every frame: shows what the host sent. Until it has sent something the mechanisms stay as built.</summary>
@@ -119,15 +133,17 @@ namespace HaulHop.Stations
                 _on[i] = StationsPacking.SwitchOn(state, i);
                 _plates[i].Show(_on[i]);
             }
-            var step = deltaTime / Mathf.Max(0.01f, _config.GateTravelSeconds) * CatchUp;
             var wasShut = true;
-            for (var i = 0; i < _open.Length; i++) wasShut &= _open[i] <= DoorMoving;
+            for (var i = 0; i < _open.Length; i++) wasShut &= _open[i] <= DoorMoving || _doors[i].Carries;
             for (var i = 0; i < _open.Length; i++)
             {
+                var step = deltaTime / Mathf.Max(0.01f, TravelSeconds(i)) * CatchUp;
                 _open[i] = Mathf.MoveTowards(_open[i], StationsPacking.MoverOpen(state, _on.Length, i), step);
-                _doors[i].SetOpen(_open[i], _config.GateLift);
+                // An elevator's platform is placed by the network, with the vehicles, so that both are drawn from the same moment.
+                if (!_doors[i].Carries) _doors[i].SetOpen(_open[i], _doors[i].TravelOr(_config.GateLift));
             }
             Measure(wasShut);
+            MeasureRide();
         }
 
         /// <summary>Times from a vehicle on a plate to the gates leaving shut, as this machine draws them.</summary>
@@ -149,19 +165,49 @@ namespace HaulHop.Stations
             if (!_timing) return;
             for (var i = 0; i < _open.Length; i++)
             {
-                if (_open[i] <= DoorMoving) continue;
+                if (_open[i] <= DoorMoving || _doors[i].Carries) continue;
                 DoorDelaySeconds = now - _plateSeenAt;
                 _timing = false;
                 return;
             }
         }
 
-        private static bool Take<T>(CourseMarker marker, List<T> into) where T : Component
+        /// <summary>
+        /// Lowest and highest the truck's origin has been above an elevator's platform (m) while the truck rode one that was moving, as
+        /// this machine draws both; NaN before it has. A truck that bounces or sinks into the platform shows as a spread.
+        /// </summary>
+        public float RideMin => _rideMin;
+
+        public float RideMax => _rideMax;
+
+        private void MeasureRide()
         {
-            var part = marker.GetComponent<T>();
+            for (var i = 0; i < _doors.Length; i++)
+            {
+                var lift = _doors[i];
+                if (!lift.Carries || _open[i] <= DoorMoving || _open[i] >= 1f - DoorMoving) continue;
+                var local = lift.transform.InverseTransformPoint(_truck.position);
+                if (Mathf.Abs(local.x) > lift.Size.x * 0.5f || Mathf.Abs(local.z) > lift.Size.z * 0.5f) continue;
+                var above = _truck.position.y - lift.Body.position.y;
+                _rideMin = float.IsNaN(_rideMin) ? above : Mathf.Min(_rideMin, above);
+                _rideMax = float.IsNaN(_rideMax) ? above : Mathf.Max(_rideMax, above);
+            }
+        }
+
+        /// <summary>The elevators' platforms in order, for the network to move on a client.</summary>
+        public IReadOnlyList<MechanismLift> Lifts => _doors;
+
+        private float TravelSeconds(int mover) => _graph.Movers[mover].Elevator ? _config.ElevatorTravelSeconds : _config.GateTravelSeconds;
+
+        private static bool Take<T>(CourseMarker marker, List<T> into) where T : Component =>
+            Take<T, T>(marker, into);
+
+        private static bool Take<TPart, TItem>(CourseMarker marker, List<TItem> into) where TPart : Component, TItem
+        {
+            var part = marker.GetComponent<TPart>();
             if (part == null)
             {
-                Log.Error($"The course's {marker.Kind} in station {marker.Station} has no {typeof(T).Name}: rebuild the course.");
+                Log.Error($"The course's {marker.Kind} in station {marker.Station} has no {typeof(TPart).Name}: rebuild the course.");
                 return false;
             }
             into.Add(part);

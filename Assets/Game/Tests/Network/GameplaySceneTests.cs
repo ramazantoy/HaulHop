@@ -24,5 +24,13 @@ namespace HaulHop.Tests.Network
             Assert.That(Regex.IsMatch(text, @"_stations: \{fileID: [1-9]\d*\}"), Is.True, "the scope's reference to the mechanisms' network state");
             Assert.That(Regex.IsMatch(text, @"_stationsConfig: \{fileID: [1-9]\d*, guid: [0-9a-f]{32}"), Is.True, "the mechanisms' config");
         }
+
+        [Test]
+        public void TheRoomCarriesTheElevatorsPlatformsToTheClient()
+        {
+            // The platform has to be drawn from the same moment as the truck on it, so it travels with the vehicles.
+            var text = File.ReadAllText(SCENE);
+            Assert.That(Regex.IsMatch(text, @"_platformSyncs:\r?\n\s+- \{fileID: [1-9]\d*\}"), Is.True, "no sync for the platform");
+        }
     }
 }

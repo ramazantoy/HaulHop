@@ -6,10 +6,11 @@ namespace HaulHop.Tests.Course
 {
     public sealed class SolvedStateTests
     {
-        private static CourseLayout Layout(bool solved)
+        private static CourseLayout Layout(bool solved, bool working = false)
         {
             var spec = CourseSpec.Horseshoe();
             CourseTestHelper.Set(spec, "_solved", solved);
+            CourseTestHelper.Set(CourseTestHelper.Station<GateTunnelSettings>(spec), "_working", working);
             return CourseLayout.Compute(spec);
         }
 
@@ -36,6 +37,18 @@ namespace HaulHop.Tests.Course
                 var tunnel = CourseTestHelper.World(layout, 1, 9f, 1.5f, 17f);
                 Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, tunnel), Is.False, "the tunnel is always open");
             }
+        }
+
+        [Test]
+        public void AWorkingRiverGateIsALeafTheLeverOpensSoTheWallHasNoLeaf()
+        {
+            var layout = Layout(false, true);
+            var gate = CourseTestHelper.World(layout, 1, 0f, 3f, 17f);
+            Assert.That(CourseTestHelper.Inside(layout, PieceKind.Wall, gate), Is.False);
+            var markers = layout.Markers.Where(m => m.Station == 1 && m.Link != CourseMarkerData.NoLink).ToList();
+            Assert.That(markers.Select(m => m.Kind), Is.EquivalentTo(new[] { MarkerKind.Gate, MarkerKind.Lever }));
+            var leaf = markers.Single(m => m.Kind == MarkerKind.Gate);
+            Assert.That(leaf.Size.z, Is.EqualTo(1f), "a thin leaf in the middle of the wall's thickness, not a block as thick as the wall");
         }
 
         [Test]

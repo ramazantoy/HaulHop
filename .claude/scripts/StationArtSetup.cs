@@ -1,4 +1,4 @@
-// Gives the course palette the gate and plate models (Assets/Game/Stations/Art): their materials, and the meshes out of the FBX files.
+// Gives the course palette the gate, plate, elevator and lever models (Assets/Game/Stations/Art): their materials, and the meshes out of the FBX files.
 // Run: unity command script run --file .claude/scripts/StationArtSetup.cs --entry ClaudeStationArtSetup.Run
 // Then rebuild the course (GameplaySceneSetup.cs, or the Course's Rebuild button).
 using HaulHop.Course;
@@ -16,12 +16,19 @@ public static class ClaudeStationArtSetup
         var gateMaterial = Material($"{Art}/Materials/Gate.mat", $"{Art}/Gate/Gate_base_color.png");
         var plateMaterial = Material($"{Art}/Materials/Plate.mat", $"{Art}/Plate/Plate_base_color.png");
 
+        var elevatorMaterial = Material($"{Art}/Materials/Elevator.mat", $"{Art}/Elevator/Elevator_base_color.png");
+        var leverMaterial = Material($"{Art}/Materials/Lever.mat", $"{Art}/Lever/Lever_base_color.png");
+
         var palette = AssetDatabase.LoadAssetAtPath<CoursePalette>("Assets/Game/Environment/CoursePalette.asset");
         var so = new SerializedObject(palette);
         so.FindProperty("_gateMesh").objectReferenceValue = gate;
         so.FindProperty("_gateMaterial").objectReferenceValue = gateMaterial;
         so.FindProperty("_plateMesh").objectReferenceValue = plate;
         so.FindProperty("_plateMaterial").objectReferenceValue = plateMaterial;
+        so.FindProperty("_elevatorMesh").objectReferenceValue = Mesh($"{Art}/Elevator/Elevator.fbx");
+        so.FindProperty("_elevatorMaterial").objectReferenceValue = elevatorMaterial;
+        so.FindProperty("_leverMesh").objectReferenceValue = Mesh($"{Art}/Lever/Lever.fbx");
+        so.FindProperty("_leverMaterial").objectReferenceValue = leverMaterial;
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(palette);
         AssetDatabase.SaveAssetIfDirty(palette);

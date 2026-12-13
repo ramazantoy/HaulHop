@@ -121,6 +121,27 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
+        public void WorkingTheTruckHasNoRampBecauseTheElevatorCarriesIt()
+        {
+            var layout = CourseLayout.Compute(Spec());
+            Assert.That(Ramp(layout, 0f, 15.1f), Is.Null);
+            Assert.That(Ramp(layout, 0f, 48.9f), Is.Null);
+        }
+
+        [Test]
+        public void TheLeverOnTopAndTheElevatorAtTheCliffsFootShareALinkOfTheirOwn()
+        {
+            var layout = CourseLayout.Compute(Spec());
+            var lever = layout.Markers.Single(m => m.Kind == MarkerKind.Lever && m.Station == Station);
+            var elevator = layout.Markers.Single(m => m.Kind == MarkerKind.Elevator && m.Station == Station);
+            var plate = layout.Markers.Single(m => m.Kind == MarkerKind.PlateBuggy && m.Station == Station);
+            Assert.That(elevator.Link, Is.Not.EqualTo(CourseMarkerData.NoLink));
+            Assert.That(lever.Link, Is.EqualTo(elevator.Link));
+            Assert.That(elevator.Link, Is.Not.EqualTo(plate.Link), "the plate works the gate, not the elevator");
+            Assert.That(elevator.Size.y, Is.EqualTo(5f), "it lifts to the top of the cliff");
+        }
+
+        [Test]
         public void ANonWorkingGateHasNoLink()
         {
             var layout = CourseLayout.Compute(Spec(working: false));
@@ -128,9 +149,9 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
-        public void SolvedTheTruckHasARampWhereTheElevatorWillBe()
+        public void SolvedAndNotWorkingTheTruckHasARampWhereTheElevatorWillBe()
         {
-            var layout = CourseLayout.Compute(Spec());
+            var layout = CourseLayout.Compute(Spec(working: false));
             Assert.That(Ramp(layout, 0f, 15.1f), Is.EqualTo(0f).Within(0.1f), "the truck's ramp at the gate");
             Assert.That(Ramp(layout, 0f, 48.9f), Is.EqualTo(5f).Within(0.1f), "the truck's ramp at the cliff");
         }

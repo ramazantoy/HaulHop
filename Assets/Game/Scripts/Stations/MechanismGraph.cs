@@ -34,8 +34,13 @@ namespace HaulHop.Stations
                         graph._switches.Add(new SwitchSpec(marker.Station, marker.Link, marker.Position, marker.Radius,
                             marker.Kind == MarkerKind.PlateTruck));
                         break;
+                    case MarkerKind.Lever:
+                        graph._switches.Add(new SwitchSpec(marker.Station, marker.Link, marker.Position, marker.Radius, false, true));
+                        break;
                     case MarkerKind.Gate:
-                        graph._movers.Add(new MoverSpec(marker.Station, marker.Link, marker.Position, marker.Yaw, marker.Size));
+                    case MarkerKind.Elevator:
+                        graph._movers.Add(new MoverSpec(marker.Station, marker.Link, marker.Position, marker.Yaw, marker.Size,
+                            marker.Kind == MarkerKind.Elevator));
                         break;
                 }
             }

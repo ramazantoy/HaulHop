@@ -213,6 +213,50 @@ public static class ClaudeGameplaySceneSetup
         host.SetActive(true);
     }
 
+    /// <summary>
+    /// Gives the room one sync component per elevator of the course (they carry the platforms to the client with the vehicles) and
+    /// saves the scene. Run it after Run and after the number of elevators changes.
+    /// Run: unity command script run --file .claude/scripts/GameplaySceneSetup.cs --entry ClaudeGameplaySceneSetup.PlatformSyncs
+    /// </summary>
+    public static string PlatformSyncs()
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        var elevators = 0;
+        foreach (var marker in Object.FindObjectsByType<CourseMarker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (marker.Kind == MarkerKind.Elevator && marker.Link != CourseMarkerData.NoLink) elevators++;
+        }
+        var room = GameObject.Find("Net Room");
+        var net = room.GetComponent<NetStations>();
+        var syncs = new System.Collections.Generic.List<NetworkTransformUnreliable>(room.GetComponents<NetworkTransformUnreliable>());
+        while (syncs.Count < elevators) syncs.Add(room.AddComponent<NetworkTransformUnreliable>());
+        while (syncs.Count > elevators)
+        {
+            Object.DestroyImmediate(syncs[syncs.Count - 1]);
+            syncs.RemoveAt(syncs.Count - 1);
+        }
+        // Every transform is sent every send interval, unrounded: a platform drawn from another moment than the truck on it would
+        // look like the truck sinking into it.
+        foreach (var sync in syncs)
+        {
+            sync.coordinateSpace = CoordinateSpace.World;
+            sync.syncPosition = true;
+            sync.syncRotation = true;
+            sync.syncScale = false;
+            sync.onlySyncOnChange = false;
+            sync.compressRotation = false;
+            sync.syncDirection = SyncDirection.ServerToClient;
+            sync.syncInterval = 0f;
+        }
+        var so = new SerializedObject(net);
+        var list = so.FindProperty("_platformSyncs");
+        list.arraySize = syncs.Count;
+        for (var i = 0; i < syncs.Count; i++) list.GetArrayElementAtIndex(i).objectReferenceValue = syncs[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+        EditorSceneManager.SaveScene(scene);
+        return $"{syncs.Count} platform syncs";
+    }
+
     private static UIDocument Document(string name, PanelSettings panel, string uxml, int sortingOrder)
     {
         var found = GameObject.Find(name);

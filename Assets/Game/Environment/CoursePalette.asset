@@ -27,6 +27,10 @@ MonoBehaviour:
   _gateMaterial: {fileID: 2100000, guid: 343c7fb47fb9fd74d950fe4d25c84628, type: 2}
   _plateMesh: {fileID: -8524547844719368960, guid: 0998f010fc007d84eb0a19d41c7ec565, type: 3}
   _plateMaterial: {fileID: 2100000, guid: d731481764f799848a988b45f92fac6e, type: 2}
+  _elevatorMesh: {fileID: -8524547844719368960, guid: c14f3a7ccd1f54f4791118475d19b8b8, type: 3}
+  _elevatorMaterial: {fileID: 2100000, guid: ba807485bf3091e4d8525656b23c2120, type: 2}
+  _leverMesh: {fileID: -8524547844719368960, guid: d9a9d378b545cea47987985df356f429, type: 3}
+  _leverMaterial: {fileID: 2100000, guid: 2904deff8dcada74688f54fe93942378, type: 2}
   _terrainLayers:
   - {fileID: 8574412962073106934, guid: cfbb40b598c1a3a4bba1943a785098b6, type: 2}
   - {fileID: 8574412962073106934, guid: 2c512639d0a4d384da7742274884522f, type: 2}

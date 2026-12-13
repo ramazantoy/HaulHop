@@ -4,7 +4,7 @@ using UnityEngine;
 namespace HaulHop.Stations
 {
     /// <summary>The look of a plate: it sinks and lights up while it works.</summary>
-    public sealed class MechanismPlate : MonoBehaviour
+    public sealed class MechanismPlate : MonoBehaviour, ISwitchView
     {
         private static readonly int _baseColor = Shader.PropertyToID("_BaseColor");
 
