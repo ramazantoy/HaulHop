@@ -5,8 +5,12 @@ namespace HaulHop.Course
     /// <summary>A spot on the course the later milestones hook into: a checkpoint, a plate or a mechanism's anchor.</summary>
     public readonly struct CourseMarkerData
     {
-        public CourseMarkerData(MarkerKind kind, Vector3 position, float yaw, float radius, Vector3 size, int station)
+        /// <summary>The link of a marker that belongs to no mechanism.</summary>
+        public const int NoLink = -1;
+
+        public CourseMarkerData(MarkerKind kind, Vector3 position, float yaw, float radius, Vector3 size, int station, int link = NoLink)
         {
+            Link = link;
             Kind = kind;
             Position = position;
             Yaw = yaw;
@@ -30,5 +34,11 @@ namespace HaulHop.Course
         public Vector3 Size { get; }
 
         public int Station { get; }
+
+        /// <summary>
+        /// Which mechanism of the station this marker belongs to: a plate and a gate with the same link are one pair. <see cref="NoLink"/>
+        /// for the rest.
+        /// </summary>
+        public int Link { get; }
     }
 }

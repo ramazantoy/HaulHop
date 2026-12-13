@@ -34,6 +34,7 @@ namespace HaulHop.Course
         private const float WallBite = 2.5f;
 
         private const float LipFill = 0.3f;
+        private const float ClimbFill = 1f;
         private const float EndWallThickness = 2f;
 
         private readonly int _station;
@@ -143,6 +144,13 @@ namespace HaulHop.Course
             Fill(z0, z1, LedgeOuter, inner, -FloorThickness, height - FloorThickness);
         }
 
+        /// <summary>The part of a ledge that climbs from one height to another, as a slope with rock under it.</summary>
+        internal void LedgeClimb(float z0, float z1, float inner, float from, float to)
+        {
+            Fill(z0, z1, LedgeOuter, inner, -FloorThickness, from - FloorThickness);
+            Slope(z0, from, z1, to, LedgeOuter, inner, to - from + ClimbFill, CourseSurface.Sand);
+        }
+
         /// <summary>A wooden launch lip on top of the floor at y: it rises towards z = <paramref name="end"/> and stops there.</summary>
         internal void Lip(float end, float length, float degrees, float xMin, float xMax, float y)
         {
@@ -201,11 +209,12 @@ namespace HaulHop.Course
             Block(PieceKind.Wall, surface, new Vector3(x0, y0, z), new Vector3(x1, y1, z + thickness));
         }
 
-        /// <summary>A marker on the floor at (x, z), or at a given height.</summary>
-        internal void Marker(MarkerKind kind, float x, float z, float radius = 0f, Vector3 size = default, float? y = null)
+        /// <summary>A marker on the floor at (x, z), or at a given height; a mechanism's markers share a link.</summary>
+        internal void Marker(MarkerKind kind, float x, float z, float radius = 0f, Vector3 size = default, float? y = null,
+            int link = CourseMarkerData.NoLink)
         {
             var height = y ?? ElevationAt(z);
-            _markers.Add(new CourseMarkerData(kind, ToWorld(new Vector3(x, height, z)), _yaw, radius, size, _station));
+            _markers.Add(new CourseMarkerData(kind, ToWorld(new Vector3(x, height, z)), _yaw, radius, size, _station, link));
         }
 
         /// <summary>The two checkpoint spawn points of the station, a little behind the entry's far end.</summary>

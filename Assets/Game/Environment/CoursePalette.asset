@@ -23,6 +23,10 @@ MonoBehaviour:
   _checkpoint: {fileID: 2100000, guid: 1f16c06ba82fa5949a4b8d1d5e0c650e, type: 2}
   _plateTruck: {fileID: 2100000, guid: e83a5041e465723409ded6100b928852, type: 2}
   _plateBuggy: {fileID: 2100000, guid: 14a2dadfc94aabd44aaae85b4f64a88f, type: 2}
+  _gateMesh: {fileID: -8524547844719368960, guid: 716a2561e9a07c54e86568f0cb49b685, type: 3}
+  _gateMaterial: {fileID: 2100000, guid: 343c7fb47fb9fd74d950fe4d25c84628, type: 2}
+  _plateMesh: {fileID: -8524547844719368960, guid: 0998f010fc007d84eb0a19d41c7ec565, type: 3}
+  _plateMaterial: {fileID: 2100000, guid: d731481764f799848a988b45f92fac6e, type: 2}
   _terrainLayers:
   - {fileID: 8574412962073106934, guid: cfbb40b598c1a3a4bba1943a785098b6, type: 2}
   - {fileID: 8574412962073106934, guid: 2c512639d0a4d384da7742274884522f, type: 2}

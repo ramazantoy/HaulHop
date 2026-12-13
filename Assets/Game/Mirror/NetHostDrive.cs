@@ -12,12 +12,10 @@ namespace HaulHop.Network
     /// </summary>
     internal sealed class NetHostDrive : IDisposable
     {
-        /// <summary>A vehicle below this height has fallen off the test ground (m).</summary>
-        private const float FallHeight = -20f;
-
         private readonly NetRoom _room;
         private readonly ICoopPause _pause;
         private readonly NetRig _rig;
+        private readonly IRespawn _respawn;
         private readonly NetLabNetworkManager _manager;
         private readonly IVehicleInput _input;
         private readonly ICraneInput _craneInput;
@@ -29,8 +27,9 @@ namespace HaulHop.Network
         private bool _clientReady;
 
         public NetHostDrive(NetRoom room, NetRig rig, NetLabNetworkManager manager, IVehicleInput input, ICraneInput craneInput,
-            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session, ICoopPause pause)
+            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session, ICoopPause pause, IRespawn respawn)
         {
+            _respawn = respawn;
             _room = room;
             _pause = pause;
             _rig = rig;
@@ -99,13 +98,17 @@ namespace HaulHop.Network
                 : VehicleControls.Parked;
             controls = SeatControlRule.Vehicle(running, paused, controls);
             vehicle.Body.Drive(controls);
-            if (vehicle.Body.transform.position.y < FallHeight) PutBack(seat);
+            var position = vehicle.Body.transform.position;
+            _respawn.Watch(seat, position);
+            if (_respawn.Fallen(seat, position)) PutBack(seat);
         }
 
         private void PutBack(Seat seat)
         {
             if (!_room.isServer || seat == Seat.None) return;
-            _rig.Of(seat).ResetToSpawn();
+            var pose = _respawn.PutBackAt(seat);
+            if (pose.HasValue) _rig.Of(seat).PlaceAt(pose.Value);
+            else _rig.Of(seat).ResetToSpawn();
             if (seat == Seat.Truck) _rig.Crane.TeleportMagnet();
         }
 

@@ -5,5 +5,6 @@ namespace HaulHop
     {
         public const string Menu = "Menu";
         public const string NetLab = "NetLab";
+        public const string Gameplay = "Gameplay";
     }
 }

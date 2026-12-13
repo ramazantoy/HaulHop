@@ -27,7 +27,7 @@ Kod `Assets/Game/Scripts/Crane/` (`HaulHop.Crane`), config `Assets/Game/Vehicles
 - 60°'de yükle dönüşten 4 sn sonra salınım sürüyor (mıknatıs 0,5 m/s): `SwingDamping` sürülerek ayarlanır.
 
 ## Açık
-- 5 m set: parkurda set alçaltma, kamyonu yüksekten yükletme ya da teleskop kol (durak 1-2 milestone'unda karar).
+- ~~5 m set~~ Karar (2026-12-13): buggy seti 3 m'ye alçaltıldı, uçurum 5 m (`Game.Stations.md`).
 - Katlı duruşta mıknatıs kabinin önünde asılı; sürerken sallanıp kamyonun içinden geçebilir (çarpışma kapalı).
 - Kullanıcı sürdü: "fena değil" (2026-12-05). Gevşek halatın görünümü ayrıca doğrulanmadı.
 - Tuş ipucu/HUD, üstten bırakma kamerası. Ses ve tutma kıvılcımı M9 Faz 3'te (`Game.Vehicles.md`).

@@ -36,6 +36,13 @@ namespace HaulHop.Network
             _bodySync.ServerTeleport(placed.position, placed.rotation);
         }
 
+        /// <summary>On the host: puts the vehicle down here, and has the client jump there too.</summary>
+        public void PlaceAt(Pose pose)
+        {
+            _body.PlaceAt(pose);
+            _bodySync.ServerTeleport(pose.position, pose.rotation);
+        }
+
         private void Update()
         {
             if (isServer) Collect();

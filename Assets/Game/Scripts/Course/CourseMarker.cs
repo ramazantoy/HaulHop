@@ -14,14 +14,19 @@ namespace HaulHop.Course
         [SerializeField] private int _station;
         [SerializeField] private float _radius;
         [SerializeField] private Vector3 _size;
+        [SerializeField] private int _link = CourseMarkerData.NoLink;
 
         public MarkerKind Kind => _kind;
         public int Station => _station;
         public float Radius => _radius;
         public Vector3 Size => _size;
 
-        internal void Set(MarkerKind kind, int station, float radius, Vector3 size)
+        /// <summary>The mechanism of the station this marker belongs to, or <see cref="CourseMarkerData.NoLink"/>.</summary>
+        public int Link => _link;
+
+        internal void Set(MarkerKind kind, int station, float radius, Vector3 size, int link)
         {
+            _link = link;
             _kind = kind;
             _station = station;
             _radius = radius;

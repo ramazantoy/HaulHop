@@ -15,9 +15,9 @@ namespace HaulHop.Network
 {
     /// <summary>
     /// The network trial's scope: a small test ground where one player drives the truck and works its crane and another
-    /// drives the buggy, in two windows. Opened from the Editor; not in the build.
+    /// drives the buggy, in two windows. The course's scope builds on this one.
     /// </summary>
-    public sealed class NetLabScope : SceneScope
+    public class NetLabScope : SceneScope
     {
         [SerializeField, Required, Tooltip("The scene's camera.")]
         private Camera _camera;
@@ -98,6 +98,14 @@ namespace HaulHop.Network
             builder.RegisterEntryPoint<NetLabHud>();
             builder.RegisterEntryPoint<VehicleFx>();
             builder.RegisterEntryPoint<CraneFx>();
+            RegisterWorld(builder);
+        }
+
+        /// <summary>What belongs to the ground the players are on: here the test ground, where a fallen vehicle goes back to its start.</summary>
+        protected virtual void RegisterWorld(IContainerBuilder builder)
+        {
+            builder.Register<IRespawn, SpawnRespawn>(Lifetime.Singleton);
+            builder.Register<IHudLines, NoHudLines>(Lifetime.Singleton);
         }
     }
 }

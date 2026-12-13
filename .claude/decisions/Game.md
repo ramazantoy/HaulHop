@@ -18,6 +18,7 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | `Game.Environment.md` | Kanyon ortamı: parkur verisi, durak listesi, terrain + kutu geometri, görünüm, serbest kamera |
 | `Game.Vehicles.md` | Araç fiziği: WheelCollider seçimi, config, laboratuvar sahnesi, M4a/M4b/M5 bölmesi |
 | `Game.Crane.md` | Vinç ve mıknatıs: eklemler, halat görseli, ağa hazırlık, tuşlar, erişim ölçümü, yön kararı (co-op sırası) |
+| `Game.Stations.md` | Durak mekanizmaları: plaka, kapı, link grafiği, host/client eşlemesi, set yüksekliği, durak ilerlemesi |
 | `Game.Template.md` | Template'e gidenler |
 
 ## Milestone'lar
@@ -35,3 +36,4 @@ Framework kararları diğer dosyalarda (`README.md` indeksi); `Game*.md` templat
 | M7 | Steam lobisi + kendi Steam transport'u: Co-op menüsü, lobi (hazır, davet, katıl), NetLab'e host/client, Esc ile çıkış (`Game.Network.md`, `Game.UI.md`) | bitti (Steam'li iki kişilik deneme çalıştı); bağlanırken yükleme ekranı ve ölçümler açık |
 | M8 | Co-op akışı: tek kişilik yol gitti, oturum modeli ve tek çıkış, lobide araç seçimi, birlikte başlama + gerçek yükleme perdesi, oyuncuya özel pause menüsü (dünya durmaz), anlık kopma bandı ve "Bağlantı koptu" modal'ı (`Game.Network.md` Faz A-E) | kod bitti (2026-12-08); Steam `FindingRoute` aşaması, iki pencere/Steam denemeleri açık |
 | M9 | Araç ve vinç sesi, parçacık efektleri: hareketli ses kaynağı (framework `ISoundEmitters`), `VehicleFeel` sözleşmesi, katmanlı motor + ton, kayma, iniş/çarpma, nitro, toz, vinç/mıknatıs sesi, ağda `_feel` (`Game.Vehicles.md`, `Audio.md` "Emitter'lar") | kod bitti (2026-12-09); kulakla/gözle ve iki pencere denemeleri açık |
+| M10 | Durak mekanizmaları F1: plaka + kapı, Yüksek Set zinciri parkurda co-op (`Gameplay` sahnesi iki oyuncunun), set alçaltma, `CourseProgress` (`Game.Stations.md`) | kod bitti (2026-12-13); iki pencere denemesi açık |

@@ -1,0 +1,111 @@
+using System.Linq;
+using HaulHop.Course;
+using HaulHop.Stations;
+using HaulHop.Tests.Course;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace HaulHop.Tests.Stations
+{
+    public sealed class MechanismGraphTests
+    {
+        private static CourseMarkerData Marker(MarkerKind kind, int station, int link) =>
+            new CourseMarkerData(kind, Vector3.zero, 0f, 1f, Vector3.one, station, link);
+
+        [Test]
+        public void MarkersWithoutALinkAreNotMechanisms()
+        {
+            var graph = MechanismGraph.From(new[]
+            {
+                Marker(MarkerKind.PlateBuggy, 1, CourseMarkerData.NoLink), Marker(MarkerKind.Gate, 1, CourseMarkerData.NoLink),
+                Marker(MarkerKind.CheckpointTruck, 1, 0), Marker(MarkerKind.Lever, 1, 0),
+            });
+            Assert.That(graph.Switches, Is.Empty);
+            Assert.That(graph.Movers, Is.Empty);
+        }
+
+        [Test]
+        public void ThePlateAndTheGateOfAStationArePairedByLink()
+        {
+            var graph = MechanismGraph.From(new[]
+            {
+                Marker(MarkerKind.PlateBuggy, 2, 0), Marker(MarkerKind.Gate, 2, 0),
+                Marker(MarkerKind.PlateTruck, 2, 1), Marker(MarkerKind.Gate, 2, 1),
+            });
+            Assert.That(graph.Switches.Count, Is.EqualTo(2));
+            Assert.That(graph.Movers.Count, Is.EqualTo(2));
+            Assert.That(graph.Switches[0].Truck, Is.False);
+            Assert.That(graph.Switches[1].Truck, Is.True);
+            Assert.That(graph.Wanted(0, new[] { true, false }), Is.True);
+            Assert.That(graph.Wanted(0, new[] { false, true }), Is.False);
+            Assert.That(graph.Wanted(1, new[] { false, true }), Is.True);
+        }
+
+        [Test]
+        public void TheSameLinkInAnotherStationIsAnotherPair()
+        {
+            var graph = MechanismGraph.From(new[]
+            {
+                Marker(MarkerKind.PlateBuggy, 1, 0), Marker(MarkerKind.Gate, 1, 0),
+                Marker(MarkerKind.PlateBuggy, 2, 0), Marker(MarkerKind.Gate, 2, 0),
+            });
+            Assert.That(graph.Wanted(0, new[] { false, true }), Is.False, "the plate of station 2 does not work the gate of station 1");
+            Assert.That(graph.Wanted(1, new[] { false, true }), Is.True);
+        }
+
+        [Test]
+        public void TwoPlatesCanWorkOneGate()
+        {
+            var graph = MechanismGraph.From(new[]
+            {
+                Marker(MarkerKind.PlateBuggy, 1, 0), Marker(MarkerKind.PlateTruck, 1, 0), Marker(MarkerKind.Gate, 1, 0),
+            });
+            Assert.That(graph.Wanted(0, new[] { false, true }), Is.True);
+            Assert.That(graph.Wanted(0, new[] { false, false }), Is.False);
+        }
+
+        [Test]
+        public void APlateWithoutAGateIsIncomplete()
+        {
+            Assert.That(MechanismGraph.From(new[] { Marker(MarkerKind.PlateBuggy, 1, 0) }).IsComplete(), Is.False);
+            Assert.That(MechanismGraph.From(new[] { Marker(MarkerKind.Gate, 1, 0) }).IsComplete(), Is.False);
+            Assert.That(MechanismGraph.From(new[] { Marker(MarkerKind.PlateBuggy, 1, 0), Marker(MarkerKind.Gate, 1, 1) }).IsComplete(), Is.False);
+            Assert.That(MechanismGraph.From(new CourseMarkerData[0]).IsComplete(), Is.True);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TheHighLedgeHasOneCompletePairSolvedOrNot(bool solved)
+        {
+            var spec = CourseSpec.Horseshoe();
+            CourseTestHelper.Set(spec, "_solved", solved);
+            var graph = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
+
+            Assert.That(graph.Switches.Count, Is.EqualTo(1));
+            Assert.That(graph.Movers.Count, Is.EqualTo(1));
+            Assert.That(graph.Switches[0].Truck, Is.False, "the buggy's plate");
+            Assert.That(graph.IsComplete(), Is.True);
+            Assert.That(graph.Wanted(0, new[] { true }), Is.True);
+        }
+
+        [Test]
+        public void AGateThatDoesNotWorkLeavesNothingToWork()
+        {
+            var spec = CourseSpec.Horseshoe();
+            CourseTestHelper.Set(CourseTestHelper.Station<HighLedgeSettings>(spec), "_working", false);
+            var graph = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
+            Assert.That(graph.Switches, Is.Empty);
+            Assert.That(graph.Movers, Is.Empty);
+        }
+
+        [Test]
+        public void TheNumberingFollowsTheMarkersSoBothMachinesAgree()
+        {
+            var spec = CourseSpec.Horseshoe();
+            CourseTestHelper.Set(spec, "_solved", false);
+            var a = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
+            var b = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
+            Assert.That(a.Switches.Select(s => s.Position), Is.EqualTo(b.Switches.Select(s => s.Position)));
+        }
+    }
+}

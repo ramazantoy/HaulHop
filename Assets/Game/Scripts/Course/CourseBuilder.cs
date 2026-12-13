@@ -1,4 +1,5 @@
 using AF.Core;
+using HaulHop.Stations;
 using UnityEngine;
 
 namespace HaulHop.Course
@@ -15,6 +16,7 @@ namespace HaulHop.Course
         private const string LEDGES = "Ledges";
         private const string LEDGE = "Ledge";
         private const float PlateThickness = 0.06f;
+        private const float ModelPlateThickness = 0.08f;
         private const float PoleRadius = 0.12f;
         private const float PoleHeight = 4f;
         private const float DiskThickness = 0.05f;
@@ -99,12 +101,13 @@ namespace HaulHop.Course
             var go = new GameObject($"{data.Kind} {data.Station + 1:00}");
             go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(data.Position, Quaternion.Euler(0f, data.Yaw, 0f));
-            go.AddComponent<CourseMarker>().Set(data.Kind, data.Station, data.Radius, data.Size);
+            go.AddComponent<CourseMarker>().Set(data.Kind, data.Station, data.Radius, data.Size, data.Link);
 
             switch (data.Kind)
             {
-                case MarkerKind.PlateTruck: AddDisk(go.transform, data.Radius, PlateThickness, palette.PlateTruck); break;
-                case MarkerKind.PlateBuggy: AddDisk(go.transform, data.Radius, PlateThickness, palette.PlateBuggy); break;
+                case MarkerKind.PlateTruck: AddPlate(go, data, palette.PlateTruck, palette); break;
+                case MarkerKind.PlateBuggy: AddPlate(go, data, palette.PlateBuggy, palette); break;
+                case MarkerKind.Gate when data.Link != CourseMarkerData.NoLink: AddGate(go, data.Size, palette); break;
                 case MarkerKind.CheckpointTruck:
                 case MarkerKind.CheckpointBuggy:
                 case MarkerKind.MidpointTruck:
@@ -115,7 +118,57 @@ namespace HaulHop.Course
             }
         }
 
-        private static void AddDisk(Transform parent, float radius, float thickness, Material material)
+        /// <summary>A plate is a disk; one that works something also gets the part that shows whether it does.</summary>
+        private static void AddPlate(GameObject marker, CourseMarkerData data, Material material, CoursePalette palette)
+        {
+            var disk = AddDisk(marker.transform, data.Radius, PlateThickness, material);
+            if (palette.PlateMesh != null && data.Link != CourseMarkerData.NoLink) DressPlate(disk, data.Radius, palette);
+            if (data.Link != CourseMarkerData.NoLink) marker.AddComponent<MechanismPlate>().Configure(disk.GetComponent<Renderer>());
+        }
+
+        /// <summary>The leaf of a gate that opens: a solid kinematic box standing in the gate, lifted by its <see cref="MechanismDoor"/>.</summary>
+        /// <summary>The plate's model in place of the plain disk: laid flat, as wide as the plate and as thick as a plate is.</summary>
+        private static void DressPlate(GameObject disk, float radius, CoursePalette palette)
+        {
+            var bounds = palette.PlateMesh.bounds;
+            var scale = new Vector3(radius * 2f / bounds.size.x, ModelPlateThickness / bounds.size.y, radius * 2f / bounds.size.z);
+            disk.transform.localScale = scale;
+            disk.transform.localPosition = new Vector3(0f, ModelPlateThickness * 0.5f - bounds.center.y * scale.y, 0f);
+            disk.GetComponent<MeshFilter>().sharedMesh = palette.PlateMesh;
+            disk.GetComponent<MeshRenderer>().sharedMaterial = palette.PlateMaterial;
+        }
+
+        private static void AddGate(GameObject marker, Vector3 size, CoursePalette palette)
+        {
+            var material = palette.Surface(CourseSurface.Wood);
+            var leaf = new GameObject("Leaf");
+            leaf.transform.SetParent(marker.transform, false);
+            leaf.transform.localPosition = new Vector3(0f, size.y * 0.5f, size.z * 0.5f);
+            leaf.transform.localScale = size;
+            leaf.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
+            leaf.AddComponent<MeshRenderer>().sharedMaterial = material;
+            leaf.AddComponent<BoxCollider>();
+            if (palette.GateMesh != null)
+            {
+                // The model sits in a child that undoes the leaf's scale, so that it comes out as big as the leaf.
+                var bounds = palette.GateMesh.bounds;
+                var fit = new Vector3(1f / bounds.size.x, 1f / bounds.size.y, 1f / bounds.size.z);
+                var model = new GameObject("Model");
+                model.transform.SetParent(leaf.transform, false);
+                model.transform.localScale = fit;
+                model.transform.localPosition = -Vector3.Scale(bounds.center, fit);
+                model.AddComponent<MeshFilter>().sharedMesh = palette.GateMesh;
+                model.AddComponent<MeshRenderer>().sharedMaterial = palette.GateMaterial;
+                Object.DestroyImmediate(leaf.GetComponent<MeshRenderer>());
+                Object.DestroyImmediate(leaf.GetComponent<MeshFilter>());
+            }
+            var body = leaf.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            marker.AddComponent<MechanismDoor>().Configure(body, size);
+        }
+
+        private static GameObject AddDisk(Transform parent, float radius, float thickness, Material material)
         {
             var disk = new GameObject("Disk");
             disk.transform.SetParent(parent, false);
@@ -123,6 +176,7 @@ namespace HaulHop.Course
             disk.transform.localScale = new Vector3(radius * 2f, thickness * 0.5f, radius * 2f);
             disk.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
             disk.AddComponent<MeshRenderer>().sharedMaterial = material;
+            return disk;
         }
 
         private static void AddPole(Transform parent, Material material)

@@ -258,7 +258,7 @@ namespace HaulHop.Menu
             _starting = true;
             Root.SetEnabled(false);
             configure();
-            _scenes.Load<PlayingState>(Scenes.NetLab).Forget();
+            _scenes.Load<PlayingState>(Scenes.Gameplay).Forget();
         }
 
         /// <summary>One member's card: picture, name, a badge for host or ready, the vehicle, and on the player's own card the buttons that pick it.</summary>

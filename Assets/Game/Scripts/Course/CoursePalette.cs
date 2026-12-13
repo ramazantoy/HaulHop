@@ -21,6 +21,17 @@ namespace HaulHop.Course
         [SerializeField] private Material _plateTruck;
         [SerializeField] private Material _plateBuggy;
 
+        [Header("Mechanisms")]
+        [SerializeField, Tooltip("The gate's leaf; stretched to the gate's size. Empty draws a plain box.")]
+        private Mesh _gateMesh;
+
+        [SerializeField] private Material _gateMaterial;
+
+        [SerializeField, Tooltip("A plate's disk; stretched to the plate's size and laid flat. Empty draws a plain disk.")]
+        private Mesh _plateMesh;
+
+        [SerializeField] private Material _plateMaterial;
+
         [Header("Terrain")]
         [SerializeField, Tooltip("In order: sand, light rock, mid rock, dark rock, road.")]
         private TerrainLayer[] _terrainLayers = new TerrainLayer[5];
@@ -32,6 +43,10 @@ namespace HaulHop.Course
         public Material Checkpoint => _checkpoint;
         public Material PlateTruck => _plateTruck;
         public Material PlateBuggy => _plateBuggy;
+        public Mesh GateMesh => _gateMesh;
+        public Material GateMaterial => _gateMaterial;
+        public Mesh PlateMesh => _plateMesh;
+        public Material PlateMaterial => _plateMaterial;
         public TerrainLayer[] TerrainLayers => _terrainLayers;
 
         public Material Surface(CourseSurface surface)

@@ -115,10 +115,13 @@ MonoBehaviour:
         _wallHeight: 12
         _ledgeWidth: 8
         _ledgeZ: 24
-        _plateZ: 34
+        _plateZ: 31
         _plateRadius: 2.2
         _cliffZ: 49
         _cliffHeight: 5
+        _ledgeHeight: 3
+        _ledgeRampZ: 34
+        _working: 1
         _elevatorWidth: 8
         _elevatorLength: 7.8
         _leverZ: 55

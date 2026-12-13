@@ -47,14 +47,25 @@ namespace HaulHop.Course
             c.OnLedge("lever", s.LeverRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
 
             var ordered = s.GateBack < s.LedgeZ && s.BuggyRampZ < s.LedgeZ && s.LedgeZ <= s.PlateZ - s.PlateRadius
-                          && s.PlateZ + s.PlateRadius <= s.CliffZ && s.CliffZ <= s.LeverZ - s.LeverRadius;
+                          && s.PlateZ + s.PlateRadius <= s.LedgeRampZ && s.LedgeRampZ < s.CliffZ && s.CliffZ <= s.LeverZ - s.LeverRadius
+                          && s.LedgeHeight <= s.CliffHeight;
             if (!ordered)
             {
-                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: gate, start of the ledge, plate on it, cliff, lever.");
+                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: gate, start of the ledge, plate on it, where it climbs, cliff, lever; the ledge no higher than the cliff.");
                 return;
             }
             c.TruckRamp(s.CliffHeight, s.CliffZ - s.GateBack, limits);
-            c.BuggyRamp(s.CliffHeight, s.LedgeZ - s.BuggyRampZ);
+            c.BuggyRamp(s.LedgeHeight, s.LedgeZ - s.BuggyRampZ);
+            c.BuggyRamp(s.CliffHeight - s.LedgeHeight, s.CliffZ - s.LedgeRampZ);
+            if (!s.Working) return;
+            if (s.LedgeHeight > limits.MaxCraneLift)
+            {
+                c.Add(CourseIssueKind.LedgeOutOfCraneReach, $"The ledge is {s.LedgeHeight} m high, the crane sets the buggy down up to {limits.MaxCraneLift} m.");
+            }
+            if (s.LedgeHeight < limits.MinUnjumpable)
+            {
+                c.Add(CourseIssueKind.LedgeJumpable, $"The ledge is {s.LedgeHeight} m high, the buggy jumps onto anything under {limits.MinUnjumpable} m.");
+            }
         }
 
         private static void Ravine(RavineSettings s, CourseLimits limits, Context c)

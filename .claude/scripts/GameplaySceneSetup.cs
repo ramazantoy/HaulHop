@@ -1,4 +1,5 @@
-// Builds the Gameplay scene: GameplayScope, Course, both vehicles, light, sky, fog, volume, camera. Safe to run again.
+// Builds the Gameplay scene, the two players' scene: CourseCoopScope, Course, both vehicles (the network variants), Mirror's manager,
+// the room, light, sky, fog, volume, camera. Safe to run again.
 // A course config without a mine station is replaced by the horseshoe course; one that has it keeps its tuned numbers.
 // Run: unity command script run --file .claude/scripts/GameplaySceneSetup.cs --entry ClaudeGameplaySceneSetup.Run --timeout 300
 using System.IO;
@@ -7,14 +8,18 @@ using HaulHop.Course;
 using HaulHop.Crane;
 using HaulHop.Drive;
 using HaulHop.Editor;
-using HaulHop.Fly;
+using HaulHop.Network;
+using HaulHop.Stations;
 using HaulHop.Vehicles;
+using kcp2k;
+using Mirror;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
 
 public static class ClaudeGameplaySceneSetup
 {
@@ -31,7 +36,6 @@ public static class ClaudeGameplaySceneSetup
         var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
 
         var volumeProfile = VolumeProfile();
-        var freeCamera = LoadOrCreate<FreeCameraConfig>(Folder + "/FreeCameraConfig.asset");
         var palette = AssetDatabase.LoadAssetAtPath<CoursePalette>(Folder + "/CoursePalette.asset");
         var config = AssetDatabase.LoadAssetAtPath<CourseConfig>(Folder + "/CourseConfig.asset");
         var vehicles = AssetDatabase.LoadAssetAtPath<VehicleSizes>("Assets/Game/Vehicles/VehicleSizes.asset");
@@ -61,7 +65,7 @@ public static class ClaudeGameplaySceneSetup
         var truck = Vehicle("Truck", checkpoints.Spawn(MarkerKind.CheckpointTruck, 0));
         var buggy = Vehicle("Buggy", checkpoints.Spawn(MarkerKind.CheckpointBuggy, 0));
 
-        SetupScope(camera, freeCamera, course, chase, drive, truck, buggy);
+        SetupScope(camera, course, chase, drive, truck, buggy);
         CourseEditorTools.Rebuild(course);
 
         EditorSceneManager.SaveScene(scene);
@@ -83,6 +87,7 @@ public static class ClaudeGameplaySceneSetup
     {
         var asset = AssetDatabase.LoadAssetAtPath<T>(path);
         if (asset != null) return asset;
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
         asset = ScriptableObject.CreateInstance<T>();
         AssetDatabase.CreateAsset(asset, path);
         return asset;
@@ -100,47 +105,129 @@ public static class ClaudeGameplaySceneSetup
         AssetDatabase.SaveAssetIfDirty(config);
     }
 
-    /// <summary>The scene's instance of a vehicle prefab, put down at the given pose.</summary>
-    private static VehicleBody Vehicle(string name, Pose pose)
+    /// <summary>
+    /// The scene's instance of a vehicle's network variant, put down at the given pose. An instance of the plain prefab (the scene
+    /// before the network) is thrown away.
+    /// </summary>
+    private static NetVehicle Vehicle(string name, Pose pose)
     {
-        var path = $"{VehicleFolder}/Prefabs/{name}.prefab";
+        var path = $"Assets/Game/Network/Prefabs/{name}Net.prefab";
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-        if (prefab == null) throw new FileNotFoundException("Vehicle prefab missing: run VehicleArtSetup.cs.", path);
+        if (prefab == null) throw new FileNotFoundException("Network vehicle prefab missing: run NetLabSetup.cs.", path);
         GameObject instance = null;
         foreach (var body in Object.FindObjectsByType<VehicleBody>(FindObjectsSortMode.None))
         {
             if (PrefabUtility.GetCorrespondingObjectFromSource(body.gameObject) == prefab) instance = body.gameObject;
+            else if (body.gameObject.name.StartsWith(name)) Object.DestroyImmediate(body.gameObject);
         }
         if (instance == null) instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
         instance.transform.SetPositionAndRotation(pose.position, pose.rotation);
-        return instance.GetComponent<VehicleBody>();
+        return instance.GetComponent<NetVehicle>();
     }
 
-    private static void SetupScope(Camera camera, FreeCameraConfig freeCamera, CourseRoot course, ChaseCameraConfig chase,
-        CourseDriveConfig drive, VehicleBody truck, VehicleBody buggy)
+    private static void SetupScope(Camera camera, CourseRoot course, ChaseCameraConfig chase, CourseDriveConfig drive, NetVehicle truck,
+        NetVehicle buggy)
     {
+        var panel = Load<PanelSettings>("Assets/Game/UI/HaulHopPanel.asset");
+        var network = GameObject.Find("Network");
+        if (network == null)
+        {
+            network = new GameObject("Network");
+            var kcp = network.AddComponent<KcpTransport>();
+            var delay = network.AddComponent<LatencySimulation>();
+            delay.wrap = kcp;
+            delay.latency = 0f;
+            delay.jitter = 0f;
+            delay.unreliableLoss = 0f;
+            delay.unreliableScramble = 0f;
+            var created = network.AddComponent<NetLabNetworkManager>();
+            created.transport = delay;
+            created.dontDestroyOnLoad = false;
+            created.runInBackground = false;
+            // Mirror sends a scene's objects to a ready client only if its connection has a player: each gets an empty one.
+            created.autoCreatePlayer = true;
+            created.playerPrefab = Load<GameObject>("Assets/Game/Mirror/NetPlayer.prefab");
+            created.offlineScene = "";
+            created.onlineScene = "";
+            created.maxConnections = 2;
+            created.networkAddress = "localhost";
+        }
+        var manager = network.GetComponent<NetLabNetworkManager>();
+        var latency = network.GetComponent<LatencySimulation>();
+
+        var roomHost = GameObject.Find("Net Room");
+        if (roomHost == null)
+        {
+            roomHost = new GameObject("Net Room");
+            roomHost.AddComponent<NetworkIdentity>();
+            roomHost.AddComponent<NetRoom>();
+            roomHost.AddComponent<NetStations>();
+        }
+        // The mechanisms' state is sent every send interval: a gate that waits for the next slow one is a gate that opens late.
+        roomHost.GetComponent<NetStations>().syncInterval = 0f;
+
+        var hud = Document("Net Hud", panel, "Assets/Game/UI/Debug/VehicleHud.uxml", 0);
+        var hints = Document("Control Hints", panel, "Assets/Game/UI/Hints/ControlHints.uxml", 0);
+        // Above the hints and the debug display.
+        var pause = Document("Pause Menu", panel, "Assets/Game/UI/Pause/Pause.uxml", 10);
+
         var host = GameObject.Find("SceneScope");
-        var scope = host.GetComponent<GameplayScope>();
+        // The scope this scene had before is a script that no longer exists.
+        GameObjectUtility.RemoveMonoBehavioursWithMissingScript(host);
+        var scope = host.GetComponent<CourseCoopScope>();
         if (scope == null)
         {
             var old = host.GetComponent<AF.Core.SceneScope>();
-            var bootTarget = new SerializedObject(old).FindProperty("_bootTarget").intValue;
-            Object.DestroyImmediate(old);
-            scope = host.AddComponent<GameplayScope>();
+            if (old != null) Object.DestroyImmediate(old);
+            host.SetActive(false);
+            scope = host.AddComponent<CourseCoopScope>();
             var fresh = new SerializedObject(scope);
-            fresh.FindProperty("_bootTarget").intValue = bootTarget;
+            fresh.FindProperty("_bootTarget").intValue = 1;
             fresh.ApplyModifiedPropertiesWithoutUndo();
+        }
+        else
+        {
+            host.SetActive(false);
         }
         var so = new SerializedObject(scope);
         so.FindProperty("_camera").objectReferenceValue = camera;
-        so.FindProperty("_freeCamera").objectReferenceValue = freeCamera;
-        so.FindProperty("_course").objectReferenceValue = course;
         so.FindProperty("_chaseCamera").objectReferenceValue = chase;
-        so.FindProperty("_drive").objectReferenceValue = drive;
+        so.FindProperty("_config").objectReferenceValue = Load<NetLabConfig>("Assets/Game/Network/NetLab.asset");
+        so.FindProperty("_manager").objectReferenceValue = manager;
+        so.FindProperty("_latency").objectReferenceValue = latency;
+        so.FindProperty("_room").objectReferenceValue = roomHost.GetComponent<NetRoom>();
         so.FindProperty("_truck").objectReferenceValue = truck;
         so.FindProperty("_buggy").objectReferenceValue = buggy;
-        so.FindProperty("_crane").objectReferenceValue = truck.GetComponent<TruckCrane>();
+        so.FindProperty("_crane").objectReferenceValue = truck.GetComponent<NetCrane>();
+        so.FindProperty("_hud").objectReferenceValue = hud;
+        so.FindProperty("_hints").objectReferenceValue = hints;
+        so.FindProperty("_promptIcons").objectReferenceValue = Load<HaulHop.UI.PromptIcons>("Assets/Game/UI/Prompts/PromptIcons.asset");
+        so.FindProperty("_pauseDocument").objectReferenceValue = pause;
+        so.FindProperty("_settingsConfig").objectReferenceValue = Load<HaulHop.Menu.SettingsConfig>("Assets/Game/UI/Menu/SettingsConfig.asset");
+        so.FindProperty("_menuAudio").objectReferenceValue = Load<HaulHop.Menu.MenuAudioConfig>("Assets/Game/Audio/MenuAudio.asset");
+        so.FindProperty("_course").objectReferenceValue = course;
+        so.FindProperty("_drive").objectReferenceValue = drive;
+        so.FindProperty("_stationsConfig").objectReferenceValue = LoadOrCreate<StationsConfig>("Assets/Game/Stations/Stations.asset");
+        so.FindProperty("_stations").objectReferenceValue = roomHost.GetComponent<NetStations>();
         so.ApplyModifiedPropertiesWithoutUndo();
+        host.SetActive(true);
+    }
+
+    private static UIDocument Document(string name, PanelSettings panel, string uxml, int sortingOrder)
+    {
+        var found = GameObject.Find(name);
+        var document = found != null ? found.GetComponent<UIDocument>() : new GameObject(name).AddComponent<UIDocument>();
+        document.panelSettings = panel;
+        document.visualTreeAsset = Load<VisualTreeAsset>(uxml);
+        document.sortingOrder = sortingOrder;
+        return document;
+    }
+
+    private static T Load<T>(string path) where T : Object
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<T>(path);
+        if (asset == null) throw new FileNotFoundException("Asset missing.", path);
+        return asset;
     }
 
     /// <summary>The sun comes from where the sky shows it, turned so it stands behind and right of a vehicle heading up the course.</summary>

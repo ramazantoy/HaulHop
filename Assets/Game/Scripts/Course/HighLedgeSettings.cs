@@ -4,8 +4,8 @@ using UnityEngine;
 namespace HaulHop.Course
 {
     /// <summary>
-    /// High ledge: the truck lifts the buggy onto a ledge along the wall; while the buggy holds the plate up there the gate on
-    /// the road below is open. Past it the truck takes the elevator up the cliff that the buggy calls from the end of the ledge.
+    /// High ledge: the truck lifts the buggy onto a ledge along the wall (lower than the cliff, so that the crane reaches it);
+    /// while the buggy holds the plate up there the gate on the road below is open. Past it the truck takes the elevator up the cliff that the buggy calls from the end of the ledge.
     /// </summary>
     [Serializable]
     public sealed class HighLedgeSettings : StationSettings
@@ -32,7 +32,7 @@ namespace HaulHop.Course
         private float _ledgeZ = 24f;
 
         [SerializeField, Tooltip("Where the buggy's plate lies on the ledge, along the station (m).")]
-        private float _plateZ = 34f;
+        private float _plateZ = 31f;
 
         [SerializeField, Range(1f, 5f), Tooltip("Radius of the plate (m).")]
         private float _plateRadius = 2.2f;
@@ -40,8 +40,17 @@ namespace HaulHop.Course
         [SerializeField, Min(8f), Tooltip("Where the cliff face is along the station (m).")]
         private float _cliffZ = 49f;
 
-        [SerializeField, Range(2f, 12f), Tooltip("Height of the cliff and of the ledge (m). The rest of the station is this much higher.")]
+        [SerializeField, Range(2f, 12f), Tooltip("Height of the cliff (m). The rest of the station is this much higher.")]
         private float _cliffHeight = 5f;
+
+        [SerializeField, Range(1f, 12f), Tooltip("Height of the flat of the ledge, where the crane sets the buggy down (m). Between what the buggy jumps and the crane reaches.")]
+        private float _ledgeHeight = 3f;
+
+        [SerializeField, Min(0f), Tooltip("Where the ledge starts to climb to the height of the cliff, along the station (m).")]
+        private float _ledgeRampZ = 34f;
+
+        [SerializeField, Tooltip("The gate works: the buggy's plate opens it. Off, it is a leaf that stands shut or a gap, as the course is solved or not.")]
+        private bool _working = true;
 
         [SerializeField, Range(4f, 14f), Tooltip("Width of the elevator platform (m).")]
         private float _elevatorWidth = 8f;
@@ -74,6 +83,9 @@ namespace HaulHop.Course
         public float PlateRadius => _plateRadius;
         public float CliffZ => _cliffZ;
         public float CliffHeight => _cliffHeight;
+        public float LedgeHeight => _ledgeHeight;
+        public float LedgeRampZ => _ledgeRampZ;
+        public bool Working => _working;
         public float ElevatorWidth => _elevatorWidth;
         public float ElevatorLength => _elevatorLength;
         public float LeverZ => _leverZ;
