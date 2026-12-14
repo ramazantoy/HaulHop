@@ -211,7 +211,7 @@ namespace HaulHop.Crane
             {
                 var part = _near[i];
                 if (part is WheelCollider || part.attachedRigidbody == null) continue;
-                if (!part.attachedRigidbody.TryGetComponent(out Magnetic magnetic)) continue;
+                if (!part.attachedRigidbody.TryGetComponent(out Magnetic magnetic) || !magnetic.CanHold) continue;
                 _points[count] = part.ClosestPoint(face);
                 _found[count] = magnetic;
                 count++;

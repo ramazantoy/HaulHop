@@ -71,3 +71,25 @@ mıknatısın çerçevesinde kare adımı 4,1 mm (HUD'daki "load shake" aynı sa
 
 Öneri F4 için B. A yalnız bu kaba düzenekle denendi (ayarlanmadı). B'de istenen tepe 7,5 m, ölçülen 6,1 m: hız hesabı
 buggy'nin gerçek düşüşüne göre düzeltilmeli (F4'te ölçülür). Tahtanın dönüşü B'de denenmedi.
+
+## M11 F2: Yarık'ta kalas deposu, kol ve köprü, 2026-12-14
+`RavineSettings._working` (kapalıyken eski stand-in). Buggy atlar, kolu çeker (kol + kapı, link 0), kamyon depodan iki
+kalası alıp yuvalara bırakır.
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Yerleştirme | Yakalama alanında bırakılan kalas yuvaya kayar ve kalıcı kilitlenir (`PlankSeatRule`, `CargoYard`, `Magnetic.CanHold`) | Vinç erişimi ~5,1 m, kalas yarısı 5,5 m: elle indirilemiyor |
+| Yakalama | Boyuna 5 m, enine 1,5 m, yön 30° (180° simetrik), yuvanın 0,5 m altına kadar; üstten sınır yok (`CargoConfig`) | İskelede öne bakan kamyonda kalasın merkezi yuvadan 3,3–5 m geride |
+| Depo | Çatısız, 8 m duvar, 10 × 14 m, önde 8 × 6,2 m kapı; `_stackX` 19 | Kamyon yığının solunda (x≈15) kalası alıp düz geri çıkar |
+| Kalası taşıma | Depodan yanda taşınır, dışarıda öne çevrilir | 11 m'lik kalas 14 m'lik depoda öne çevrilince duvara takıldı |
+| Görünüm | `PlankSeatView` çerçevesi; boş / yakalar / dolu (gizli). İki makine kalasın pozundan hesaplar, ağa veri eklenmedi | |
+
+Host denemesi (yalnız host, kare kare, vinç ve kamyon oyuncu kontrolleriyle): kol kapıyı açtı; depoda kalas tutuldu,
+kaldırıldı, düz geri çıkıldı (yük durdu), dışarıda öne çevrildi (kamyon eğimi 0,7°). **Denenmedi (Play):** iskeleye sürüp
+bırakma, kayıp kilitlenme, oturan kalasın tutulmaması, karşıya geçiş; iki pencere. Deneme düşük bellek yüzünden yarıda kesildi.
+Dikkat: vinç 40° üstündeyken kalas merkezi 5 m sınırının dışında kalabilir; iskelede bom indirilirken kalasın kabine
+binmediği görülmeli.
+
+**Nitro (ölçüm, parkur değiştirilmedi):** giriş çizgisinden duran buggy nitrosuz düşüyor (18 m boşlukta 11,5 m, zıplayarak
+16,3 m), nitroyla geçiyor. Hız alarak (zıplayarak ≥13 m/s, zıplamadan ≥~20 m/s) nitrosuz da geçiliyor; azami hız 26 m/s,
+boşluk en çok 18 m olduğundan nitro genişlikle zorunlu yapılamaz.

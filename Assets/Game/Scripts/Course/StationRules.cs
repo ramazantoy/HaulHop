@@ -13,6 +13,7 @@ namespace HaulHop.Course
         private const float MaxRampAngle = 25f;
         private const float PlankLength = 11f;
         private const float PlankReach = 2f;
+        private const float LaneClearance = 0.5f;
 
         /// <summary>The ramp that stands in for the crane carries only the buggy, so it may be steeper than a road.</summary>
         private const float MaxBuggyRampGrade = 0.25f;
@@ -88,6 +89,28 @@ namespace HaulHop.Course
             if (s.LipLength > s.GapZ) c.Add(CourseIssueKind.RampOutsideStation, "The launch lip starts before the station does.");
             if (s.LeverZ - s.LeverRadius < s.GapEnd) c.Add(CourseIssueKind.LedgeOutOfOrder, "The lever must lie past the ravine.");
             c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
+            if (s.Working) Depot(s, c);
+        }
+
+        private static void Depot(RavineSettings s, Context c)
+        {
+            var truck = c.Vehicles.Truck;
+            if (s.GateWidth < truck.width + GateTruckClearance || s.GateHeight < truck.height + GateTruckClearance)
+            {
+                c.Add(CourseIssueKind.GateTooSmallForTruck, $"The depot's gate is {s.GateWidth} x {s.GateHeight} m.");
+            }
+            c.Within("depot", s.DepotX, s.DepotWidth * 0.5f + s.DepotWall);
+            var near = s.StackZ - s.DepotLength * 0.5f - s.DepotWall;
+            var far = s.StackZ + s.DepotLength * 0.5f + s.DepotWall;
+            if (near < 0f || far > s.GapZ) c.Add(CourseIssueKind.RampOutsideStation, "The depot does not lie between the entry and the ravine.");
+            var left = s.DepotX - s.DepotWidth * 0.5f;
+            if (left - s.DepotWall < s.JumpX + s.LipWidth * 0.5f) c.Add(CourseIssueKind.OpeningsOverlap, "The depot stands on the launch lip.");
+            var lane = s.StackX - s.PlankSize.x * 0.5f - left;
+            var inside = s.StackX + s.PlankSize.x * 0.5f <= s.DepotX + s.DepotWidth * 0.5f && s.DepotLength > s.PlankSize.z;
+            if (!inside || lane < truck.width + LaneClearance)
+            {
+                c.Add(CourseIssueKind.RoadTooNarrow, "No room in the depot for the plank stack and the truck beside it.");
+            }
         }
 
         private static void Seesaw(SeesawSettings s, CourseLimits limits, Context c)

@@ -1,4 +1,5 @@
 using AF.Core;
+using HaulHop.Cargo;
 using HaulHop.Stations;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ namespace HaulHop.Course
         private const string LEDGES = "Ledges";
         private const string LEDGE = "Ledge";
         private const float PlateThickness = 0.06f;
+        private const float SeatFrame = 0.12f;
         private const float ModelPlateThickness = 0.08f;
         private const float PlatformThickness = 0.3f;
         private const float LeverHeight = 1.4f;
@@ -110,6 +112,7 @@ namespace HaulHop.Course
             {
                 case MarkerKind.PlateTruck: AddPlate(go, data, palette.PlateTruck, palette); break;
                 case MarkerKind.PlateBuggy: AddPlate(go, data, palette.PlateBuggy, palette); break;
+                case MarkerKind.PlankSeat when data.Link != CourseMarkerData.NoLink: AddSeat(go, data.Size, palette); break;
                 case MarkerKind.Gate when data.Link != CourseMarkerData.NoLink: AddGate(go, data.Size, palette); break;
                 case MarkerKind.Elevator when data.Link != CourseMarkerData.NoLink: AddElevator(go, data.Size, palette); break;
                 case MarkerKind.Lever when data.Link != CourseMarkerData.NoLink: AddLever(go, data.Radius, palette); break;
@@ -244,6 +247,34 @@ namespace HaulHop.Course
             grip.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
             grip.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Hazard);
             marker.AddComponent<MechanismLever>().Configure(disk.GetComponent<Renderer>(), pivot.transform);
+        }
+
+        /// <summary>A thin frame round where a plank goes, level with its top; nothing drives into it.</summary>
+        private static void AddSeat(GameObject marker, Vector3 size, CoursePalette palette)
+        {
+            var height = size.y + SeatFrame * 0.5f;
+            var across = size.x * 0.5f - SeatFrame * 0.5f;
+            var along = size.z * 0.5f - SeatFrame * 0.5f;
+            var frame = new[]
+            {
+                SeatEdge(marker.transform, new Vector3(-across, height, 0f), new Vector3(SeatFrame, SeatFrame, size.z), palette),
+                SeatEdge(marker.transform, new Vector3(across, height, 0f), new Vector3(SeatFrame, SeatFrame, size.z), palette),
+                SeatEdge(marker.transform, new Vector3(0f, height, -along), new Vector3(size.x, SeatFrame, SeatFrame), palette),
+                SeatEdge(marker.transform, new Vector3(0f, height, along), new Vector3(size.x, SeatFrame, SeatFrame), palette),
+            };
+            marker.AddComponent<PlankSeatView>().Configure(frame);
+        }
+
+        private static Renderer SeatEdge(Transform parent, Vector3 at, Vector3 size, CoursePalette palette)
+        {
+            var edge = new GameObject("Edge");
+            edge.transform.SetParent(parent, false);
+            edge.transform.localPosition = at;
+            edge.transform.localScale = size;
+            edge.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
+            var renderer = edge.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = palette.Checkpoint;
+            return renderer;
         }
 
         private static GameObject AddDisk(Transform parent, float radius, float thickness, Material material)

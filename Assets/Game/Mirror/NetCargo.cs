@@ -20,12 +20,21 @@ namespace HaulHop.Network
         // Mirror keeps a scene object switched off until it is spawned, and until then it has no identity to ask.
         public bool Hosting => netIdentity != null && isServer;
 
-        public Vector3 Position => _body.Body.position;
+        public CargoBody Body => _body;
+
+        public Pose Pose => new Pose(_body.Body.position, _body.Body.rotation);
+
+        public bool Held => _body.Held;
 
         public override void OnStartClient()
         {
             if (!isServer) _body.BecomeProxy();
         }
+
+        /// <summary>On the host: the transform the client follows moves with it, so the slide shows there too.</summary>
+        public void Slide(Pose pose) => _body.Slide(pose);
+
+        public void Lock(Pose pose) => _body.Lock(pose);
 
         /// <summary>On the host: puts the cargo down here, and has the client jump there too.</summary>
         public void PutAt(Pose pose)

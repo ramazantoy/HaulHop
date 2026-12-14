@@ -8,11 +8,64 @@ namespace HaulHop.Tests.Course
     {
         private const int Station = 3;
 
-        private static CourseSpec Spec(bool solved = true)
+        /// <summary>Not working by default: the stand-in bridge is what most of these look at.</summary>
+        private static CourseSpec Spec(bool solved = true, bool working = false)
         {
             var spec = CourseSpec.Horseshoe();
             CourseTestHelper.Set(spec, "_solved", solved);
+            CourseTestHelper.Set(CourseTestHelper.Station<RavineSettings>(spec), "_working", working);
             return spec;
+        }
+
+        private static bool Rock(CourseLayout layout, float x, float y, float z)
+        {
+            var point = CourseTestHelper.World(layout, Station, x, y, z);
+            return layout.Pieces.Any(p => p.Kind == PieceKind.Wall && CourseTestHelper.Contains(p, point));
+        }
+
+        [Test]
+        public void WorkingTheStackIsWalledInBehindAGate()
+        {
+            var layout = CourseLayout.Compute(Spec(working: true));
+            Assert.That(Rock(layout, 11.5f, 7f, 12f), Is.True, "left wall");
+            Assert.That(Rock(layout, 22.5f, 7f, 12f), Is.True, "right wall");
+            Assert.That(Rock(layout, 18f, 7f, 19.5f), Is.True, "back wall");
+            Assert.That(Rock(layout, 12.5f, 2f, 4.5f), Is.True, "beside the gate");
+            Assert.That(Rock(layout, 17f, 7f, 4.5f), Is.True, "over the gate");
+            Assert.That(Rock(layout, 17f, 2f, 4.5f), Is.False, "the gate's opening");
+            Assert.That(Rock(layout, 17f, 2f, 12f), Is.False, "inside");
+            Assert.That(Wood(layout, 8f, -0.1f, 29f), Is.False, "no stand-in bridge");
+
+            var gate = layout.Markers.Single(m => m.Kind == MarkerKind.Gate && m.Station == Station);
+            var lever = layout.Markers.Single(m => m.Kind == MarkerKind.Lever && m.Station == Station);
+            Assert.That(gate.Link, Is.Not.EqualTo(CourseMarkerData.NoLink));
+            Assert.That(lever.Link, Is.EqualTo(gate.Link));
+            Assert.That(CourseTestHelper.Validate(Spec(working: true)).Where(i => i.Station == Station), Is.Empty);
+        }
+
+        [Test]
+        public void WorkingTheSeatsLieWhereTheStandInPlanksWere()
+        {
+            var layout = CourseLayout.Compute(Spec(working: true));
+            var seats = layout.Markers.Where(m => m.Kind == MarkerKind.PlankSeat && m.Station == Station).ToList();
+            Assert.That(seats.Count, Is.EqualTo(2));
+            var left = CourseTestHelper.World(layout, Station, 6.85f, -0.34f, 29f);
+            var right = CourseTestHelper.World(layout, Station, 9.15f, -0.34f, 29f);
+            Assert.That(UnityEngine.Vector3.Distance(seats[0].Position, left), Is.LessThan(0.01f));
+            Assert.That(UnityEngine.Vector3.Distance(seats[1].Position, right), Is.LessThan(0.01f));
+        }
+
+        [TestCase("_gateWidth", 4f, CourseIssueKind.GateTooSmallForTruck)]
+        [TestCase("_gateHeight", 4f, CourseIssueKind.GateTooSmallForTruck)]
+        [TestCase("_depotShift", 4f, CourseIssueKind.ObjectOutsideRoad)]
+        [TestCase("_depotLength", 20f, CourseIssueKind.RampOutsideStation)]
+        [TestCase("_depotShift", -18f, CourseIssueKind.OpeningsOverlap)]
+        [TestCase("_depotWidth", 6f, CourseIssueKind.RoadTooNarrow)]
+        public void AWrongDepotIsFlagged(string field, float value, CourseIssueKind expected)
+        {
+            var spec = Spec(working: true);
+            CourseTestHelper.Set(CourseTestHelper.Station<RavineSettings>(spec), field, value);
+            Assert.That(CourseTestHelper.Validate(spec).Where(i => i.Station == Station).Select(i => i.Kind), Has.Member(expected));
         }
 
         private static float? Top(CourseLayout layout, float x, float z)

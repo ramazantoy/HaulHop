@@ -20,6 +20,9 @@ namespace HaulHop.Crane
 
         public Rigidbody Body => _body;
 
+        /// <summary>Whether the magnet may take hold: not of a plank that has gone into its seat.</summary>
+        public bool CanHold => _cargo == null || !_cargo.Seated;
+
         /// <summary>The magnet has taken hold; <paramref name="movedAway"/> is called if the body is placed elsewhere.</summary>
         public void Hold(Action movedAway)
         {
@@ -28,7 +31,11 @@ namespace HaulHop.Crane
                 _vehicle.Carried = true;
                 _vehicle.Placed += movedAway;
             }
-            else if (_cargo != null) _cargo.Placed += movedAway;
+            else if (_cargo != null)
+            {
+                _cargo.Held = true;
+                _cargo.Placed += movedAway;
+            }
         }
 
         public void LetGo(Action movedAway)
@@ -38,7 +45,11 @@ namespace HaulHop.Crane
                 _vehicle.Carried = false;
                 _vehicle.Placed -= movedAway;
             }
-            else if (_cargo != null) _cargo.Placed -= movedAway;
+            else if (_cargo != null)
+            {
+                _cargo.Held = false;
+                _cargo.Placed -= movedAway;
+            }
         }
     }
 }

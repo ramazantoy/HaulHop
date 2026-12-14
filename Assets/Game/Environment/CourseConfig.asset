@@ -89,6 +89,7 @@ MonoBehaviour:
         _leverX: 9
         _leverDistance: 6
         _leverRadius: 2.2
+        _working: 1
     - rid: 3665131976523251874
       type: {class: HighLedgeSettings, ns: HaulHop.Course, asm: Game}
       data:
@@ -157,11 +158,21 @@ MonoBehaviour:
         _pierX: 8
         _pierWidth: 10
         _pierLength: 5
-        _stackX: 18
+        _stackX: 19
         _stackZ: 12
+        _plankCount: 2
+        _plankSize: {x: 2.3, y: 0.36, z: 11}
         _leverX: -16
         _leverZ: 44
         _leverRadius: 2.2
+        _working: 1
+        _depotShift: -2
+        _depotWidth: 10
+        _depotLength: 14
+        _depotWall: 1
+        _depotHeight: 8
+        _gateWidth: 8
+        _gateHeight: 6.2
     - rid: 3665131976523251876
       type: {class: SeesawSettings, ns: HaulHop.Course, asm: Game}
       data:

@@ -18,6 +18,12 @@ namespace HaulHop.Cargo
         /// <summary>Shown from another machine's physics: nothing here is simulated.</summary>
         public bool IsProxy { get; private set; }
 
+        /// <summary>The crane's magnet has it.</summary>
+        public bool Held { get; set; }
+
+        /// <summary>Gone into a seat, or on its way: out of the crane's reach for good.</summary>
+        public bool Seated { get; private set; }
+
         /// <summary>The cargo was put somewhere else, at rest.</summary>
         public event Action Placed;
 
@@ -33,6 +39,31 @@ namespace HaulHop.Cargo
             _body.rotation = pose.rotation;
             transform.SetPositionAndRotation(pose.position, pose.rotation);
             Placed?.Invoke();
+        }
+
+        /// <summary>On the simulating machine: out of the physics, on the way into a seat.</summary>
+        public void Slide(Pose pose)
+        {
+            if (!Seated)
+            {
+                Seated = true;
+                _body.linearVelocity = Vector3.zero;
+                _body.angularVelocity = Vector3.zero;
+                _body.interpolation = RigidbodyInterpolation.None;
+                _body.collisionDetectionMode = CollisionDetectionMode.Discrete;
+                _body.isKinematic = true;
+                _body.detectCollisions = false;
+            }
+            _body.position = pose.position;
+            _body.rotation = pose.rotation;
+            transform.SetPositionAndRotation(pose.position, pose.rotation);
+        }
+
+        /// <summary>On the simulating machine: down in the seat and solid again.</summary>
+        public void Lock(Pose pose)
+        {
+            Slide(pose);
+            _body.detectCollisions = true;
         }
 
         /// <summary>Stops simulating this cargo for good: it goes where its transform is put. Call once it is awake.</summary>

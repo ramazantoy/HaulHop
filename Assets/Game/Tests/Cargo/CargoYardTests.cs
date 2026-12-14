@@ -12,14 +12,92 @@ namespace HaulHop.Tests.Cargo
     {
         private sealed class Piece : ICargo
         {
-            public Vector3 Position { get; set; }
+            public Vector3 Position
+            {
+                get => Pose.position;
+                set => Pose = new Pose(value, Pose.rotation);
+            }
+
+            public Pose Pose { get; set; } = Pose.identity;
+            public bool Held { get; set; }
+            public bool Locked { get; private set; }
             public int Put { get; private set; }
+            public int Slid { get; private set; }
 
             public void PutAt(Pose pose)
             {
                 Put++;
-                Position = pose.position;
+                Pose = pose;
             }
+
+            public void Slide(Pose pose)
+            {
+                Slid++;
+                Pose = pose;
+            }
+
+            public void Lock(Pose pose)
+            {
+                Locked = true;
+                Pose = pose;
+            }
+        }
+
+        private static readonly SeatCapture Capture = new SeatCapture(3.5f, 1.5f, 30f);
+
+        private static readonly Pose[] Seats =
+        {
+            new Pose(new Vector3(20f, 0f, 0f), Quaternion.identity), new Pose(new Vector3(22.3f, 0f, 0f), Quaternion.identity),
+        };
+
+        private static CargoYard Yard(IReadOnlyList<ICargo> pieces) => new CargoYard(Homes, Seats, pieces, 8f, Capture, 3f);
+
+        private static void Run(CargoYard yard, float seconds)
+        {
+            for (var time = 0f; time < seconds; time += 0.02f) yard.Step(0.02f);
+        }
+
+        [Test]
+        public void APlankLetGoNearASeatSlidesIntoItAndStaysThere()
+        {
+            var pieces = new[] { new Piece(), new Piece() };
+            var yard = Yard(pieces);
+            pieces[0].Pose = new Pose(new Vector3(20.5f, 2f, -3f), Quaternion.Euler(0f, 195f, 0f));
+
+            yard.Step(0.02f);
+            yard.Step(0.02f);
+            Assert.That(pieces[0].Locked, Is.False, "3.6 m to go at 3 m/s");
+            Assert.That(pieces[0].Slid, Is.GreaterThan(0));
+            Run(yard, 2f);
+
+            Assert.That(pieces[0].Locked, Is.True);
+            Assert.That(pieces[0].Position, Is.EqualTo(Seats[0].position));
+            Assert.That(Quaternion.Angle(pieces[0].Pose.rotation, Quaternion.Euler(0f, 180f, 0f)), Is.LessThan(0.1f), "not spun round");
+
+            pieces[0].Position = new Vector3(0f, -40f, 0f);
+            yard.Step(0.02f);
+            Assert.That(pieces[0].Put, Is.EqualTo(0), "a seated plank is left alone for good");
+        }
+
+        [Test]
+        public void AHeldPlankIsNotTaken()
+        {
+            var pieces = new[] { new Piece { Held = true }, new Piece() };
+            pieces[0].Position = Seats[0].position;
+            Run(Yard(pieces), 0.5f);
+            Assert.That(pieces[0].Slid, Is.EqualTo(0));
+            Assert.That(pieces[0].Locked, Is.False);
+        }
+
+        [Test]
+        public void TwoPlanksDoNotShareASeat()
+        {
+            var pieces = new[] { new Piece(), new Piece() };
+            pieces[0].Position = new Vector3(20.2f, 0f, 0f);
+            pieces[1].Position = new Vector3(21.1f, 0f, 0f);
+            Run(Yard(pieces), 2f);
+            Assert.That(pieces[0].Position, Is.EqualTo(Seats[0].position));
+            Assert.That(pieces[1].Position, Is.EqualTo(Seats[1].position), "its nearer seat is taken, so the other one");
         }
 
         private static readonly Pose[] Homes = { new Pose(new Vector3(1f, 2f, 3f), Quaternion.identity), new Pose(new Vector3(4f, 5f, 6f), Quaternion.identity) };
@@ -28,7 +106,7 @@ namespace HaulHop.Tests.Cargo
         public void EachPieceGoesToTheHomeOfItsNumber()
         {
             var pieces = new[] { new Piece(), new Piece() };
-            new CargoYard(Homes, pieces, 8f).PutAllHome();
+            Yard(pieces).PutAllHome();
             Assert.That(pieces[0].Position, Is.EqualTo(Homes[0].position));
             Assert.That(pieces[1].Position, Is.EqualTo(Homes[1].position));
         }
@@ -37,7 +115,7 @@ namespace HaulHop.Tests.Cargo
         public void OnlyWhatHasFallenFarBelowItsHomeGoesBack()
         {
             var pieces = new[] { new Piece { Position = new Vector3(1f, -5.9f, 3f) }, new Piece { Position = new Vector3(40f, -3.1f, 6f) } };
-            new CargoYard(Homes, pieces, 8f).Step();
+            Yard(pieces).Step(0.02f);
             Assert.That(pieces[0].Put, Is.EqualTo(0), "7.9 m below, still there to be fetched");
             Assert.That(pieces[1].Put, Is.EqualTo(1), "8.1 m below");
             Assert.That(pieces[1].Position, Is.EqualTo(Homes[1].position));
@@ -48,7 +126,7 @@ namespace HaulHop.Tests.Cargo
         {
             var pieces = new[] { new Piece() };
             LogAssert.Expect(LogType.Error, new Regex("2 plank homes and the scene 1 planks"));
-            var yard = new CargoYard(Homes, pieces, 8f);
+            var yard = Yard(pieces);
             yard.PutAllHome();
             Assert.That(pieces[0].Position, Is.EqualTo(Homes[0].position), "what there is still goes home");
         }
@@ -70,6 +148,14 @@ namespace HaulHop.Tests.Cargo
             Assert.That(homes[0].position.y, Is.EqualTo(1.22f).Within(1e-4f), "the plank's middle, a little clear of the floor");
             Assert.That(homes[1].position.y, Is.EqualTo(1.62f).Within(1e-4f));
             Assert.That(homes[0].rotation.eulerAngles.y, Is.EqualTo(90f).Within(1e-3f));
+        }
+
+        [Test]
+        public void OnlyTheRavinesSeatsAreInPlay()
+        {
+            var seats = CargoHomes.Seats(CourseLayout.Compute(CourseSpec.Horseshoe()).Markers);
+            Assert.That(seats.Count, Is.EqualTo(2), "the mine's seat works nothing yet");
+            Assert.That(Vector3.Distance(seats[0].position, seats[1].position), Is.EqualTo(2.3f).Within(1e-3f));
         }
 
         [Test]

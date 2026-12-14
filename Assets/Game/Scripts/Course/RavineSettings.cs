@@ -41,7 +41,7 @@ namespace HaulHop.Course
         private float _pierLength = 5f;
 
         [SerializeField, Tooltip("Where the plank stack waits, across the road.")]
-        private float _stackX = 18f;
+        private float _stackX = 19f;
 
         [SerializeField, Tooltip("Where the plank stack waits, along the station (m).")]
         private float _stackZ = 12f;
@@ -61,7 +61,40 @@ namespace HaulHop.Course
         [SerializeField, Range(1f, 5f), Tooltip("Radius of the lever plate (m).")]
         private float _leverRadius = 2.2f;
 
+        [Header("Depot")]
+        [SerializeField, Tooltip("The planks wait behind a gate that the lever opens, and are laid into seats on the piers. Off: the stand-in bridge.")]
+        private bool _working = true;
+
+        [SerializeField, Tooltip("The depot's middle across the road, from the stack (m): the truck's lane beside the planks.")]
+        private float _depotShift = -2f;
+
+        [SerializeField, Range(6f, 16f), Tooltip("Inner width of the depot (m).")]
+        private float _depotWidth = 10f;
+
+        [SerializeField, Range(12f, 20f), Tooltip("Inner length of the depot, centred on the stack (m).")]
+        private float _depotLength = 14f;
+
+        [SerializeField, Range(0.5f, 2f), Tooltip("Thickness of the depot's walls (m).")]
+        private float _depotWall = 1f;
+
+        [SerializeField, Range(7.5f, 12f), Tooltip("Height of the depot's walls (m): over the boom's tip, or the magnet reaches in.")]
+        private float _depotHeight = 8f;
+
+        [SerializeField, Range(4f, 10f), Tooltip("Width of the depot's gate, in the wall towards the entry (m).")]
+        private float _gateWidth = 8f;
+
+        [SerializeField, Range(3f, 7f), Tooltip("Height of the depot's gate (m).")]
+        private float _gateHeight = 6.2f;
+
         public override StationKind Kind => StationKind.Ravine;
+        public bool Working => _working;
+        public float DepotX => _stackX + _depotShift;
+        public float DepotWidth => _depotWidth;
+        public float DepotLength => _depotLength;
+        public float DepotWall => _depotWall;
+        public float DepotHeight => _depotHeight;
+        public float GateWidth => _gateWidth;
+        public float GateHeight => _gateHeight;
         public float GapZ => _gapZ;
         public float GapWidth => _gapWidth;
         public float GapDepth => _gapDepth;
