@@ -1,4 +1,5 @@
 using AF.Core;
+using HaulHop.Cargo;
 using HaulHop.Course;
 using HaulHop.Drive;
 using HaulHop.Stations;
@@ -26,8 +27,17 @@ namespace HaulHop.Network
         [SerializeField, Required, Tooltip("What the course's mechanisms are doing, on the network.")]
         private NetStations _stations;
 
+        [SerializeField, Required, Tooltip("How the things the crane carries behave.")]
+        private CargoConfig _cargoConfig;
+
+        [SerializeField, Tooltip("The scene's planks, in the order of the course's plank homes.")]
+        private NetCargo[] _cargo = new NetCargo[0];
+
         protected override void RegisterWorld(IContainerBuilder builder)
         {
+            builder.RegisterInstance(new NetCargoRig(_cargo));
+            builder.RegisterInstance(_cargoConfig);
+            builder.RegisterEntryPoint<NetCargoDrive>();
             builder.RegisterComponent(_course);
             builder.RegisterComponent(_stations);
             builder.RegisterInstance(_drive);

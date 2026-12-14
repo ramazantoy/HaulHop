@@ -46,6 +46,12 @@ namespace HaulHop.Course
         [SerializeField, Tooltip("Where the plank stack waits, along the station (m).")]
         private float _stackZ = 12f;
 
+        [SerializeField, Range(1, 4), Tooltip("How many planks wait in the stack.")]
+        private int _plankCount = 2;
+
+        [SerializeField, Tooltip("One plank: width, thickness, length (m).")]
+        private Vector3 _plankSize = new Vector3(2.3f, 0.36f, 11f);
+
         [SerializeField, Tooltip("Middle of the lever plate past the ravine.")]
         private float _leverX = -16f;
 
@@ -68,6 +74,8 @@ namespace HaulHop.Course
         public float PierLength => _pierLength;
         public float StackX => _stackX;
         public float StackZ => _stackZ;
+        public int PlankCount => _plankCount;
+        public Vector3 PlankSize => _plankSize;
         public float LeverX => _leverX;
         public float LeverZ => _leverZ;
         public float LeverRadius => _leverRadius;

@@ -23,5 +23,8 @@ namespace HaulHop.Course
 
         /// <summary>A checkpoint partway through a station, for the buggy.</summary>
         MidpointBuggy,
+
+        /// <summary>Where a plank is meant to be laid; <see cref="Plank"/> is where one waits.</summary>
+        PlankSeat,
     }
 }

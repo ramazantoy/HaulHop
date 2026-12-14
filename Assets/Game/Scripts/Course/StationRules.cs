@@ -13,7 +13,6 @@ namespace HaulHop.Course
         private const float MaxRampAngle = 25f;
         private const float PlankLength = 11f;
         private const float PlankReach = 2f;
-        private const float PlankHalfWidth = 1.15f;
 
         /// <summary>The ramp that stands in for the crane carries only the buggy, so it may be steeper than a road.</summary>
         private const float MaxBuggyRampGrade = 0.25f;
@@ -79,10 +78,10 @@ namespace HaulHop.Course
             {
                 c.Add(CourseIssueKind.LandingTooShort, $"{landing} m of road past the ravine, at least {limits.MinJumpLanding} m.");
             }
-            c.Bridged(s.GapWidth - 2f * s.PierLength);
+            c.Bridged(s.GapWidth - 2f * s.PierLength, s.PlankSize.z);
             if (s.PierWidth < c.Vehicles.Truck.width + GateTruckClearance) c.Add(CourseIssueKind.RoadTooNarrow, "The truck does not fit on the piers.");
             c.Within("pier", s.PierX, s.PierWidth * 0.5f);
-            c.Within("plank stack", s.StackX, PlankHalfWidth);
+            c.Within("plank stack", s.StackX, s.PlankSize.x * 0.5f);
             c.Within("launch lip", s.JumpX, s.LipWidth * 0.5f);
             if (s.JumpX + s.LipWidth * 0.5f > s.PierX - s.PierWidth * 0.5f) c.Add(CourseIssueKind.OpeningsOverlap, "The launch lip lies in the truck's lane.");
             c.Lip(s.LipAngle);
@@ -236,9 +235,9 @@ namespace HaulHop.Course
             }
 
             /// <summary>A gap the truck closes with a plank must be shorter than the plank by what it rests on.</summary>
-            internal void Bridged(float gap)
+            internal void Bridged(float gap, float plankLength = PlankLength)
             {
-                if (gap > PlankLength - PlankReach) Add(CourseIssueKind.GapTooWide, $"{gap} m is wider than a plank bridges ({PlankLength - PlankReach} m).");
+                if (gap > plankLength - PlankReach) Add(CourseIssueKind.GapTooWide, $"{gap} m is wider than a plank bridges ({plankLength - PlankReach} m).");
             }
 
             internal void Within(string name, float x, float halfExtent)

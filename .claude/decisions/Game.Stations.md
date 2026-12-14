@@ -41,3 +41,33 @@ Host ölçümü (Play + Step, 2026-12-13): kol → kapı 0 → 1,00, çıkınca 
 - Kapı gecikmesi: HUD'daki "plate seen to gate moving" satırı (client'ta), 0 / 60 / 120 ms RTT'de. Beklenen 60 ms RTT'de ≤ ~250 ms.
 - Client'ta kapı akıcı kalkıyor mu, kamyon geçerken içinden geçiyormuş gibi görünüyor mu.
 - Asansör ve kol (F2): hareketli kinematik zeminde WheelCollider davranışı ilk ölçüm.
+
+## M11 F1: ağda taşınabilir yük (kalas), 2026-12-14
+Kod `Scripts/Cargo/` (`HaulHop.Cargo`; vinç de kullanır), ağ `Mirror/NetCargo*.cs`, testler `Tests/Cargo/`, config `Stations/Cargo.asset`.
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Kimlik | Kalas `Gameplay.unity`'de Course dışında `Cargo` kökü altında sahne nesnesi, her biri kendi `NetworkIdentity`'si | `NetCrane` yükü kimlikle gönderir; Course çocukları Rebuild'de yeniden kurulur |
+| Yer | Course yalnız yeri söyler: her kalas için bir `MarkerKind.Plank` (yığın, alttan üste); i'inci kalas i'inci işaretçiye. Sayı tutmazsa `Log.Error`. Köprünün yeri `PlankSeat` | Rebuild kimliğe dokunmaz |
+| Kurulum | `ClaudeGameplaySceneSetup.Cargo` (`Run` de çağırır); kalas sayısı değişince koşulur. Kalas ölçüsü ya da sayısı `RavineSettings`'te; ölçü değişirse `Plank.prefab` silinip yeniden koşulur | |
+| Ağ | `PlankNet` variant: `NetworkTransformUnreliable`, araçlar ve mıknatısla aynı ayar; client'ta `CargoBody.BecomeProxy` | Asılı kalas mıknatısla aynı andan çizilsin |
+| Geri dönüş | Host'ta `CargoYard`: evinin `FallDepth` (8 m) altına inen kalas evine konur; `Placed` olayı vince bıraktırır | |
+| Kütle | 250 kg (mıknatıs 150 kg) | Ölçümde sorun yok |
+
+Host ölçümü (Play + kare kare, yalnız host, vinç kodla): yığın durağan (hız 0, eğim 0°); mıknatıs üstteki kalası aldı,
+2,7 m kaldırdı, tablayla karşı yana 8 m taşıdı (yük düşmedi); kamyonun en büyük yatması 1,5°; kalasın en büyük eğimi 32°;
+mıknatısın çerçevesinde kare adımı 4,1 mm (HUD'daki "load shake" aynı sayı; kalasın mıknatısa göre dünya uzayındaki adımı
+39,6 mm, dönmeden); bırakınca 12 cm'den düz oturdu; 20 m aşağı konunca vinç bıraktı, kalas evine döndü.
+**Ölçülmedi:** client'ta titreme (iki pencere), sürerken taşıma.
+
+### Mancınık denemesi (F4 için, 2026-12-14; yalnız Play'de kurulan geçici düzenek, VehicleLab)
+10 m tahta (200 kg, `HingeJoint`), buggy (900 kg) alçak uçta, 5 m uçurum; beşer farklı başlangıç.
+
+| Yol | Tepe | Sonuç |
+|---|---|---|
+| A: 1 t kasa 3 m'den tahtaya | 1,5–1,8 m | 0/5 yukarı; buggy tahtada kalıyor, eğim 48°'ye kadar |
+| A: 2 t kasa | 1,9–3,0 m | 0/5 yukarı; iniş eğimi 46–52° |
+| B: host buggy'ye balistik hız verir (15,3 m/s) | 6,1 m | 5/5 yukarıda, ilk temas z 18,2 (yayılma yok), dik (eğim ≤ 13°), durduğu yer z 22,7–23,4 |
+
+Öneri F4 için B. A yalnız bu kaba düzenekle denendi (ayarlanmadı). B'de istenen tepe 7,5 m, ölçülen 6,1 m: hız hesabı
+buggy'nin gerçek düşüşüne göre düzeltilmeli (F4'te ölçülür). Tahtanın dönüşü B'de denenmedi.

@@ -57,7 +57,7 @@ namespace HaulHop.Course
 
             b.Marker(MarkerKind.Gate, 0f, s.GateZ, 0f, new Vector3(s.GateWidth, s.GateHeight, s.GateThickness));
             b.Marker(MarkerKind.PlateBuggy, middle, s.PlateZ, s.PlateRadius, default, top);
-            b.Marker(MarkerKind.Plank, middle, plankMiddle, 0f, new Vector3(s.PlankWidth, PlankThickness, plankLength), top);
+            b.Marker(MarkerKind.PlankSeat, middle, plankMiddle, 0f, new Vector3(s.PlankWidth, PlankThickness, plankLength), top);
             b.Marker(MarkerKind.Elevator, 0f, s.CliffZ - s.ElevatorLength * 0.5f - 0.2f, 0f,
                 new Vector3(s.ElevatorWidth, top, s.ElevatorLength));
             b.Marker(MarkerKind.Lever, middle, s.LeverZ, s.LeverRadius);

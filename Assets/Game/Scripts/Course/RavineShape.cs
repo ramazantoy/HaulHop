@@ -16,9 +16,6 @@ namespace HaulHop.Course
         private const float TruckRadius = 3f;
         private const float BuggyRadius = 2f;
 
-        /// <summary>One plank: width, thickness, length.</summary>
-        private static readonly Vector3 PlankSize = new Vector3(2.3f, 0.36f, 11f);
-
         internal static void Build(RavineSettings s, StationBuilder b)
         {
             b.Floor(0f, s.GapZ);
@@ -35,15 +32,21 @@ namespace HaulHop.Course
             if (b.Solved)
             {
                 var middle = s.GapZ + s.GapWidth * 0.5f;
+                var plank = s.PlankSize;
                 for (var side = -1; side <= 1; side += 2)
                 {
-                    var x = s.PierX + side * PlankSize.x * 0.5f;
-                    b.Slope(middle - PlankSize.z * 0.5f, PlankTop, middle + PlankSize.z * 0.5f, PlankTop,
-                        x - PlankSize.x * 0.5f, x + PlankSize.x * 0.5f, PlankSize.y, CourseSurface.Wood);
+                    var x = s.PierX + side * plank.x * 0.5f;
+                    b.Slope(middle - plank.z * 0.5f, PlankTop, middle + plank.z * 0.5f, PlankTop,
+                        x - plank.x * 0.5f, x + plank.x * 0.5f, plank.y, CourseSurface.Wood);
                 }
             }
 
-            b.Marker(MarkerKind.Plank, s.StackX, s.StackZ, 0f, PlankSize);
+            // The planks wait in a stack, one marker each, bottom first.
+            var floor = b.ElevationAt(s.StackZ);
+            for (var i = 0; i < s.PlankCount; i++)
+            {
+                b.Marker(MarkerKind.Plank, s.StackX, s.StackZ, 0f, s.PlankSize, floor + i * s.PlankSize.y);
+            }
             b.Marker(MarkerKind.Lever, s.LeverX, s.LeverZ, s.LeverRadius);
 
             b.Checkpoints();
