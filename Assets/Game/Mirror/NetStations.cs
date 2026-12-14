@@ -39,6 +39,11 @@ namespace HaulHop.Network
             for (var i = 0; i < platforms.Count; i++) _platformSyncs[i].target = platforms[i];
         }
 
+        // Mirror keeps a scene object switched off until it is spawned, and until then it has no identity to ask.
+        public bool Hosting => netIdentity != null && isServer;
+
+        public bool Viewing => netIdentity != null && !isServer && isClient;
+
         /// <summary>On a client: what the host last sent; null before it has sent anything.</summary>
         public byte[] State => _state;
 

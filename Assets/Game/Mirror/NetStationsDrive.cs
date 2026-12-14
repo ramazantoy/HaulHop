@@ -22,14 +22,14 @@ namespace HaulHop.Network
 
         public void FixedTick()
         {
-            if (!_net.isServer) return;
+            if (!_net.Hosting) return;
             _drive.Step(_clock.Time, Time.fixedDeltaTime);
             _net.Publish(_drive.Data);
         }
 
         public void Tick()
         {
-            if (_net.isServer || !_net.isClient) return;
+            if (!_net.Viewing) return;
             _drive.View(_net.State, Time.deltaTime);
         }
     }
