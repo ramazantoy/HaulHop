@@ -23,7 +23,8 @@ namespace HaulHop.Network
                 return findingRoute ? ClientStage.FindingRoute : ClientStage.Connecting;
             if (!worldHere)
                 return ClientStage.World;
-            return phase == RoomPhase.Running ? ClientStage.Done : ClientStage.Starting;
+            // A game that has already finished is not waited for either.
+            return phase != RoomPhase.Waiting ? ClientStage.Done : ClientStage.Starting;
         }
 
         /// <summary>The loading screen's line for the stage (an entry of the UI string table).</summary>

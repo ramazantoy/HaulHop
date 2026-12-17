@@ -110,8 +110,10 @@ namespace HaulHop.Course
 
             switch (data.Kind)
             {
-                case MarkerKind.PlateTruck: AddPlate(go, data, palette.PlateTruck, palette); break;
-                case MarkerKind.PlateBuggy: AddPlate(go, data, palette.PlateBuggy, palette); break;
+                case MarkerKind.PlateTruck: AddPlate(go, data, palette.PlateTruck, palette, data.Link != CourseMarkerData.NoLink); break;
+                case MarkerKind.PlateBuggy: AddPlate(go, data, palette.PlateBuggy, palette, data.Link != CourseMarkerData.NoLink); break;
+                case MarkerKind.FinishTruck: AddPlate(go, data, palette.PlateTruck, palette, true); break;
+                case MarkerKind.FinishBuggy: AddPlate(go, data, palette.PlateBuggy, palette, true); break;
                 case MarkerKind.PlankSeat when data.Link != CourseMarkerData.NoLink: AddSeat(go, data.Size, palette); break;
                 case MarkerKind.Gate when data.Link != CourseMarkerData.NoLink: AddGate(go, data.Size, palette); break;
                 case MarkerKind.Elevator when data.Link != CourseMarkerData.NoLink: AddElevator(go, data.Size, palette); break;
@@ -126,12 +128,12 @@ namespace HaulHop.Course
             }
         }
 
-        /// <summary>A plate is a disk; one that works something also gets the part that shows whether it does.</summary>
-        private static void AddPlate(GameObject marker, CourseMarkerData data, Material material, CoursePalette palette)
+        /// <summary>A plate is a disk; one that works something (or ends the course) also gets the part that shows whether it does.</summary>
+        private static void AddPlate(GameObject marker, CourseMarkerData data, Material material, CoursePalette palette, bool works)
         {
             var disk = AddDisk(marker.transform, data.Radius, PlateThickness, material);
-            if (palette.PlateMesh != null && data.Link != CourseMarkerData.NoLink) DressPlate(disk, data.Radius, palette);
-            if (data.Link != CourseMarkerData.NoLink) marker.AddComponent<MechanismPlate>().Configure(disk.GetComponent<Renderer>());
+            if (palette.PlateMesh != null && works) DressPlate(disk, data.Radius, palette);
+            if (works) marker.AddComponent<MechanismPlate>().Configure(disk.GetComponent<Renderer>());
         }
 
         /// <summary>The plate's model in place of the plain disk: laid flat, as wide as the plate and as thick as a plate is.</summary>

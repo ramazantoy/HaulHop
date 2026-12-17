@@ -13,6 +13,7 @@ namespace HaulHop.Tests.Network
             Assert.That(ClientStageRule.Of(true, false, RoomPhase.Waiting), Is.EqualTo(ClientStage.World));
             Assert.That(ClientStageRule.Of(true, true, RoomPhase.Waiting), Is.EqualTo(ClientStage.Starting));
             Assert.That(ClientStageRule.Of(true, true, RoomPhase.Running), Is.EqualTo(ClientStage.Done));
+            Assert.That(ClientStageRule.Of(true, true, RoomPhase.Finished), Is.EqualTo(ClientStage.Done), "a game already over is not waited for");
         }
 
         [Test]

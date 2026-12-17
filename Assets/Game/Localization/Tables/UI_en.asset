@@ -358,6 +358,14 @@ MonoBehaviour:
     m_Localized: Finding a route
     m_Metadata:
       m_Items: []
+  - m_Id: 16761676776615936
+    m_Localized: Course complete!
+    m_Metadata:
+      m_Items: []
+  - m_Id: 16761677858746368
+    m_Localized: 'Time: {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

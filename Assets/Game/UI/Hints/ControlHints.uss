@@ -74,6 +74,13 @@
     display: none;
 }
 
+/* The run's time sits in the top right corner, out of the way of the notices in the middle. */
+.run-timer {
+    position: absolute;
+    right: 32px;
+    top: 24px;
+}
+
 .waiting__plate {
     flex-direction: row;
     padding: 14px 52px;

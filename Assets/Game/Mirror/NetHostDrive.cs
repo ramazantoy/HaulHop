@@ -22,13 +22,18 @@ namespace HaulHop.Network
         private readonly IGameClock _clock;
         private readonly LatencySimulation _latency;
         private readonly CommandInbox _inbox;
+        private readonly IFinishLine _finish;
+        private readonly RunClock _run = new RunClock();
         private Seating _seating;
         private bool _listening;
         private bool _clientReady;
+        private bool _finished;
 
         public NetHostDrive(NetRoom room, NetRig rig, NetLabNetworkManager manager, IVehicleInput input, ICraneInput craneInput,
-            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session, ICoopPause pause, IRespawn respawn)
+            IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session, ICoopPause pause, IRespawn respawn,
+            IFinishLine finish)
         {
+            _finish = finish;
             _respawn = respawn;
             _room = room;
             _pause = pause;
@@ -45,7 +50,10 @@ namespace HaulHop.Network
         public Seat Seat => _seating.Host;
 
         /// <summary>Both players are in the world: until then every vehicle stands still, the host's too.</summary>
-        public RoomPhase Phase => RoomPhaseRule.Of(_seating.Client != Seat.None, _clientReady);
+        public RoomPhase Phase => _finished ? RoomPhase.Finished : RoomPhaseRule.Of(_seating.Client != Seat.None, _clientReady);
+
+        /// <summary>The run's time so far (s); it stops when the course is finished.</summary>
+        public float Elapsed => _run.Elapsed;
 
         public void Start()
         {
@@ -76,6 +84,14 @@ namespace HaulHop.Network
             if (!_room.isServer) return;
             var now = _clock.Time;
             var running = Phase == RoomPhase.Running;
+            _run.Step(Phase, _clock.DeltaTime);
+            // Once finished it stays so, even if the other player leaves: the result is theirs to see.
+            if (running && _finish.Step(_rig.Of(Seat.Truck).Body.transform.position, _rig.Of(Seat.Buggy).Body.transform.position, _clock.DeltaTime))
+            {
+                _finished = true;
+                running = false;
+            }
+
             var local = _input.Read();
             var localCrane = _craneInput.Read();
             Drive(Seat.Truck, local, now, running);
@@ -86,7 +102,7 @@ namespace HaulHop.Network
                 : CraneControls.Idle;
             crane = SeatControlRule.Crane(running, truckPaused, crane);
             _rig.Crane.Crane.Operate(crane);
-            _room.Publish(_seating, _inbox.Sequence, _latency.latency, Phase, _pause.IsOpen, _inbox.Paused);
+            _room.Publish(_seating, _inbox.Sequence, _latency.latency, Phase, _pause.IsOpen, _inbox.Paused, _run.Elapsed, _finish.Plates);
         }
 
         private void Drive(Seat seat, in VehicleControls local, float now, bool running)

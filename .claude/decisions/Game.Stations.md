@@ -93,3 +93,14 @@ binmediği görülmeli.
 **Nitro (ölçüm, parkur değiştirilmedi):** giriş çizgisinden duran buggy nitrosuz düşüyor (18 m boşlukta 11,5 m, zıplayarak
 16,3 m), nitroyla geçiyor. Hız alarak (zıplayarak ≥13 m/s, zıplamadan ≥~20 m/s) nitrosuz da geçiliyor; azami hız 26 m/s,
 boşluk en çok 18 m olduğundan nitro genişlikle zorunlu yapılamaz.
+
+## M11 F3: bitiş ve süre, 2026-12-17
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Bitiş | Maden'in sondaki iki plakası `MarkerKind.FinishTruck/FinishBuggy` (link yok, mekanizma grafiğine girmez). `FinishRule` (saf): ikisi de basılıyken `StationsConfig.FinishHoldSeconds` (1 sn) dolunca biter, biri inerse sayaç sıfırlanır, bitiş kalıcı. Basılı mı: `PlateRule.Pressed` | Zıplayan buggy ya da sıyırıp geçen araç oyunu bitirmesin |
+| Faz | `RoomPhase.Finished` (host `NetHostDrive._finished`, client düşse de kalır). `running` yalnız `Running` olduğundan araçlar ve vinç kendiliğinden park eder. Bitmiş odaya katılan client perdede beklemez (`ClientStageRule`) | Yeni kural yok, mevcut park yolu |
+| Süre | `RunClock` (saf): yalnız `Running`'de sayar (iki oyuncu bağlanınca başlar, biri düşünce ve bitişte durur). `NetRoom` SyncVar `_elapsed` + `_finishPlates` (plaka ışıkları). `IFinishLine`: parkurda `CourseFinishLine`, NetLab'de `NoFinishLine` | Süre host'ta, client yalnız okur |
+| Arayüz | HUD: sağ üstte `runTimer` plakası (`RunTimerNotice`, `m:ss.f`, `RunTimeFormat`), Waiting'de gizli. Sonuç: `Pause.uxml` `finishPrompt` + `FinishPresenter` (LinkLost deseni, açık pause'u kapatır), tek düğme Ana menü (`CoopExit`). Bitişte Esc pause açmaz. Anahtarlar `finish.title`, `finish.time` (TR/EN) | |
+| Yapılmadı | Tekrar oyna, skor/rekor, bitiş sesi ve efekti | Kapsam dışı |
+
+Doğrulama (Editor, yalnız host, Play + Step, 2026-12-17): `Gameplay`, iki araç kodla bitiş plakalarına, host'ta client hazır bayrağı reflection'la: `Waiting` → `Running` (süre 0:00.5, HUD süresi görünür) → 1 sn sonra `Finished`, süre 0:01.0'da donuk, sonuç penceresi "Süre: 0:01.0"; `CoopExit.ToMenu` Menü'ye döndü (0 error). Testler: tam EditMode 1113/1113 (`FinishRuleTests` 4, `RunClockTests` 4, `ClientStageRuleTests`/marker testleri güncellendi). **Elle denenmedi:** iki pencerede client'ta pencerenin ve plaka ışıklarının görünmesi, gerçek sürüşle bitiş, Maden zincirinin kendisi (F5'te bağlanacak: şimdilik bitiş plakalarına ulaşmak için zincir bağlı değil).

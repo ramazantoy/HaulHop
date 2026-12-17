@@ -70,7 +70,7 @@ namespace HaulHop.Tests.Course
         {
             var layout = Layout();
             var onFloor = layout.Markers.Where(m =>
-                m.Kind == MarkerKind.PlateTruck || m.Kind == MarkerKind.PlateBuggy || m.Kind == MarkerKind.Lever ||
+                m.Kind == MarkerKind.PlateTruck || m.Kind == MarkerKind.PlateBuggy || m.Kind == MarkerKind.FinishTruck || m.Kind == MarkerKind.FinishBuggy || m.Kind == MarkerKind.Lever ||
                 m.Kind == MarkerKind.CheckpointTruck || m.Kind == MarkerKind.CheckpointBuggy);
             foreach (var marker in onFloor)
             {

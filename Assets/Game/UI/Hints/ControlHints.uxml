@@ -6,6 +6,11 @@
             <ui:Label name="pausedText" class="waiting__text" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="runTimer" class="run-timer waiting--hidden" picking-mode="Ignore">
+        <ui:VisualElement class="waiting__plate" picking-mode="Ignore">
+            <ui:Label name="runTimerText" class="waiting__text" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
     <ui:VisualElement name="linkNotice" class="waiting waiting--low waiting--hidden" picking-mode="Ignore">
         <ui:VisualElement class="waiting__plate" picking-mode="Ignore">
             <ui:Label name="linkText" class="waiting__text" picking-mode="Ignore" />

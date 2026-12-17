@@ -8,7 +8,7 @@ namespace HaulHop.Pause
 {
     /// <summary>
     /// Registers the pause menu of a co-op scene: its own UI stack and document (Pause.uxml), the settings screen inside it, and
-    /// the button hints. The scope must have registered <c>ICoopPause</c>, <c>ILinkSource</c>, <c>CoopExit</c> and the <c>PromptIcons</c>.
+    /// the button hints. The scope must have registered <c>ICoopPause</c>, <c>ILinkSource</c>, <c>IRoomPhaseSource</c>, <c>IRunTimeSource</c>, <c>CoopExit</c> and the <c>PromptIcons</c>.
     /// </summary>
     public static class PauseInstaller
     {
@@ -26,6 +26,7 @@ namespace HaulHop.Pause
             builder.RegisterEntryPoint<SettingsPresenter>().AsSelf().WithParameter(document);
             builder.RegisterEntryPoint<PausePresenter>().WithParameter(document);
             builder.RegisterEntryPoint<LinkLostPresenter>().WithParameter(document);
+            builder.RegisterEntryPoint<FinishPresenter>().WithParameter(document);
         }
     }
 }

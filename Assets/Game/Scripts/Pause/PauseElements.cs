@@ -15,5 +15,8 @@ namespace HaulHop.Pause
         public const string LINK_LOST_TEXT = "linkLostText";
         public const string LINK_FAILED_TEXT = "linkFailedText";
         public const string LINK_MENU = "linkLostMenuButton";
+        public const string FINISH_PROMPT = "finishPrompt";
+        public const string FINISH_TIME = "finishTimeText";
+        public const string FINISH_MENU = "finishMenuButton";
     }
 }

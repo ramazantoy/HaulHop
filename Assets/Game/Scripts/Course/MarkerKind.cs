@@ -26,5 +26,11 @@ namespace HaulHop.Course
 
         /// <summary>Where a plank is meant to be laid; <see cref="Plank"/> is where one waits.</summary>
         PlankSeat,
+
+        /// <summary>The truck's plate at the end of the course; with the buggy's, standing on both ends it.</summary>
+        FinishTruck,
+
+        /// <summary>The buggy's plate at the end of the course.</summary>
+        FinishBuggy,
     }
 }

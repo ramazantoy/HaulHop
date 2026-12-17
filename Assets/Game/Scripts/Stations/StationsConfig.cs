@@ -16,6 +16,9 @@ namespace HaulHop.Stations
         [SerializeField, Min(0f), Tooltip("How long a plate keeps working after the weight has left it (s).")]
         private float _holdSeconds = 0.5f;
 
+        [SerializeField, Min(0f), Tooltip("How long both vehicles must stand on their finish plates for the course to end (s).")]
+        private float _finishHoldSeconds = 1f;
+
         [Header("Gates")]
         [SerializeField, Min(0.1f), Tooltip("Time a gate takes to go from shut to open or back (s).")]
         private float _gateTravelSeconds = 2.5f;
@@ -43,6 +46,7 @@ namespace HaulHop.Stations
         public float PlateMinHeight => _plateMinHeight;
         public float PlateMaxHeight => _plateMaxHeight;
         public float HoldSeconds => _holdSeconds;
+        public float FinishHoldSeconds => _finishHoldSeconds;
         public float GateTravelSeconds => _gateTravelSeconds;
         public float GateLift => _gateLift;
         public float GateClearance => _gateClearance;

@@ -66,9 +66,9 @@ namespace HaulHop.Tests.Course
         {
             var layout = CourseLayout.Compute(Spec());
             var floor = layout.Stations[Station].Entry.y;
-            var finish = layout.Markers.Where(m => m.Station == Station && (m.Kind == MarkerKind.PlateTruck || m.Kind == MarkerKind.PlateBuggy))
+            var finish = layout.Markers.Where(m => m.Station == Station && (m.Kind == MarkerKind.FinishTruck || m.Kind == MarkerKind.FinishBuggy))
                 .Where(m => UnityEngine.Vector3.Distance(m.Position, CourseTestHelper.World(layout, Station, 0f, 5f, 92f)) < 17f).ToArray();
-            Assert.That(finish.Select(m => m.Kind), Is.EquivalentTo(new[] { MarkerKind.PlateTruck, MarkerKind.PlateBuggy }));
+            Assert.That(finish.Select(m => m.Kind), Is.EquivalentTo(new[] { MarkerKind.FinishTruck, MarkerKind.FinishBuggy }));
             Assert.That(finish.All(m => UnityEngine.Mathf.Abs(m.Position.y - floor - 5f) < 0.01f), Is.True);
             Assert.That(Inside(layout, PieceKind.Wall, 0f, 12f, 99f), Is.True);
         }

@@ -45,6 +45,7 @@ namespace HaulHop.Network
             builder.Register<CourseRespawn>(Lifetime.Singleton).As<IRespawn>().AsSelf();
             builder.Register<IHudLines, CourseHudLines>(Lifetime.Singleton);
             builder.Register<StationsDrive>(Lifetime.Singleton);
+            builder.Register<CourseFinishLine>(Lifetime.Singleton).As<IFinishLine>();
             builder.RegisterEntryPoint<NetStationsDrive>();
         }
     }

@@ -30,6 +30,15 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="finishPrompt" class="screen quit-prompt pause-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="quit-prompt__box">
+                <ui:Label class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="finish.title" /></Bindings></ui:Label>
+                <ui:Label name="finishTimeText" class="quit-prompt__text" />
+                <ui:VisualElement class="quit-prompt__buttons">
+                    <ui:Button name="finishMenuButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.menu" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="promptBar" class="prompt-bar" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>

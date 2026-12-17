@@ -5,6 +5,9 @@ namespace HaulHop.Network
     {
         Waiting = 0,
         Running = 1,
+
+        /// <summary>Both vehicles reached the finish. The vehicles stand still and the time is final.</summary>
+        Finished = 2,
     }
 
     /// <summary>When the room runs.</summary>

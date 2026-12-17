@@ -14,7 +14,7 @@ namespace HaulHop.Network
     /// Drives the network trial as host or client: Backspace puts the player's vehicle back,
     /// Esc leaves the session for the menu, and the camera follows whichever vehicle the player sits in.
     /// </summary>
-    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IPartnerPauseSource, ILinkSource
+    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IRunTimeSource, HaulHop.UI.IPartnerPauseSource, ILinkSource
     {
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
         private const string PAUSE = "Gameplay/Pause";
@@ -59,6 +59,9 @@ namespace HaulHop.Network
 
         /// <summary>The host decides; the client reads what it published. Waiting until connected.</summary>
         public RoomPhase Phase => _session.Hosting ? _host.Phase : _client.Connected ? _room.Phase : RoomPhase.Waiting;
+
+        /// <summary>The run's time so far (s): the host's own clock, or what the host published.</summary>
+        public float Elapsed => _session.Hosting ? _host.Elapsed : _client.Connected ? _room.Elapsed : 0f;
 
         /// <summary>The other player has their pause open.</summary>
         public bool PartnerPaused => _session.Hosting ? _room.ClientPaused : _client.Connected && _room.HostPaused;
@@ -121,6 +124,10 @@ namespace HaulHop.Network
         {
             // The connection is over: the dialog owns the screen, a pause menu would sit under it.
             if (_watch.State == LinkState.Lost || _watch.State == LinkState.Failed)
+                return;
+
+            // The finish dialog owns the screen: its one way out is the menu.
+            if (Phase == RoomPhase.Finished)
                 return;
 
             // Still behind the loading curtain: Esc backs out of joining instead of opening a menu nobody can see.

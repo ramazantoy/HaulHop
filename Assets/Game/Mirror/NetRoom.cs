@@ -16,6 +16,8 @@ namespace HaulHop.Network
         [SyncVar] private RoomPhase _phase;
         [SyncVar] private bool _hostPaused;
         [SyncVar] private bool _clientPaused;
+        [SyncVar] private float _elapsed;
+        [SyncVar] private byte _finishPlates;
 
         /// <summary>On the host: a command arrived from the other player.</summary>
         public event Action<SeatCommand> CommandReceived;
@@ -35,6 +37,12 @@ namespace HaulHop.Network
         /// <summary>The client player has the pause open.</summary>
         public bool ClientPaused => _clientPaused;
 
+        /// <summary>The run's time so far (s); final once the phase is <see cref="RoomPhase.Finished"/>.</summary>
+        public float Elapsed => _elapsed;
+
+        /// <summary>The finish plates that have a vehicle on them (<see cref="IFinishLine.Plates"/>).</summary>
+        public byte FinishPlates => _finishPlates;
+
         public Seating Seating => new Seating(_hostSeat, _clientSeat);
 
         /// <summary>The newest command of the client's that the host has taken in.</summary>
@@ -44,8 +52,11 @@ namespace HaulHop.Network
         public float Latency => _latency;
 
         /// <summary>On the host: what the client should know.</summary>
-        public void Publish(in Seating seating, ushort appliedSequence, float latency, RoomPhase phase, bool hostPaused, bool clientPaused)
+        public void Publish(in Seating seating, ushort appliedSequence, float latency, RoomPhase phase, bool hostPaused, bool clientPaused,
+            float elapsed, byte finishPlates)
         {
+            _elapsed = elapsed;
+            _finishPlates = finishPlates;
             _hostPaused = hostPaused;
             _clientPaused = clientPaused;
             _phase = phase;

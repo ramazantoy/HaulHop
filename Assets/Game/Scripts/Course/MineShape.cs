@@ -61,8 +61,8 @@ namespace HaulHop.Course
             b.Marker(MarkerKind.Elevator, 0f, s.CliffZ - s.ElevatorLength * 0.5f - 0.2f, 0f,
                 new Vector3(s.ElevatorWidth, top, s.ElevatorLength));
             b.Marker(MarkerKind.Lever, middle, s.LeverZ, s.LeverRadius);
-            b.Marker(MarkerKind.PlateTruck, s.TruckPlateX, s.FinishZ, s.TruckPlateRadius);
-            b.Marker(MarkerKind.PlateBuggy, s.BuggyPlateX, s.FinishZ, s.BuggyPlateRadius);
+            b.Marker(MarkerKind.FinishTruck, s.TruckPlateX, s.FinishZ, s.TruckPlateRadius);
+            b.Marker(MarkerKind.FinishBuggy, s.BuggyPlateX, s.FinishZ, s.BuggyPlateRadius);
             b.EndWall(s.Length, s.EndWallHeight);
 
             b.Checkpoints();

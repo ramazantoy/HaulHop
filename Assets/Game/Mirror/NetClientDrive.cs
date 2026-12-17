@@ -20,8 +20,12 @@ namespace HaulHop.Network
         private byte _jumps;
         private byte _magnets;
 
-        public NetClientDrive(NetRoom room, NetRig rig, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency, ICoopPause pause)
+        private readonly IFinishLine _finish;
+
+        public NetClientDrive(NetRoom room, NetRig rig, IVehicleInput input, ICraneInput craneInput, IGameClock clock, LatencySimulation latency, ICoopPause pause,
+            IFinishLine finish)
         {
+            _finish = finish;
             _pause = pause;
             _room = room;
             _rig = rig;
@@ -52,6 +56,7 @@ namespace HaulHop.Network
                 _room.ReportReady();
             }
 
+            _finish.Show(_room.FinishPlates);
             var now = _clock.Time;
             // The host sets the simulated delay; both directions get the same.
             _latency.latency = _room.Latency;
