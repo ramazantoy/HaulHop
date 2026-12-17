@@ -67,5 +67,26 @@ namespace HaulHop.Tests.Network
             watch.Update(true, true, 5f);
             Assert.That(watch.Update(false, false, 5f), Is.EqualTo(LinkState.Lost));
         }
+
+        [Test]
+        public void AbandoningALinkThatNeverGotItsWorldIsFinalAndFailed()
+        {
+            var watch = new LinkWatch(Stall);
+            watch.Update(true, true, 0f);
+            watch.Abandon();
+            Assert.That(watch.State, Is.EqualTo(LinkState.Failed));
+            Assert.That(watch.Update(true, true, 0f), Is.EqualTo(LinkState.Failed));
+            Assert.That(watch.Update(false, false, 0f), Is.EqualTo(LinkState.Failed), "stopping the network afterwards does not turn it into Lost");
+        }
+
+        [Test]
+        public void AbandoningDoesNotHideALostLink()
+        {
+            var watch = new LinkWatch(Stall);
+            watch.Update(true, true, 0f);
+            watch.Update(false, false, 0f);
+            watch.Abandon();
+            Assert.That(watch.State, Is.EqualTo(LinkState.Lost));
+        }
     }
 }

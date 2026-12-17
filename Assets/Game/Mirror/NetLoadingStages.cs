@@ -2,6 +2,7 @@ using System;
 using HaulHop.Loading;
 using HaulHop.Platform;
 using Mirror;
+using UnityEngine;
 using VContainer.Unity;
 
 namespace HaulHop.Network
@@ -17,11 +18,13 @@ namespace HaulHop.Network
         private readonly NetLabDrive _drive;
         private readonly NetClientDrive _client;
         private readonly ITransportRoute _route;
+        private readonly ClientStageWatch _watch;
         private IDisposable _hold;
         private ClientStage _shown = (ClientStage)(-1);
 
-        public NetLoadingStages(ILoadingCurtain curtain, NetSession session, NetLabDrive drive, NetClientDrive client, ITransportRoute route)
+        public NetLoadingStages(ILoadingCurtain curtain, NetSession session, NetLabDrive drive, NetClientDrive client, ITransportRoute route, NetLabConfig config)
         {
+            _watch = new ClientStageWatch(config.WorldTimeout);
             _route = route;
             _curtain = curtain;
             _drive = drive;
@@ -44,6 +47,14 @@ namespace HaulHop.Network
             var stage = ClientStageRule.Of(NetworkClient.isConnected, _client.Connected, _drive.Phase, _route.FindingRoute);
             if (stage == ClientStage.Done)
             {
+                Release();
+                return;
+            }
+
+            // Linked, but the world or the start never comes: the dialog (could not connect) takes over from the curtain.
+            if (_watch.Update(stage, Time.unscaledDeltaTime))
+            {
+                _drive.GiveUp();
                 Release();
                 return;
             }

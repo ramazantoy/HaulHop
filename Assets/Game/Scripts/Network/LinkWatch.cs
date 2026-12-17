@@ -44,5 +44,12 @@ namespace HaulHop.Network
                 State = connected && silence >= _stallSeconds ? LinkState.Stalled : LinkState.Ok;
             return State;
         }
+
+        /// <summary>Gives up on a link that is up but never became usable (the world never arrived); final like the other ends.</summary>
+        public void Abandon()
+        {
+            if (State != LinkState.Lost)
+                State = LinkState.Failed;
+        }
     }
 }

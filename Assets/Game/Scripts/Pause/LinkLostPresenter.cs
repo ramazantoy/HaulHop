@@ -1,4 +1,5 @@
 using System;
+using AF.Core;
 using HaulHop.Menu;
 using HaulHop.Network;
 using HaulHop.UI;
@@ -63,6 +64,7 @@ namespace HaulHop.Pause
             if (_stack.Count > 0)
                 return;
             _shown = true;
+            Log.Info($"Net: the link is {state}; showing the dialog");
             _lostText.EnableInClassList(TEXT_HIDDEN, state == LinkState.Failed);
             _failedText.EnableInClassList(TEXT_HIDDEN, state == LinkState.Lost);
             _dim.RemoveFromClassList(DIM_HIDDEN);

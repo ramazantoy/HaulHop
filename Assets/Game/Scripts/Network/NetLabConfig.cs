@@ -27,6 +27,10 @@ namespace HaulHop.Network
         [SerializeField, Min(2f), Tooltip("How long a first connection may take before it counts as failed (s). Applied to the Steam transport.")]
         private float _connectTimeout = 25f;
 
+        [SerializeField, Min(5f), Tooltip("How long a joining player may wait, linked, for the host's world and the start before it counts as failed (s).")]
+        private float _worldTimeout = 30f;
+
+        public float WorldTimeout => _worldTimeout;
         public float StallSeconds => _stallSeconds;
         public float ConnectionTimeout => _connectionTimeout;
         public float ConnectTimeout => _connectTimeout;

@@ -50,7 +50,15 @@ namespace HaulHop.Network
         {
             base.OnServerDisconnect(conn);
             if (conn == NetworkServer.localConnection) return;
-            if (conn == RemoteConnection) RemoteConnection = null;
+            // A stale connection dropping late must not take the seat of the player who has joined since.
+            if (conn != RemoteConnection)
+            {
+                Log.Info($"Net: server disconnect {conn.connectionId} ignored, it is not the current player");
+                return;
+            }
+
+            RemoteConnection = null;
+            Log.Info($"Net: server disconnect {conn.connectionId}, the player left");
             ClientLeft?.Invoke();
         }
     }

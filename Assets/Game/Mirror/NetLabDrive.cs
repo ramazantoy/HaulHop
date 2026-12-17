@@ -1,4 +1,5 @@
 using System;
+using AF.Core;
 using AF.Input;
 using HaulHop.Vehicles;
 using MessagePipe;
@@ -106,6 +107,14 @@ namespace HaulHop.Network
 
             var connection = NetworkClient.connection;
             _watch.Update(NetworkClient.active, NetworkClient.isConnected, connection != null ? Time.time - connection.lastMessageTime : 0f);
+        }
+
+        /// <summary>Gives up on a join that is linked but never got its world: the network stops and the dialog says it could not connect.</summary>
+        public void GiveUp()
+        {
+            Log.Warning("Net: the host's world did not arrive in time; giving up the join.");
+            _watch.Abandon();
+            _session.Stop();
         }
 
         private void OnPause()
