@@ -366,6 +366,14 @@ MonoBehaviour:
     m_Localized: 'Time: {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 17837615132454912
+    m_Localized: Start over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 17837616399134720
+    m_Localized: 'Saved progress: station {0}'
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

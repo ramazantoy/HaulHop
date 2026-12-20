@@ -8,6 +8,12 @@ namespace HaulHop.Network
         /// <summary>A vehicle below this height has fallen off the test ground (m).</summary>
         private const float FallHeight = -20f;
 
+        public int StationsCleared => 0;
+
+        public void Resume(int station)
+        {
+        }
+
         public void Watch(Seat seat, Vector3 position)
         {
         }

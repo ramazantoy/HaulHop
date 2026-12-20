@@ -18,6 +18,8 @@ namespace HaulHop.Network
         /// <summary>The stations both vehicles have left behind.</summary>
         public int StationsCleared => _progress.StationsCleared;
 
+        public void Resume(int station) => _progress.Restore(station);
+
         public void Watch(Seat seat, Vector3 position) => _progress.Track(Kind(seat), position);
 
         public bool Fallen(Seat seat, Vector3 position) => _progress.Fallen(position);

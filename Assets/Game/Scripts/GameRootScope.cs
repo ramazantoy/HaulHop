@@ -82,6 +82,8 @@ namespace HaulHop
             builder.UseAudio(_audioMixer, messagePipe, AudioChannels.CreateOptions());
             // After UseSave: its boot step applies the saved language and waits for its tables.
             builder.UseLocalization(messagePipe);
+            // After UseSave: the host's course progress is a global savable (the game keeps no slots).
+            builder.Register<CoopCampaign>(Lifetime.Singleton).AsImplementedInterfaces();
             // After UseSave, UseAudio and UseInput: display settings, and saving the channel volumes.
             builder.UseSettings(messagePipe);
         }

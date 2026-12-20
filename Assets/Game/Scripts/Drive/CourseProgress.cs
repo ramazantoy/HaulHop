@@ -51,6 +51,17 @@ namespace HaulHop.Drive
             else _buggy = reached;
         }
 
+        /// <summary>
+        /// Puts both vehicles at the entry of <paramref name="station"/>, for a run resumed from a save. Only moves forward, like
+        /// <see cref="Track"/>; a station outside the course is clamped to it.
+        /// </summary>
+        public void Restore(int station)
+        {
+            station = Mathf.Clamp(station, 0, _stations - 1);
+            _truck = Mathf.Max(_truck, _checkpoints.Entry(MarkerKind.CheckpointTruck, station));
+            _buggy = Mathf.Max(_buggy, _checkpoints.Entry(MarkerKind.CheckpointBuggy, station));
+        }
+
         /// <summary>True once the vehicle is far below the road: it goes back to <see cref="Spawn"/>.</summary>
         public bool Fallen(Vector3 position) => _checkpoints.Fallen(position);
 

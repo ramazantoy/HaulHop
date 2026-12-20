@@ -55,6 +55,7 @@ namespace HaulHop.Menu
         public const string LOBBY_PRIMARY_BUTTON = "lobbyPrimaryButton";
         public const string LOBBY_INVITE_BUTTON = "lobbyInviteButton";
         public const string LOBBY_LEAVE_BUTTON = "lobbyLeaveButton";
+        public const string LOBBY_FRESH_BUTTON = "lobbyFreshButton";
 
         public const string FRIENDS_PROMPT = "friendsPrompt";
         public const string FRIENDS_LIST = "friendsList";

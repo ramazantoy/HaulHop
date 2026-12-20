@@ -24,6 +24,7 @@ namespace HaulHop.Menu
         private const string ICON_NONE = "lobby-card__vehicle-icon--none";
         private const string PICKS_HIDDEN = "lobby-card__picks--hidden";
         private const string PICK_CHOSEN = "lobby-pick--chosen";
+        private const string FRESH_HIDDEN = "lobby-fresh--hidden";
 
         private static readonly UiPrompt[] _prompts =
         {
@@ -38,6 +39,7 @@ namespace HaulHop.Menu
         private readonly UiStack _stack;
         private readonly FriendsPanel _friends;
         private readonly ISubscriber<LobbyChanged> _lobbyChanged;
+        private readonly ICoopCampaign _campaign;
 
         private ScreenView _screen;
         private Card _host;
@@ -46,12 +48,14 @@ namespace HaulHop.Menu
         private Button _primary;
         private Button _invite;
         private Button _leave;
+        private Button _fresh;
         private IDisposable _subscription;
         private bool _starting;
 
         public LobbyPanel(UIDocument document, ILobby lobby, CoopSession coop, ISceneLoader scenes, UiStack stack, FriendsPanel friends,
-            ISubscriber<LobbyChanged> lobbyChanged)
+            ISubscriber<LobbyChanged> lobbyChanged, ICoopCampaign campaign)
         {
+            _campaign = campaign;
             _document = document;
             _lobby = lobby;
             _coop = coop;
@@ -104,6 +108,8 @@ namespace HaulHop.Menu
             _primary = root.Require<Button>(MenuElements.LOBBY_PRIMARY_BUTTON);
             _invite = root.Require<Button>(MenuElements.LOBBY_INVITE_BUTTON);
             _leave = root.Require<Button>(MenuElements.LOBBY_LEAVE_BUTTON);
+            _fresh = root.Require<Button>(MenuElements.LOBBY_FRESH_BUTTON);
+            _fresh.clicked += OnFresh;
             _primary.clicked += OnPrimary;
             _invite.clicked += OnInvite;
             _leave.clicked += OnLeave;
@@ -141,6 +147,7 @@ namespace HaulHop.Menu
             _primary.clicked -= OnPrimary;
             _invite.clicked -= OnInvite;
             _leave.clicked -= OnLeave;
+            _fresh.clicked -= OnFresh;
         }
 
         private void OnLobbyChanged()
@@ -175,7 +182,12 @@ namespace HaulHop.Menu
             _guest.Show(members.Count > 1 ? members[1] : null, !owner, members, owner);
             var inLobby = _lobby.State == LobbyState.InLobby;
             var vehicle = LocalVehicle;
-            _status.text = StatusText(inLobby, owner, vehicle);
+            var status = StatusText(inLobby, owner, vehicle);
+            var hasProgress = _campaign.HasProgress;
+            _status.text = CampaignChoice.ShowProgress(owner, hasProgress, inLobby)
+                ? CampaignChoice.WithProgress(status, UiText.Get(UiText.LOBBY_PROGRESS), _campaign.Station)
+                : status;
+            _fresh.EnableInClassList(FRESH_HIDDEN, !CampaignChoice.ShowFresh(owner, hasProgress));
             _invite.SetEnabled(inLobby && _lobby.StoreAvailable && _lobby.IsOwner);
             if (owner)
             {
@@ -244,6 +256,19 @@ namespace HaulHop.Menu
                 vehicle = LobbyVehicle.None;
             if (VehiclePickRules.CanPick(_lobby.Members, LocalIsOwner, vehicle))
                 _lobby.SetVehicle(vehicle);
+        }
+
+        /// <summary>Drops the saved run: the next start begins at the start square.</summary>
+        private void OnFresh()
+        {
+            if (_starting)
+                return;
+            _campaign.Reset();
+            _campaign.Save();
+            Refresh();
+            // The button hid itself while it held the focus.
+            if (_screen.IsOpen)
+                DefaultFocus.Focus();
         }
 
         private void OnInvite() => _stack.Push(_friends);

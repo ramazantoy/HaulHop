@@ -23,16 +23,19 @@ namespace HaulHop.Network
         private readonly LatencySimulation _latency;
         private readonly CommandInbox _inbox;
         private readonly IFinishLine _finish;
+        private readonly ICoopCampaign _campaign;
         private readonly RunClock _run = new RunClock();
         private Seating _seating;
+        private bool _resumed;
         private bool _listening;
         private bool _clientReady;
         private bool _finished;
 
         public NetHostDrive(NetRoom room, NetRig rig, NetLabNetworkManager manager, IVehicleInput input, ICraneInput craneInput,
             IGameClock clock, LatencySimulation latency, NetLabConfig config, NetSession session, ICoopPause pause, IRespawn respawn,
-            IFinishLine finish)
+            IFinishLine finish, ICoopCampaign campaign)
         {
+            _campaign = campaign;
             _finish = finish;
             _respawn = respawn;
             _room = room;
@@ -82,6 +85,11 @@ namespace HaulHop.Network
         public void Tick()
         {
             if (!_room.isServer) return;
+            if (!_resumed)
+            {
+                _resumed = true;
+                ResumeCampaign();
+            }
             var now = _clock.Time;
             var running = Phase == RoomPhase.Running;
             _run.Step(Phase, _clock.DeltaTime);
@@ -90,12 +98,16 @@ namespace HaulHop.Network
             {
                 _finished = true;
                 running = false;
+                // The course is done: the next run starts from the beginning.
+                _campaign.Reset();
+                _campaign.Save();
             }
 
             var local = _input.Read();
             var localCrane = _craneInput.Read();
             Drive(Seat.Truck, local, now, running);
             Drive(Seat.Buggy, local, now, running);
+            if (!_finished && _campaign.Advance(_respawn.StationsCleared, _run.Elapsed)) _campaign.Save();
             var truckPaused = _seating.Host == Seat.Truck ? _pause.IsOpen : _seating.Client == Seat.Truck && _inbox.Paused;
             var crane = _seating.Host == Seat.Truck ? localCrane
                 : _seating.Client == Seat.Truck ? _inbox.TakeCrane(now)
@@ -117,6 +129,16 @@ namespace HaulHop.Network
             var position = vehicle.Body.transform.position;
             _respawn.Watch(seat, position);
             if (_respawn.Fallen(seat, position)) PutBack(seat);
+        }
+
+        /// <summary>A saved run: both vehicles go to the entry of the saved station and the clock takes up its time. They wait there until both players are in.</summary>
+        private void ResumeCampaign()
+        {
+            if (!_campaign.HasProgress) return;
+            _respawn.Resume(_campaign.Station);
+            _run.Resume(_campaign.Elapsed);
+            PutBack(Seat.Truck);
+            PutBack(Seat.Buggy);
         }
 
         private void PutBack(Seat seat)

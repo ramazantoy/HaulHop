@@ -16,7 +16,9 @@
         "GUID:dc04f38471c3a459fb4d31124ee9127d",
         "GUID:a50e5727ea8ef7f409125957ef481211",
         "GUID:43fee209c84a282438ab1e43940bf9d2",
-        "GUID:08b38f39e2d9e594389b7a4cf4c2c338"
+        "GUID:08b38f39e2d9e594389b7a4cf4c2c338",
+        "GUID:36d8d270e681dff4f9581a034259a3ae",
+        "GUID:b0214a6008ed146ff8f122a6a9c2f6cc"
     ],
     "includePlatforms": [
         "Editor"
@@ -25,7 +27,8 @@
     "allowUnsafeCode": false,
     "overrideReferences": true,
     "precompiledReferences": [
-        "nunit.framework.dll"
+        "nunit.framework.dll",
+        "Newtonsoft.Json.dll"
     ],
     "autoReferenced": false,
     "defineConstraints": [

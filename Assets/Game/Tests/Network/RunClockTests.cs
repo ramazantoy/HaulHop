@@ -18,6 +18,28 @@ namespace HaulHop.Tests.Network
         }
 
         [Test]
+        public void ItResumesASavedTimeOnlyBeforeItHasCounted()
+        {
+            var clock = new RunClock();
+            clock.Resume(100f);
+            Assert.That(clock.Elapsed, Is.EqualTo(100f));
+            clock.Resume(5f);
+            Assert.That(clock.Elapsed, Is.EqualTo(100f), "a clock that already holds a time keeps it");
+            clock.Step(RoomPhase.Running, 2f);
+            Assert.That(clock.Elapsed, Is.EqualTo(102f).Within(0.0001f), "it counts on from the saved time");
+        }
+
+        [Test]
+        public void ItIgnoresASavedTimeThatMakesNoSense()
+        {
+            var clock = new RunClock();
+            clock.Resume(-3f);
+            clock.Resume(float.NaN);
+            clock.Resume(float.PositiveInfinity);
+            Assert.That(clock.Elapsed, Is.Zero);
+        }
+
+        [Test]
         public void TheTimeShowsMinutesSecondsAndTenths()
         {
             Assert.That(RunTimeFormat.Of(0f), Is.EqualTo("0:00.0"));

@@ -61,6 +61,7 @@
                 <ui:Label name="lobbyStatus" class="lobby-status" />
                 <ui:VisualElement class="panel__footer">
                     <ui:Button name="lobbyPrimaryButton" class="unity-button brush-a" />
+                    <ui:Button name="lobbyFreshButton" class="unity-button brush-b lobby-fresh lobby-fresh--hidden"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.fresh" /></Bindings></ui:Button>
                     <ui:Button name="lobbyInviteButton" class="unity-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.invite" /></Bindings></ui:Button>
                     <ui:Button name="lobbyLeaveButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="lobby.leave" /></Bindings></ui:Button>
                 </ui:VisualElement>

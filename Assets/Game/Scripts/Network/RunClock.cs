@@ -7,6 +7,13 @@ namespace HaulHop.Network
     {
         public float Elapsed { get; private set; }
 
+        /// <summary>Takes up a saved time. Only a clock that has not counted yet accepts it; a negative or non-finite time is ignored.</summary>
+        public void Resume(float elapsed)
+        {
+            if (Elapsed > 0f || float.IsNaN(elapsed) || float.IsInfinity(elapsed) || elapsed < 0f) return;
+            Elapsed = elapsed;
+        }
+
         public void Step(RoomPhase phase, float deltaSeconds)
         {
             if (phase == RoomPhase.Running) Elapsed += deltaSeconds;

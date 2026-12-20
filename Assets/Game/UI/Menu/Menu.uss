@@ -497,6 +497,10 @@
     display: none;
 }
 
+.lobby-fresh--hidden {
+    display: none;
+}
+
 .unity-button.lobby-pick {
     min-width: 168px;
     min-height: 64px;
