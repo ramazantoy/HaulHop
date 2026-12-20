@@ -6,8 +6,8 @@ namespace HaulHop.Vehicles
     /// <summary>
     /// The vehicle's wheels: a WheelCollider per wheel spot, made when the vehicle wakes, fed from the drivetrain, with an
     /// anti-roll bar per axle. Chosen over our own raycast wheels in the vehicle lab: its slip curves feel natural.
-    /// A WheelCollider only casts a ray down, so it would pass through a wall or a step's face; a bumper sphere at the top of
-    /// each suspension stops it and rolls it up steps lower than the wheel centre.
+    /// A WheelCollider only casts a ray down, so it would pass through a wall or a step's face; the bumper spheres the vehicle
+    /// prefab carries at the top of each suspension stop it and roll it up steps lower than the wheel centre.
     /// </summary>
     public sealed class WheelColliderWheels
     {
@@ -24,7 +24,7 @@ namespace HaulHop.Vehicles
         private readonly int _drivenCount;
         private readonly float[] _traction;
 
-        public WheelColliderWheels(Rigidbody body, VehicleConfig config, Transform[] visuals, PhysicsMaterial shell)
+        public WheelColliderWheels(Rigidbody body, VehicleConfig config, Transform[] visuals)
         {
             _body = body;
             _config = config;
@@ -38,7 +38,6 @@ namespace HaulHop.Vehicles
                 var spot = config.Wheels[i];
                 if (spot.Driven) _drivenCount++;
                 _traction[i] = 1f;
-                AddBumper(body.transform, spot.Position, config.WheelRadius * config.BumperShare, shell, i);
                 var host = new GameObject("WheelCollider " + i);
                 host.transform.SetParent(body.transform, false);
                 // The collider's centre is the top of the suspension: it hangs the wheel the travel below.
@@ -124,21 +123,6 @@ namespace HaulHop.Vehicles
                 _wheels[i].GetWorldPose(out var position, out var rotation);
                 _visuals[i].SetPositionAndRotation(position, rotation);
             }
-        }
-
-        /// <summary>
-        /// The bumper sphere sits at the top of the suspension, inside the wheel: it stays clear of flat ground even fully
-        /// compressed, and the wheel's own ray ignores it (same rigidbody).
-        /// </summary>
-        private static void AddBumper(Transform body, Vector3 position, float radius, PhysicsMaterial shell, int index)
-        {
-            if (radius <= 0f) return;
-            var host = new GameObject("Bumper " + index);
-            host.transform.SetParent(body, false);
-            host.transform.localPosition = position;
-            var sphere = host.AddComponent<SphereCollider>();
-            sphere.radius = radius;
-            sphere.sharedMaterial = shell;
         }
 
         /// <summary>This driven wheel's share of the engine after traction control.</summary>

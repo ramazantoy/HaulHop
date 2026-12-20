@@ -7,7 +7,8 @@ namespace HaulHop.Vehicles
 {
     /// <summary>
     /// A drivable vehicle: takes the driver's controls, runs the drivetrain and steering, and hands the result to its
-    /// WheelColliders. The buggy also gets its abilities. The body's mass and collider come from the config when it wakes.
+    /// WheelColliders. The buggy also gets its abilities. The body's mass, centre of mass and inertia come from the config when it
+    /// wakes; its solid colliders are children of the prefab.
     /// </summary>
     [RequireComponent(typeof(Rigidbody))]
     public sealed class VehicleBody : MonoBehaviour
@@ -26,9 +27,6 @@ namespace HaulHop.Vehicles
 
         [SerializeField, Required, Tooltip("The vehicle's rigidbody.")]
         private Rigidbody _body;
-
-        [SerializeField, Required, Tooltip("The body's convex collider; its shape (a box with bevelled bottom edges) comes from the config.")]
-        private MeshCollider _collider;
 
         [SerializeField, Tooltip("The wheel visuals, in the order of the config's wheels.")]
         private Transform[] _wheelVisuals;
@@ -176,17 +174,11 @@ namespace HaulHop.Vehicles
             _body.centerOfMass = _config.CenterOfMass;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             _body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
-            var shell = new PhysicsMaterial("Vehicle Shell")
-            {
-                dynamicFriction = _config.ShellFriction,
-                staticFriction = _config.ShellFriction,
-                frictionCombine = PhysicsMaterialCombine.Minimum,
-            };
-            _collider.convex = true;
-            _collider.sharedMesh = ShellShape.Mesh(_config.ColliderCenter, _config.ColliderSize, _config.Chamfer);
-            _collider.sharedMaterial = shell;
+            _body.automaticInertiaTensor = false;
+            _body.inertiaTensor = _config.InertiaTensor;
+            _body.inertiaTensorRotation = _config.InertiaRotation;
             if (_abilities != null) _buggy = new BuggyAbilities(_abilities);
-            _wheels = new WheelColliderWheels(_body, _config, _wheelVisuals, shell);
+            _wheels = new WheelColliderWheels(_body, _config, _wheelVisuals);
         }
 
         private void FixedUpdate()

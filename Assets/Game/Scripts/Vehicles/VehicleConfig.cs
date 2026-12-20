@@ -16,17 +16,11 @@ namespace HaulHop.Vehicles
         [SerializeField, Tooltip("Centre of mass in body space. Lower is harder to roll over.")]
         private Vector3 _centerOfMass = Vector3.zero;
 
-        [SerializeField, Tooltip("The body's box collider in body space: centre.")]
-        private Vector3 _colliderCenter = new Vector3(0f, 0.8f, 0f);
+        [SerializeField, Tooltip("The rigidbody's inertia tensor (kg m^2), held fixed so the colliders can be reshaped without changing how the body rolls and pitches.")]
+        private Vector3 _inertiaTensor = new Vector3(1000f, 1000f, 1000f);
 
-        [SerializeField, Tooltip("The body's box collider: size (m).")]
-        private Vector3 _colliderSize = new Vector3(2f, 1f, 4f);
-
-        [SerializeField, Min(0f), Tooltip("Bevel on the collider's bottom edges (m), so the body slides over an edge instead of catching on it.")]
-        private float _chamfer = 0.3f;
-
-        [SerializeField, Min(0f), Tooltip("Friction of the body and wheel bumpers. Low, so they slide along walls and over edges.")]
-        private float _shellFriction = 0.1f;
+        [SerializeField, Tooltip("The inertia tensor's axes as Euler angles (degrees), in body space.")]
+        private Vector3 _inertiaRotation = Vector3.zero;
 
         [Header("Wheels")]
         [SerializeField, Tooltip("The wheels, in the order of the wheel visuals.")]
@@ -43,9 +37,6 @@ namespace HaulHop.Vehicles
 
         [SerializeField, Min(0.05f), Tooltip("Wheel width (m), for the visual.")]
         private float _wheelWidth = 0.4f;
-
-        [SerializeField, Range(0f, 1f), Tooltip("Radius of the sphere at the top of each wheel's suspension, as a share of the wheel radius. It stops the wheel going into walls and rolls it up low steps; 0 for none.")]
-        private float _bumperShare = 0.9f;
 
         [Header("Suspension")]
         [SerializeField, Min(0.05f), Tooltip("Suspension travel (m).")]
@@ -129,11 +120,8 @@ namespace HaulHop.Vehicles
         public float CameraDistance => _cameraDistance;
         public float CameraLookHeight => _cameraLookHeight;
         public Vector3 CenterOfMass => _centerOfMass;
-        public Vector3 ColliderCenter => _colliderCenter;
-        public Vector3 ColliderSize => _colliderSize;
-        public float Chamfer => _chamfer;
-        public float ShellFriction => _shellFriction;
-        public float BumperShare => _bumperShare;
+        public Vector3 InertiaTensor => _inertiaTensor;
+        public Quaternion InertiaRotation => Quaternion.Euler(_inertiaRotation);
         public WheelSpot[] Wheels => _wheels;
         public float WheelRadius => _wheelRadius;
         public float WheelWidth => _wheelWidth;

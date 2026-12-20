@@ -87,9 +87,8 @@ public static class ClaudeVehicleLabSetup
         var so = new SerializedObject(config);
         Set(so, "_mass", 6000f);
         Set(so, "_centerOfMass", new Vector3(0f, 0.3f, -0.4f));
-        Set(so, "_colliderCenter", new Vector3(0f, 1.375f, 0f));
-        Set(so, "_colliderSize", new Vector3(3.44f, 2.05f, 6.3f));
-        Set(so, "_chamfer", 0.4f);
+        Set(so, "_inertiaTensor", new Vector3(29396.48f, 27583.11f, 14471.47f));
+        Set(so, "_inertiaRotation", new Vector3(348.96f, 0f, 0f));
         Wheels(so, new[]
         {
             new WheelSpot(new Vector3(-1.45f, 0f, 2.1f), true, false, false),
@@ -130,9 +129,8 @@ public static class ClaudeVehicleLabSetup
         var so = new SerializedObject(config);
         Set(so, "_mass", 900f);
         Set(so, "_centerOfMass", new Vector3(0f, 0.05f, 0.1f));
-        Set(so, "_colliderCenter", new Vector3(0f, 0.69f, 0f));
-        Set(so, "_colliderSize", new Vector3(2.52f, 0.98f, 3f));
-        Set(so, "_chamfer", 0.3f);
+        Set(so, "_inertiaTensor", new Vector3(1139.07f, 1258.26f, 915.39f));
+        Set(so, "_inertiaRotation", new Vector3(8.66f, 0f, 0f));
         Wheels(so, new[]
         {
             new WheelSpot(new Vector3(-1f, 0f, 1.15f), true, false, false),

@@ -132,7 +132,7 @@ namespace HaulHop.Crane
             _magnet.gameObject.SetActive(false);
             _magnet.gameObject.SetActive(true);
 
-            // Here rather than in Awake: the truck has built all its colliders by now.
+            // Here rather than in Awake: the truck has built its wheel colliders by now.
             foreach (var part in GetComponentsInChildren<Collider>(true))
             {
                 if (part is WheelCollider) continue;

@@ -1,6 +1,7 @@
 // The vehicle models. Assets: model and texture import settings and one URP Lit material per part, with Meshy's separate
 // metallic and roughness maps packed into the mask URP reads. Prefabs: the two vehicle prefabs, their models fitted to the
-// numbers in the vehicle configs (the configs themselves are not touched). Both are safe to run again; after Prefabs,
+// numbers in the vehicle configs (the configs themselves are not touched). The hand-drawn "Colliders" child of an existing
+// prefab is carried over; VehicleColliderSetup.cs makes it the first time. Both are safe to run again; after Prefabs,
 // rebuild the lab with VehicleLabSetup.cs and run VehicleFxSetup.Prefabs (it re-adds the effects the prefabs lose here).
 // Run: unity command script run --file .claude/scripts/VehicleArtSetup.cs --entry ClaudeVehicleArtSetup.Assets --timeout 500
 //      unity command script run --file .claude/scripts/VehicleArtSetup.cs --entry ClaudeVehicleArtSetup.Prefabs
@@ -109,10 +110,11 @@ public static class ClaudeVehicleArtSetup
         var root = new GameObject(name);
         root.SetActive(false);
         var body = root.AddComponent<Rigidbody>();
-        // VehicleBody gives it the bevelled shell mesh when it wakes.
-        var collider = root.AddComponent<MeshCollider>();
-        collider.convex = true;
         look(root.transform, config);
+        // The solid colliders are drawn by hand (VehicleColliderSetup.cs); a rebuilt prefab keeps the ones it had.
+        var old = AssetDatabase.LoadAssetAtPath<GameObject>($"{Vehicles}/Prefabs/{name}.prefab");
+        var kept = old == null ? null : old.transform.Find("Colliders");
+        if (kept != null) Object.Instantiate(kept.gameObject, root.transform).name = "Colliders";
 
         var vehicle = root.AddComponent<VehicleBody>();
         var so = new SerializedObject(vehicle);
@@ -120,7 +122,6 @@ public static class ClaudeVehicleArtSetup
         so.FindProperty("_abilities").objectReferenceValue =
             abilitiesPath == null ? null : AssetDatabase.LoadAssetAtPath<BuggyAbilitiesConfig>(abilitiesPath);
         so.FindProperty("_body").objectReferenceValue = body;
-        so.FindProperty("_collider").objectReferenceValue = collider;
         so.FindProperty("_displayName").stringValue = name;
         var wheels = root.transform.Find("Wheels");
         var list = so.FindProperty("_wheelVisuals");

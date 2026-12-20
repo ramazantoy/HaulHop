@@ -14,10 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::HaulHop.Vehicles.VehicleConfig
   _mass: 900
   _centerOfMass: {x: 0, y: 0.05, z: 0.1}
-  _colliderCenter: {x: 0, y: 0.69, z: 0}
-  _colliderSize: {x: 2.52, y: 0.98, z: 3}
-  _chamfer: 0.3
-  _shellFriction: 0.1
+  _inertiaTensor: {x: 1139.07, y: 1258.26, z: 915.39}
+  _inertiaRotation: {x: 8.66, y: 0, z: 0}
   _wheels:
   - Position: {x: -1, y: 0, z: 1.15}
     Steers: 1
@@ -37,7 +35,6 @@ MonoBehaviour:
     Handbrake: 1
   _wheelRadius: 0.45
   _wheelWidth: 0.45
-  _bumperShare: 0.9
   _travel: 0.45
   _spring: 12000
   _damper: 1300
@@ -48,6 +45,7 @@ MonoBehaviour:
   _brakeForce: 8100
   _rollingResistance: 270
   _tractionSlip: 0.3
+  _tractionMinOverrun: 1
   _tractionCut: 20
   _tractionRecover: 2
   _steerAngle: 30
