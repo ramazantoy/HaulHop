@@ -130,3 +130,29 @@ Course 227 geçti); her dosyada kod bir kez bozulup test kırıldı (kasa yuvas�
 **Elle denenmedi (iki pencere / gerçek girdi):** vinçle kasayı evinden alıp tahtanın yüksek ucuna bırakmak (yüksek uç 2,99 m, kamyon tahtadan ~0,9 m açıklıkta,
 vinç 30°'de yanal erişim 4,7 m); gerçek sürüşle alçak uca çıkıp durmak (15° yamaçta el freni); client'ta tahtanın ve fırlayan buggy'nin akıcılığı;
 fırlatma sırasında kamera; Tahta ya da kasa düşünce kasanın eve dönüşü iki pencerede. Kasa evi (x -6, z 17) ve tahta sayıları ilk ayar, oynanışla ayarlanır.
+
+## M11 F5: Maden zinciri, 2026-12-20
+Kod `Scripts/Course/` (`MineShape`, `MineSettings._working`), kural `StationRules.Mine`, testler `Tests/Course/MineShapeTests.cs`. Kalıp F2/F4'teki gibi:
+kapalıyken eski stand-in'ler, işaretçilere link verilince mekanizma bağlanır, `MechanismGraph` sırası işaretçi sırası; ağ koduna dokunulmadı.
+Zincir: vinç buggy'yi 3 m sete koyar → buggy boşluğu atlar, plakada durdukça kamyonun kapısı açık → kamyon yığından iki kalası alıp hendeğin yuvalarına
+bırakır, geçer → buggy sette uçuruma tırmanıp kolu çeker → asansör kamyonu 5 m çıkarır → iki araç bitiş plakalarında.
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Taslaktan fark | Buggy seti 5 → 3 m (`_ledgeHeight`), setin 3 → 5 m tırmanışı `_ledgeRampZ` 70'ten uçuruma (`LedgeClimb`). Buggy kalasa ihtiyaç duymaz: kalaslar kamyonun yolundaki hendekte | 5 m set vinçle erişilmiyor (`MaxCraneLift` 3). Eski ikinci boşluk (8 m) buggy'nin zıplamasıyla kalassız geçiliyordu, kalas yuvası da 5 m'de vincin dışındaydı |
+| Hendek | Yolu enlemesine kesen 8 m (`_trenchZ` 34, `_trenchWidth`, `_trenchDepth` 14), pier yok; sol set üstünde katı kalır (altı `Fill`). İki kalas yan yana (`_seatX` 8), yuva işaretçisi link 2 (Yarık'la aynı yakalama) | Yarık'ın kalas/yuva sistemi olduğu gibi çalışır; derinlik 14 > `CargoConfig.FallDepth` 8 ve araç 6: düşen kalas eve, araç checkpoint'e döner |
+| Kalas yığını | `_stackX` 19, `_stackZ` 26, depo yok (kapı kamyonu buggy'ye zaten bağlıyor). Kalas işaretçisi `_working`'den bağımsız (sahnedeki kargo sayısı bayrakla değişmez); yuva yalnız çalışırken | Kargo sırası: Yarık 0-1, kasa 2, Maden 3-4 (son durak, öncekiler kaymaz) |
+| Kapı duvarı | `_ledgeZ` 22 → 15: set duvarın bittiği yerde başlar, sol şeritten dolaşılmaz. Sıralama kuralı `GateBack <= LedgeZ` | Yüksek Set'te hâlâ 9 m'lik aralık var, dokunulmadı (elle denenir) |
+| Kurallar | `StationRules.Mine`: set 3 m (vinç/zıplama sınırı), iniş `CliffZ - LandingZ` ≥ 20 (tırmanış sürülebilir), `Bridged(TrenchWidth, PlankSize.z)`, sıralama, yığın/yuva yolda. `CourseRules.CheckPlanks` (`PlanksDiffer`): tek `Plank.prefab` olduğundan bütün kalas işaretçileri aynı ölçüde | Kurulum betiği yalnız ilk kalasın ölçüsünü kontrol ediyordu |
+| Sayılar | Grafik 7 anahtar / 7 hareketli (Maden: plaka + kapı, kol + asansör), kargo evi 5, yuva 4, asansör NT 4 (üç asansör + tahta) | `ClaudeGameplaySceneSetup.Cargo` + `PlatformSyncs` koşuldu |
+
+Host ölçümü (Editor, yalnız host, Play + Step, araçlar ve kalaslar koda yerleştirilerek, 2026-12-20): buggy plakada → kapı 0 → 1,00 (2,5 sn), gidince 0,00;
+yuvalardan 0,3 m yanda, 1 m ileride, 10° dönük ve 0,6 m yukarıda bırakılan iki kalas da yuvaya kayıp kilitlendi (üst yüz zeminin +0,02'si); kamyon asansör
+platformunda, kol (buggy diskte) → platform 4,7 m çıktı, kamyon platformla birlikte (zeminden ~0,85 m); iki araç bitiş plakalarına → `Running` → 1 sn sonra
+`Finished` (süre 1,02'de donuk). Testler: `MineShapeTests` 38 (kod bozulunca 5 kırıldı), Course 243, Cargo 16, Stations 67, Drive 20, Network 90, Crane 36,
+Vehicles 76 geçti; `ClaudeValidate.All` 0/0.
+
+**Ölçülmedi / elle denenmedi:** vincin buggy'yi 3 m sete bırakması (Yüksek Set'le aynı geometri, kamyon sete yanaşıp tabla 40-45°'de; Yüksek Set'in vinç erişimi de hâlâ
+Play'de ölçülmedi); buggy'nin set başından atlayışı ve inişi (nitroyla iniş seti aşıp tırmanışa çıkabilir); kalasları mıknatısla yığından alıp hendeğe taşıma
+(kamyon yığının solunda x≈15, kalas iki yuvada yan yana, hendeğin kenarında bom indirilirken kabine binmesi); gerçek sürüşle zincir, iki pencerede client'ta
+kapı/kalas/asansör/bitiş; kapı duvarının sol şeritten dolaşılamadığı (testle geometriye bakıldı, kamyonla denenmedi).

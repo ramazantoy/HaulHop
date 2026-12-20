@@ -173,22 +173,25 @@ namespace HaulHop.Tests.Cargo
         }
 
         [Test]
-        public void OnlyTheRavinesSeatsAreInPlay()
+        public void TheRavinesAndTheMinesSeatsAreInPlay()
         {
             var seats = CargoHomes.Seats(CourseLayout.Compute(CourseSpec.Horseshoe()).Markers);
-            Assert.That(seats.Count, Is.EqualTo(2), "the mine's seat works nothing yet");
+            Assert.That(seats.Count, Is.EqualTo(4), "two over the ravine, then two over the mine's trench");
             Assert.That(Vector3.Distance(seats[0].position, seats[1].position), Is.EqualTo(2.3f).Within(1e-3f));
+            Assert.That(Vector3.Distance(seats[2].position, seats[3].position), Is.EqualTo(2.3f).Within(1e-3f));
+            Assert.That(Vector3.Distance(seats[0].position, seats[2].position), Is.GreaterThan(50f), "the stations lie far apart");
         }
 
         [Test]
-        public void TheRavineStacksTwoPlanksAndTheSeesawWaitsWithACrate()
+        public void TheRavineAndTheMineStackTwoPlanksEachAndTheSeesawWaitsWithACrate()
         {
             var layout = CourseLayout.Compute(CourseSpec.Horseshoe());
             var homes = CargoHomes.From(layout.Markers);
-            Assert.That(homes.Count, Is.EqualTo(3), "two planks, then the crate: the order of the markers");
+            Assert.That(homes.Count, Is.EqualTo(5), "two planks, the crate, two planks: the order of the markers");
             Assert.That(homes[1].position.y - homes[0].position.y, Is.EqualTo(0.36f).Within(1e-4f));
+            Assert.That(homes[4].position.y - homes[3].position.y, Is.EqualTo(0.36f).Within(1e-4f));
             var kinds = CargoHomes.Markers(layout.Markers).ConvertAll(m => m.Kind);
-            Assert.That(kinds, Is.EqualTo(new[] { MarkerKind.Plank, MarkerKind.Plank, MarkerKind.Crate }));
+            Assert.That(kinds, Is.EqualTo(new[] { MarkerKind.Plank, MarkerKind.Plank, MarkerKind.Crate, MarkerKind.Plank, MarkerKind.Plank }));
         }
 
         [Test]

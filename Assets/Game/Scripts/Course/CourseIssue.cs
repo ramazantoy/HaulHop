@@ -35,6 +35,7 @@ namespace HaulHop.Course
         LandingTooShort,
         LedgeOutOfCraneReach,
         LedgeJumpable,
+        PlanksDiffer,
     }
 
     /// <summary>One problem with the course: what, and in which station (-1 when it is not about one).</summary>

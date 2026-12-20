@@ -56,6 +56,7 @@ namespace HaulHop.Course
             CheckBasinSides(layout, issues);
             CheckFolds(layout, issues);
             CheckCheckpoints(layout, issues);
+            CheckPlanks(layout, issues);
             return issues;
         }
 
@@ -234,6 +235,25 @@ namespace HaulHop.Course
                 var progress = NearestSample(layout.Path, truck.Value.Position);
                 if (progress <= lastProgress) issues.Add(new CourseIssue(CourseIssueKind.CheckpointOrder, i, "The checkpoint is not further along the road than the previous one."));
                 lastProgress = progress;
+            }
+        }
+
+        /// <summary>All the course's planks are one prefab, so every plank marker asks for the same size.</summary>
+        private static void CheckPlanks(CourseLayout layout, List<CourseIssue> issues)
+        {
+            CourseMarkerData? first = null;
+            foreach (var marker in layout.Markers)
+            {
+                if (marker.Kind != MarkerKind.Plank) continue;
+                if (first == null)
+                {
+                    first = marker;
+                    continue;
+                }
+                if (marker.Size == first.Value.Size) continue;
+                issues.Add(new CourseIssue(CourseIssueKind.PlanksDiffer, marker.Station,
+                    $"A plank of {marker.Size} where station {first.Value.Station} has {first.Value.Size}: the course has one plank prefab."));
+                return;
             }
         }
 

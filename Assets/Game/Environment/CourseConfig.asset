@@ -237,14 +237,24 @@ MonoBehaviour:
         _gateHeight: 6.2
         _wallHeight: 12
         _ledgeWidth: 8
-        _ledgeZ: 22
+        _ledgeZ: 15
+        _ledgeHeight: 3
+        _ledgeRampZ: 70
         _jumpZ: 44
         _jumpGap: 10
         _lipLength: 6
         _lipAngle: 12
         _plateZ: 64
         _plateRadius: 2.2
-        _plankZ: 74
+        _working: 1
+        _trenchZ: 34
+        _trenchWidth: 8
+        _trenchDepth: 14
+        _seatX: 8
+        _stackX: 19
+        _stackZ: 26
+        _plankCount: 2
+        _plankSize: {x: 2.3, y: 0.36, z: 11}
         _cliffZ: 82
         _cliffHeight: 5
         _elevatorWidth: 8
@@ -259,4 +269,3 @@ MonoBehaviour:
         _endWallHeight: 14
         _truckRampWidth: 8
         _buggyRampZ: 2
-        _plankWidth: 3.2

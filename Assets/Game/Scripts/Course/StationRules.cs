@@ -161,29 +161,47 @@ namespace HaulHop.Course
             {
                 c.Add(CourseIssueKind.GapTooWide, $"The gap in the ledge is {s.JumpGap} m, the buggy jumps {limits.MaxJumpGap} m.");
             }
-            var landing = s.PlankZ - s.LandingZ;
+            var landing = s.CliffZ - s.LandingZ;
             if (landing < limits.MinJumpLanding)
             {
                 c.Add(CourseIssueKind.LandingTooShort, $"{landing} m of ledge past the gap, at least {limits.MinJumpLanding} m.");
             }
-            c.Bridged(s.CliffZ - s.PlankZ);
+            c.Bridged(s.TrenchWidth, s.PlankSize.z);
             c.Lip(s.LipAngle);
             c.OnLedge("plate", s.PlateRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
             c.OnLedge("lever", s.LeverRadius, s.LedgeWidth, Vehicles.Footprint(c.Vehicles.Buggy));
             c.Plate("truck plate", s.TruckPlateX, s.TruckPlateRadius, Vehicles.Footprint(c.Vehicles.Truck));
             c.Plate("buggy plate", s.BuggyPlateX, s.BuggyPlateRadius, Vehicles.Footprint(c.Vehicles.Buggy));
             c.PlatesApart(s.TruckPlateX, s.TruckPlateRadius, s.BuggyPlateX, s.BuggyPlateRadius);
-            var ordered = s.GateBack < s.LedgeZ && s.BuggyRampZ < s.LedgeZ && s.LedgeZ <= s.JumpZ - s.LipLength
-                          && s.LandingZ <= s.PlateZ - s.PlateRadius && s.PlateZ + s.PlateRadius <= s.PlankZ && s.PlankZ < s.CliffZ
-                          && s.CliffZ <= s.LeverZ - s.LeverRadius
-                          && s.CliffZ <= s.FinishZ - Math.Max(s.TruckPlateRadius, s.BuggyPlateRadius);
+            c.Within("plank stack", s.StackX, s.PlankSize.x * 0.5f);
+            c.Within("planks over the trench", s.SeatX, s.PlankSize.x);
+            if (s.SeatX - s.PlankSize.x < -c.HalfWidth + s.LedgeWidth) c.Add(CourseIssueKind.OpeningsOverlap, "The planks lie over the ledge.");
+            var half = s.PlankSize.z * 0.5f;
+            var ordered = s.GateBack <= s.LedgeZ && s.BuggyRampZ < s.LedgeZ && s.LedgeZ <= s.JumpZ - s.LipLength
+                          && s.GateBack <= s.StackZ - half && s.StackZ + half <= s.TrenchZ && s.TrenchEnd <= s.JumpZ
+                          && s.LandingZ <= s.PlateZ - s.PlateRadius && s.PlateZ + s.PlateRadius <= s.LedgeRampZ
+                          && s.LedgeRampZ < s.CliffZ && s.CliffZ <= s.LeverZ - s.LeverRadius
+                          && s.CliffZ <= s.FinishZ - Math.Max(s.TruckPlateRadius, s.BuggyPlateRadius)
+                          && s.TrenchEnd <= s.CliffZ - s.ElevatorLength - ElevatorLengthClearance
+                          && s.LedgeHeight <= s.CliffHeight;
             if (!ordered)
             {
-                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: gate, ledge, lip, gap, plate, plank gap, cliff, lever and finish plates.");
+                c.Add(CourseIssueKind.LedgeOutOfOrder,
+                    "Along the station: gate, ledge, lip, gap, plate, where the ledge climbs, cliff, lever and finish plates; the plank stack, trench and elevator on the road between the gate and the cliff.");
                 return;
             }
             c.TruckRamp(s.CliffHeight, s.CliffZ - s.GateBack, limits);
-            c.BuggyRamp(s.CliffHeight, s.LedgeZ - s.BuggyRampZ);
+            c.BuggyRamp(s.LedgeHeight, s.LedgeZ - s.BuggyRampZ);
+            c.BuggyRamp(s.CliffHeight - s.LedgeHeight, s.CliffZ - s.LedgeRampZ);
+            if (!s.Working) return;
+            if (s.LedgeHeight > limits.MaxCraneLift)
+            {
+                c.Add(CourseIssueKind.LedgeOutOfCraneReach, $"The ledge is {s.LedgeHeight} m high, the crane sets the buggy down up to {limits.MaxCraneLift} m.");
+            }
+            if (s.LedgeHeight < limits.MinUnjumpable)
+            {
+                c.Add(CourseIssueKind.LedgeJumpable, $"The ledge is {s.LedgeHeight} m high, the buggy jumps onto anything under {limits.MinUnjumpable} m.");
+            }
         }
 
         private static void GateTunnel(GateTunnelSettings s, Context c)

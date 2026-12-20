@@ -5,8 +5,8 @@ namespace HaulHop.Course
 {
     /// <summary>
     /// Mine, the last station: the crane puts the buggy on a ledge, it jumps a gap in it and holds the gate open from the plate
-    /// beyond; the truck passes and lays a plank over the second gap; the buggy crosses it and calls the elevator from the cliff;
-    /// the course ends with both vehicles on their plates on top.
+    /// beyond; the truck passes, lays two planks from the stack over the trench across its road and crosses; the buggy climbs the
+    /// ledge to the cliff and works the elevator with the lever up there; the course ends with both vehicles on their plates on top.
     /// </summary>
     [Serializable]
     public sealed class MineSettings : StationSettings
@@ -29,8 +29,14 @@ namespace HaulHop.Course
         [SerializeField, Range(2f, 20f), Tooltip("Width of the ledge along the left edge of the road (m).")]
         private float _ledgeWidth = 8f;
 
-        [SerializeField, Min(8f), Tooltip("Where the ledge starts along the station (m).")]
-        private float _ledgeZ = 22f;
+        [SerializeField, Min(8f), Tooltip("Where the ledge starts along the station (m): where the gate wall ends, or the truck drives round it.")]
+        private float _ledgeZ = 15f;
+
+        [SerializeField, Range(1f, 12f), Tooltip("Height of the flat of the ledge, where the crane sets the buggy down (m). Between what the buggy jumps and the crane reaches.")]
+        private float _ledgeHeight = 3f;
+
+        [SerializeField, Min(0f), Tooltip("Where the ledge starts to climb to the height of the cliff, along the station (m).")]
+        private float _ledgeRampZ = 70f;
 
         [SerializeField, Tooltip("Where the gap in the ledge starts; the launch lip ends here (m).")]
         private float _jumpZ = 44f;
@@ -50,9 +56,35 @@ namespace HaulHop.Course
         [SerializeField, Range(1f, 5f), Tooltip("Radius of the plate (m).")]
         private float _plateRadius = 2.2f;
 
-        [SerializeField, Tooltip("Where the ledge ends before the gap the truck bridges with a plank (m).")]
-        private float _plankZ = 74f;
+        [Header("Trench")]
+        [SerializeField, Tooltip("The gate opens from the plate, the planks are laid into seats over the trench and the lever works the elevator. Off: the stand-ins.")]
+        private bool _working = true;
 
+        [SerializeField, Tooltip("Where the trench across the road starts along the station (m).")]
+        private float _trenchZ = 34f;
+
+        [SerializeField, Range(4f, 12f), Tooltip("Width of the trench (m); the planks lie over it.")]
+        private float _trenchWidth = 8f;
+
+        [SerializeField, Range(12f, 30f), Tooltip("Depth of the trench (m): below where a fallen vehicle or plank is fetched back.")]
+        private float _trenchDepth = 14f;
+
+        [SerializeField, Tooltip("Middle of the two planks over the trench.")]
+        private float _seatX = 8f;
+
+        [SerializeField, Tooltip("Where the plank stack waits, across the road.")]
+        private float _stackX = 19f;
+
+        [SerializeField, Tooltip("Where the plank stack waits, along the station (m).")]
+        private float _stackZ = 26f;
+
+        [SerializeField, Range(1, 4), Tooltip("How many planks wait in the stack.")]
+        private int _plankCount = 2;
+
+        [SerializeField, Tooltip("One plank: width, thickness, length (m).")]
+        private Vector3 _plankSize = new Vector3(2.3f, 0.36f, 11f);
+
+        [Header("Cliff")]
         [SerializeField, Min(8f), Tooltip("Where the cliff face is along the station (m).")]
         private float _cliffZ = 82f;
 
@@ -97,9 +129,6 @@ namespace HaulHop.Course
         [SerializeField, Min(0f), Tooltip("Where the ramp that stands in for the crane starts; it reaches the ledge (m).")]
         private float _buggyRampZ = 2f;
 
-        [SerializeField, Range(2f, 8f), Tooltip("Width of the plank over the second gap (m).")]
-        private float _plankWidth = 3.2f;
-
         public override StationKind Kind => StationKind.Mine;
         public override bool Finishes => true;
         public float GateZ => _gateZ;
@@ -115,7 +144,17 @@ namespace HaulHop.Course
         public float LipAngle => _lipAngle;
         public float PlateZ => _plateZ;
         public float PlateRadius => _plateRadius;
-        public float PlankZ => _plankZ;
+        public float LedgeHeight => _ledgeHeight;
+        public float LedgeRampZ => _ledgeRampZ;
+        public bool Working => _working;
+        public float TrenchZ => _trenchZ;
+        public float TrenchWidth => _trenchWidth;
+        public float TrenchDepth => _trenchDepth;
+        public float SeatX => _seatX;
+        public float StackX => _stackX;
+        public float StackZ => _stackZ;
+        public int PlankCount => _plankCount;
+        public Vector3 PlankSize => _plankSize;
         public float CliffZ => _cliffZ;
         public float CliffHeight => _cliffHeight;
         public float ElevatorWidth => _elevatorWidth;
@@ -130,10 +169,12 @@ namespace HaulHop.Course
         public float EndWallHeight => _endWallHeight;
         public float TruckRampWidth => _truckRampWidth;
         public float BuggyRampZ => _buggyRampZ;
-        public float PlankWidth => _plankWidth;
 
         /// <summary>Back face of the gate wall, where the truck's stand-in ramp starts.</summary>
         internal float GateBack => _gateZ + _gateThickness;
+
+        /// <summary>Where the trench ends.</summary>
+        internal float TrenchEnd => _trenchZ + _trenchWidth;
 
         /// <summary>Where the ledge goes on past the jumped gap.</summary>
         internal float LandingZ => _jumpZ + _jumpGap;
