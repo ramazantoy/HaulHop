@@ -20,6 +20,7 @@ namespace HaulHop.Tests.Cargo
 
             public Pose Pose { get; set; } = Pose.identity;
             public bool Held { get; set; }
+            public bool IsPlank { get; set; } = true;
             public bool Locked { get; private set; }
             public int Put { get; private set; }
             public int Slid { get; private set; }
@@ -87,6 +88,27 @@ namespace HaulHop.Tests.Cargo
             Run(Yard(pieces), 0.5f);
             Assert.That(pieces[0].Slid, Is.EqualTo(0));
             Assert.That(pieces[0].Locked, Is.False);
+        }
+
+        [Test]
+        public void ACrateLetGoOnASeatIsNotTaken()
+        {
+            var pieces = new[] { new Piece { IsPlank = false }, new Piece() };
+            var letGoAt = Seats[0].position + new Vector3(0.4f, 1f, 0f);
+            pieces[0].Position = letGoAt;
+            Run(Yard(pieces), 2f);
+            Assert.That(pieces[0].Slid, Is.EqualTo(0));
+            Assert.That(pieces[0].Locked, Is.False);
+            Assert.That(pieces[0].Position, Is.EqualTo(letGoAt));
+        }
+
+        [Test]
+        public void ACrateThatFallsOffTheCourseGoesHomeToo()
+        {
+            var pieces = new[] { new Piece(), new Piece { IsPlank = false, Position = new Vector3(4f, -4f, 6f) } };
+            Yard(pieces).Step(0.02f);
+            Assert.That(pieces[1].Put, Is.EqualTo(1));
+            Assert.That(pieces[1].Position, Is.EqualTo(Homes[1].position));
         }
 
         [Test]
@@ -159,12 +181,28 @@ namespace HaulHop.Tests.Cargo
         }
 
         [Test]
-        public void TheRavineStacksTwoPlanksAndTheMineHasOnlyASeat()
+        public void TheRavineStacksTwoPlanksAndTheSeesawWaitsWithACrate()
         {
             var layout = CourseLayout.Compute(CourseSpec.Horseshoe());
             var homes = CargoHomes.From(layout.Markers);
-            Assert.That(homes.Count, Is.EqualTo(2));
+            Assert.That(homes.Count, Is.EqualTo(3), "two planks, then the crate: the order of the markers");
             Assert.That(homes[1].position.y - homes[0].position.y, Is.EqualTo(0.36f).Within(1e-4f));
+            var kinds = CargoHomes.Markers(layout.Markers).ConvertAll(m => m.Kind);
+            Assert.That(kinds, Is.EqualTo(new[] { MarkerKind.Plank, MarkerKind.Plank, MarkerKind.Crate }));
+        }
+
+        [Test]
+        public void ACrateOfAStationThatDoesNotWorkIsNoHome()
+        {
+            var size = Vector3.one * 1.6f;
+            var markers = new List<CourseMarkerData>
+            {
+                new CourseMarkerData(MarkerKind.Crate, Vector3.zero, 0f, 0f, size, 4),
+                new CourseMarkerData(MarkerKind.Crate, Vector3.up, 0f, 0f, size, 4, 0),
+            };
+            var homes = CargoHomes.From(markers);
+            Assert.That(homes.Count, Is.EqualTo(1));
+            Assert.That(homes[0].position.y, Is.EqualTo(1f + 0.8f + 0.02f).Within(1e-4f));
         }
     }
 }

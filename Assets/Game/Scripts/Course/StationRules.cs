@@ -14,6 +14,8 @@ namespace HaulHop.Course
         private const float PlankLength = 11f;
         private const float PlankReach = 2f;
         private const float LaneClearance = 0.5f;
+        private const float SeesawCrateSize = 1.6f;
+        private const float SeesawBoardThickness = 0.4f;
 
         /// <summary>The ramp that stands in for the crane carries only the buggy, so it may be steeper than a road.</summary>
         private const float MaxBuggyRampGrade = 0.25f;
@@ -119,16 +121,31 @@ namespace HaulHop.Course
             c.Within("elevator", s.TruckX, s.ElevatorWidth * 0.5f);
             c.Within("seesaw", s.BuggyX, s.SeesawWidth * 0.5f);
             c.Plate("lever", s.LeverX, s.LeverRadius, Vehicles.Footprint(c.Vehicles.Buggy));
-            c.Plate("crate plate", s.TruckX, s.PlateRadius, Vehicles.Footprint(c.Vehicles.Truck));
             var ordered = s.SeesawZ + s.SeesawLength * 0.5f <= s.CliffZ && s.CliffZ < s.TargetZ && s.TargetZ < s.LeverZ - s.LeverRadius
-                          && s.CliffZ <= s.PlateZ - s.PlateRadius && s.BuggyRampZ < s.CliffZ && s.TruckRampZ < s.CliffZ;
+                          && s.BuggyRampZ < s.CliffZ && s.TruckRampZ < s.CliffZ;
             if (!ordered)
             {
-                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: seesaw, cliff, where the buggy lands, lever and crate plate.");
+                c.Add(CourseIssueKind.LedgeOutOfOrder, "Along the station: seesaw, cliff, where the buggy lands, lever.");
                 return;
             }
+            if (s.Working) SeesawCrate(s, limits, c);
             c.TruckRamp(s.CliffHeight, s.CliffZ - s.TruckRampZ, limits);
             c.BuggyRamp(s.CliffHeight, s.CliffZ - s.BuggyRampZ);
+        }
+
+        /// <summary>A working seesaw: the crate stands clear of it and the crane can reach the high end.</summary>
+        private static void SeesawCrate(SeesawSettings s, CourseLimits limits, Context c)
+        {
+            c.Within("crate", s.CrateX, SeesawCrateSize * 0.5f);
+            if (s.CrateZ + SeesawCrateSize * 0.5f > s.SeesawZ - s.SeesawLength * 0.5f && Math.Abs(s.CrateX - s.BuggyX) < s.SeesawWidth)
+            {
+                c.Add(CourseIssueKind.OpeningsOverlap, "The crate waits on the seesaw.");
+            }
+            var highEnd = s.SeesawLength * (float)Math.Sin(s.RestAngle * Math.PI / 180.0) + SeesawBoardThickness;
+            if (highEnd > limits.MaxCraneLift)
+            {
+                c.Add(CourseIssueKind.LedgeOutOfCraneReach, $"The seesaw's high end is {highEnd} m up, the crane reaches {limits.MaxCraneLift} m.");
+            }
         }
 
         private static void Mine(MineSettings s, CourseLimits limits, Context c)

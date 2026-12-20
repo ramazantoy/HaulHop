@@ -7,6 +7,9 @@ namespace HaulHop.Cargo
     {
         Pose Pose { get; }
 
+        /// <summary>A plank, which a seat takes; a crate has no seat.</summary>
+        bool IsPlank { get; }
+
         /// <summary>The crane's magnet has it.</summary>
         bool Held { get; }
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using AF.Core;
 using HaulHop.Cargo;
 using HaulHop.Course;
@@ -45,8 +46,18 @@ namespace HaulHop.Network
             builder.Register<CourseRespawn>(Lifetime.Singleton).As<IRespawn>().AsSelf();
             builder.Register<IHudLines, CourseHudLines>(Lifetime.Singleton);
             builder.Register<StationsDrive>(Lifetime.Singleton);
+            builder.Register(CatapultOf, Lifetime.Singleton);
             builder.Register<CourseFinishLine>(Lifetime.Singleton).As<IFinishLine>();
             builder.RegisterEntryPoint<NetStationsDrive>();
+        }
+
+        /// <summary>The seesaws work on the buggy and the scene's crates; the crates are the cargo that is no plank.</summary>
+        private static CatapultDrive CatapultOf(IObjectResolver resolver)
+        {
+            var bodies = new List<CargoBody>();
+            foreach (var piece in resolver.Resolve<NetCargoRig>().Cargo) bodies.Add(piece.Body);
+            return new CatapultDrive(resolver.Resolve<CourseRoot>(), resolver.Resolve<NetRig>().Buggy.Body, bodies,
+                resolver.Resolve<StationsConfig>());
         }
     }
 }

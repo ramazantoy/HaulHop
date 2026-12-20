@@ -13,7 +13,12 @@ namespace HaulHop.Cargo
         [SerializeField, Required, Tooltip("The cargo's numbers.")]
         private CargoConfig _config;
 
+        [SerializeField, Tooltip("What this cargo is: a plank or a crate.")]
+        private CargoKind _kind = CargoKind.Plank;
+
         public Rigidbody Body => _body;
+
+        public CargoKind Kind => _kind;
 
         /// <summary>Shown from another machine's physics: nothing here is simulated.</summary>
         public bool IsProxy { get; private set; }
@@ -78,7 +83,7 @@ namespace HaulHop.Cargo
 
         private void Awake()
         {
-            _body.mass = _config.PlankMass;
+            _body.mass = _kind == CargoKind.Crate ? _config.CrateMass : _config.PlankMass;
             _body.angularDamping = _config.PlankAngularDamping;
             _body.interpolation = RigidbodyInterpolation.Interpolate;
             _body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;

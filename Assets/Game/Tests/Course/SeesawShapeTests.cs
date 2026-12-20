@@ -8,10 +8,11 @@ namespace HaulHop.Tests.Course
     {
         private const int Station = 4;
 
-        private static CourseSpec Spec(bool solved = true)
+        private static CourseSpec Spec(bool solved = true, bool working = false)
         {
             var spec = CourseSpec.Horseshoe();
             CourseTestHelper.Set(spec, "_solved", solved);
+            CourseTestHelper.Set(CourseTestHelper.Station<SeesawSettings>(spec), "_working", working);
             return spec;
         }
 
@@ -44,7 +45,7 @@ namespace HaulHop.Tests.Course
         public void SolvedARampLeadsUpOnEitherSide()
         {
             var solved = CourseLayout.Compute(Spec());
-            Assert.That(Ramp(solved, -18f, 2.4f, 26f), Is.True, "the buggy's, halfway");
+            Assert.That(Ramp(solved, -16f, 2.4f, 26f), Is.True, "the buggy's, halfway");
             Assert.That(Ramp(solved, 12f, 2.4f, 19f), Is.True, "the truck's, halfway");
             Assert.That(Ramp(solved, 12f, 0f, 2.2f), Is.True, "the truck's foot");
             Assert.That(CourseLayout.Compute(Spec(false)).Pieces.Any(p => p.Station == Station && p.Kind == PieceKind.Slope), Is.False);
@@ -63,17 +64,66 @@ namespace HaulHop.Tests.Course
         }
 
         [Test]
-        public void TheLeverTheCratePlateAndTheLandingLieOnTop()
+        public void TheLeverAndTheLandingLieOnTop()
         {
             var layout = CourseLayout.Compute(Spec());
             var floor = layout.Stations[Station].Entry.y;
-            foreach (var kind in new[] { MarkerKind.Lever, MarkerKind.PlateTruck })
-            {
-                var marker = layout.Markers.Single(m => m.Kind == kind && m.Station == Station);
-                Assert.That(marker.Position.y - floor, Is.EqualTo(5f).Within(0.01f), kind.ToString());
-            }
+            var lever = layout.Markers.Single(m => m.Kind == MarkerKind.Lever && m.Station == Station);
+            Assert.That(lever.Position.y - floor, Is.EqualTo(5f).Within(0.01f));
             var target = layout.Markers.Single(m => m.Kind == MarkerKind.LaunchTarget && m.Station == Station);
             Assert.That(target.Position.y - floor, Is.GreaterThan(5f));
+            Assert.That(layout.Markers.Any(m => m.Kind == MarkerKind.PlateTruck && m.Station == Station), Is.False, "no crate plate");
+        }
+
+        [Test]
+        public void WorkingTheSeesawTheLeverAndTheElevatorShareALinkAndNoRampStandsIn()
+        {
+            var layout = CourseLayout.Compute(Spec(working: true));
+            Assert.That(layout.Pieces.Any(p => p.Station == Station && p.Kind == PieceKind.Slope), Is.False);
+            int Link(MarkerKind kind) => layout.Markers.Single(m => m.Kind == kind && m.Station == Station).Link;
+            Assert.That(Link(MarkerKind.Lever), Is.Not.EqualTo(CourseMarkerData.NoLink));
+            Assert.That(Link(MarkerKind.Elevator), Is.EqualTo(Link(MarkerKind.Lever)));
+            Assert.That(Link(MarkerKind.Seesaw), Is.Not.EqualTo(CourseMarkerData.NoLink));
+            Assert.That(Link(MarkerKind.Crate), Is.Not.EqualTo(CourseMarkerData.NoLink));
+        }
+
+        [Test]
+        public void NotWorkingTheSeesawNeedsNoMechanism()
+        {
+            var layout = CourseLayout.Compute(Spec());
+            foreach (var kind in new[] { MarkerKind.Lever, MarkerKind.Elevator, MarkerKind.Seesaw, MarkerKind.Crate })
+            {
+                Assert.That(layout.Markers.Single(m => m.Kind == kind && m.Station == Station).Link, Is.EqualTo(CourseMarkerData.NoLink), kind.ToString());
+            }
+        }
+
+        [Test]
+        public void TheSeesawsMarkerHoldsItsLean()
+        {
+            var layout = CourseLayout.Compute(Spec(working: true));
+            var board = layout.Markers.Single(m => m.Kind == MarkerKind.Seesaw && m.Station == Station);
+            Assert.That(board.Radius, Is.EqualTo(15f));
+            Assert.That(board.Size.z, Is.EqualTo(10f));
+        }
+
+        [Test]
+        public void AWorkingSeesawsCrateStandsClearOfTheBoard()
+        {
+            var spec = Spec(working: true);
+            Assert.That(CourseTestHelper.Validate(spec).Where(i => i.Station == Station), Is.Empty);
+            CourseTestHelper.Set(CourseTestHelper.Station<SeesawSettings>(spec), "_crateX", -16f);
+            CourseTestHelper.Set(CourseTestHelper.Station<SeesawSettings>(spec), "_crateZ", 20f);
+            Assert.That(CourseTestHelper.Validate(spec).Where(i => i.Station == Station).Select(i => i.Kind),
+                Has.Member(CourseIssueKind.OpeningsOverlap));
+        }
+
+        [Test]
+        public void AWorkingSeesawsHighEndMustBeWithinTheCranesReach()
+        {
+            var spec = Spec(working: true);
+            CourseTestHelper.Set(CourseTestHelper.Station<SeesawSettings>(spec), "_restAngle", 24f);
+            Assert.That(CourseTestHelper.Validate(spec).Where(i => i.Station == Station).Select(i => i.Kind),
+                Has.Member(CourseIssueKind.LedgeOutOfCraneReach));
         }
 
         [TestCase("_elevatorLength", 5f, CourseIssueKind.ElevatorTooSmall)]
@@ -81,7 +131,6 @@ namespace HaulHop.Tests.Course
         [TestCase("_buggyX", -29f, CourseIssueKind.ObjectOutsideRoad)]
         [TestCase("_leverRadius", 1f, CourseIssueKind.PlateTooSmall)]
         [TestCase("_leverX", -29f, CourseIssueKind.PlateOutsideRoad)]
-        [TestCase("_plateRadius", 2f, CourseIssueKind.PlateTooSmall)]
         [TestCase("_targetZ", 30f, CourseIssueKind.LedgeOutOfOrder)]
         [TestCase("_truckRampZ", 6f, CourseIssueKind.RampTooSteep)]
         [TestCase("_buggyRampZ", 20f, CourseIssueKind.RampTooSteep)]

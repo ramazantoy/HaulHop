@@ -104,3 +104,29 @@ boşluk en çok 18 m olduğundan nitro genişlikle zorunlu yapılamaz.
 | Yapılmadı | Tekrar oyna, skor/rekor, bitiş sesi ve efekti | Kapsam dışı |
 
 Doğrulama (Editor, yalnız host, Play + Step, 2026-12-17): `Gameplay`, iki araç kodla bitiş plakalarına, host'ta client hazır bayrağı reflection'la: `Waiting` → `Running` (süre 0:00.5, HUD süresi görünür) → 1 sn sonra `Finished`, süre 0:01.0'da donuk, sonuç penceresi "Süre: 0:01.0"; `CoopExit.ToMenu` Menü'ye döndü (0 error). Testler: tam EditMode 1113/1113 (`FinishRuleTests` 4, `RunClockTests` 4, `ClientStageRuleTests`/marker testleri güncellendi). **Elle denenmedi:** iki pencerede client'ta pencerenin ve plaka ışıklarının görünmesi, gerçek sürüşle bitiş, Maden zincirinin kendisi (F5'te bağlanacak: şimdilik bitiş plakalarına ulaşmak için zincir bağlı değil).
+
+## M11 F4: mancınık, 2026-12-18
+Kod `Scripts/Stations/` (`SeesawRule`, `SeesawZones`, `LaunchRule`, `LaunchLog`, `MechanismSeesaw`, `CatapultDrive`), kasa `Scripts/Cargo/`
+(`CargoKind`), şekil `SeesawShape`/`SeesawSettings._working`. Zincir: kamyon kasayı tahtanın yüksek ucuna bırakır → buggy tepeye
+fırlar → kolu çeker → asansör kamyonu çıkarır. Kullanıcı kararı: "kasa tepedeki plakaya" adımı çıktı (plaka işaretçisi kalktı,
+plakanın açacağı bir şey yoktu).
+
+| Konu | Karar | Gerekçe |
+|---|---|---|
+| Tahta | Kinematik kutu (`MechanismSeesaw`, `CourseBuilder.AddSeesaw`), menteşe/joint yok. Dikme boyu eğimden çıkar (alçak uç zemine değer); işaretçi `Radius` = yatış açısı (15°), `Size` = genişlik/kalınlık/boy. Dinlenirken alçak uç girişe bakar, buggy oraya sürüp durur. Hareketi smoothstep | Kalkışta tahta buggy'ye konuma göre değişen ek itme ve dönme veriyordu |
+| Kural | `SeesawRule`: kasa yüksek uçta `CrateSettleSeconds` (0,4) durunca devrilir (`FlipSeconds` 0,35); kasa gidince `SeesawHoldSeconds` (1,5) sonra `SeesawReturnSeconds` (2,5)'de döner. Fırlatma = dinlenmedeki tahtanın devrilmeye başladığı adım; yarı yoldan dönen tahta fırlatmadan yeniden devrilir. `SeesawZones` (saf): tahta çerçevesinde alçak uç (buggy) ve yüksek uç (kasa) | Zıplayan kasa tetiklemesin; denenebilir |
+| Fırlatma | Host buggy'ye `LaunchRule.Velocity` hızını verir (PhysX adım integrasyonunu taklit eder: önce hız, sonra konum; tepe ikiye bölmeyle). Tepe hedefin `LaunchApex` (1,5 m) üstü, iniş `LaunchTarget` işaretçisi. Sonra `LaunchGuideSeconds` (0,3 sn) buggy hesaplanan yörüngede tutulur (hız = v0 + g·t, açısal hız 0) | Tek atımlık hız tepeyi %14 kısa bırakıyordu (tahta teması, süspansiyon) ve ucu yakın duruşta buggy tahtadan açısal hız kapıp ~75° devriliyordu |
+| Kasa | Kalasla aynı kargo yolu: `CargoBody._kind` (`Crate`, 300 kg), `ICargo.IsPlank` (yuvaya yalnız kalas girer), `CargoHomes.Markers` kalas işaretçileri + bağlı kasa işaretçisi (sıra işaretçi sırası: kalaslar 0-1, kasa 2). `CrateNet` prefab'ı `GameplaySceneSetup` kurar | İkinci ağ yolu yazılmadı |
+| Ağ | Tahtanın transformu asansör platformlarıyla aynı `NetworkTransformUnreliable` tamponunda gider (`NetStations.Bind(lifts, boards)`, `Net Room`'da asansör + tahta sayısı kadar NT). `CatapultDrive` `NetStationsDrive.FixedTick`'te host'ta koşar; paket (`StationsPacking`) değişmedi. Client fırlatmayı host'un hızıyla görür | Tahta ve üstündeki buggy aynı andan çizilir |
+| Ayar | `StationsConfig`'te `Seesaw` başlığı; `SeesawSettings`: `_working`, `_restAngle`, `_crateX`; `_buggyX` -18 → -16 (vinç yan erişimi); `_plateZ/_plateRadius` kalktı. Kural: yüksek uç ≤ `MaxCraneLift` (10·sin15°+0,4 = 2,99 m) | Vinç erişimi |
+
+Host ölçümü (Editor, yalnız host, Play + Step, buggy ve kasa koda yerleştirilerek, 2026-12-18): beş duruş (tahta ortasından -3 m ± 0,5, yaw ±10°):
+tepe istenenden ≤ 0,02 m sapma (6,3-6,6 m), ilk tekerlek teması hedefe 0,9-1,2 m, hepsinde buggy tepede dik durdu (yalnız ilk hızla, tutma penceresiz: dört duruşta tepe ~0,9 m, iniş ~2,7 m kısa;
+beşincisi uçuşta ~75° dönüp devrildi). Tahta: yüksek uca bırakılan kasa 0,4 sn sonra devriliyor, kasa alınınca 4 sn'de dinlenmeye dönüyor, ikinci fırlatma
+çalışıyor. Kol (`Lever` durak 4, link 0) çekilince 5. hareketli (asansör) 5 sn'de %100 açılıyor; grafik 5 anahtar / 5 hareketli. `ClaudeValidate.All` 0/0.
+Testler: `SeesawRuleTests` 9, `LaunchRuleTests` 5, `SeesawZonesTests` 4, `LaunchLogTests` 4, kargo ve şekil testleri güncellendi (Stations 67, Cargo 16,
+Course 227 geçti); her dosyada kod bir kez bozulup test kırıldı (kasa yuvası testi ilk seferde zayıf çıktı, güçlendirildi).
+
+**Elle denenmedi (iki pencere / gerçek girdi):** vinçle kasayı evinden alıp tahtanın yüksek ucuna bırakmak (yüksek uç 2,99 m, kamyon tahtadan ~0,9 m açıklıkta,
+vinç 30°'de yanal erişim 4,7 m); gerçek sürüşle alçak uca çıkıp durmak (15° yamaçta el freni); client'ta tahtanın ve fırlayan buggy'nin akıcılığı;
+fırlatma sırasında kamera; Tahta ya da kasa düşünce kasanın eve dönüşü iki pencerede. Kasa evi (x -6, z 17) ve tahta sayıları ilk ayar, oynanışla ayarlanır.

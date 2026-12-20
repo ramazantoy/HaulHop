@@ -227,7 +227,8 @@ public static class ClaudeGameplaySceneSetup
         var elevators = 0;
         foreach (var marker in Object.FindObjectsByType<CourseMarker>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (marker.Kind == MarkerKind.Elevator && marker.Link != CourseMarkerData.NoLink) elevators++;
+            // The elevators' platforms and the seesaws' boards share the room's syncs, platforms first (NetStations.Bind).
+            if ((marker.Kind == MarkerKind.Elevator || marker.Kind == MarkerKind.Seesaw) && marker.Link != CourseMarkerData.NoLink) elevators++;
         }
         var room = GameObject.Find("Net Room");
         var net = room.GetComponent<NetStations>();
@@ -269,32 +270,46 @@ public static class ClaudeGameplaySceneSetup
         var markers = new List<CourseMarkerData>();
         foreach (var marker in course.GetComponentsInChildren<CourseMarker>(true))
         {
-            if (marker.Kind != MarkerKind.Plank) continue;
             markers.Add(new CourseMarkerData(marker.Kind, marker.transform.position, marker.transform.eulerAngles.y, marker.Radius,
                 marker.Size, marker.Station, marker.Link));
         }
+        // One piece of cargo per home, in the order of the markers: a plank for a plank marker, a crate for a crate marker.
+        var homeMarkers = CargoHomes.Markers(markers);
         var homes = CargoHomes.From(markers);
-        var size = markers.Count > 0 ? markers[0].Size : new Vector3(2.3f, 0.36f, 11f);
         // Loaded after the scene: opening a scene unloads assets that nothing refers to.
         var config = LoadOrCreate<CargoConfig>("Assets/Game/Stations/Cargo.asset");
-        var prefab = NetPlankPrefab(size, config);
+        var prefabs = new Dictionary<MarkerKind, GameObject>();
+        foreach (var marker in homeMarkers)
+        {
+            if (prefabs.ContainsKey(marker.Kind)) continue;
+            prefabs[marker.Kind] = marker.Kind == MarkerKind.Crate
+                ? NetCargoPrefab("Crate", marker.Size, CargoKind.Crate, config)
+                : NetCargoPrefab("Plank", marker.Size, CargoKind.Plank, config);
+        }
 
         var root = GameObject.Find("Cargo");
         if (root == null) root = new GameObject("Cargo");
-        var planks = new List<NetCargo>(root.GetComponentsInChildren<NetCargo>(true));
-        while (planks.Count > homes.Count)
+        var existing = new List<NetCargo>(root.GetComponentsInChildren<NetCargo>(true));
+        var planks = new List<NetCargo>();
+        for (var i = 0; i < homes.Count; i++)
         {
-            Object.DestroyImmediate(planks[planks.Count - 1].gameObject);
-            planks.RemoveAt(planks.Count - 1);
-        }
-        while (planks.Count < homes.Count)
-        {
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, root.transform);
+            var wantsPlank = homeMarkers[i].Kind == MarkerKind.Plank;
+            if (i < existing.Count && existing[i] != null && existing[i].Body.Kind == (wantsPlank ? CargoKind.Plank : CargoKind.Crate))
+            {
+                planks.Add(existing[i]);
+                existing[i] = null;
+                continue;
+            }
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[homeMarkers[i].Kind], root.transform);
             planks.Add(instance.GetComponent<NetCargo>());
+        }
+        foreach (var left in existing)
+        {
+            if (left != null) Object.DestroyImmediate(left.gameObject);
         }
         for (var i = 0; i < planks.Count; i++)
         {
-            planks[i].name = "Plank " + (i + 1);
+            planks[i].name = (homeMarkers[i].Kind == MarkerKind.Crate ? "Crate " : "Plank ") + (i + 1);
             planks[i].transform.SetPositionAndRotation(homes[i].position, homes[i].rotation);
         }
 
@@ -308,27 +323,27 @@ public static class ClaudeGameplaySceneSetup
         return planks.Count;
     }
 
-    /// <summary>The greybox plank and its network variant; made once, the collider checked against the course's plank size after.</summary>
-    private static GameObject NetPlankPrefab(Vector3 size, CargoConfig config)
+    /// <summary>The greybox plank or crate and its network variant; made once, the collider checked against the course's size after.</summary>
+    private static GameObject NetCargoPrefab(string name, Vector3 size, CargoKind kind, CargoConfig config)
     {
         const string folder = "Assets/Game/Stations/Cargo";
-        const string plankPath = folder + "/Plank.prefab";
-        const string netPath = "Assets/Game/Network/Prefabs/PlankNet.prefab";
+        var plankPath = $"{folder}/{name}.prefab";
+        var netPath = $"Assets/Game/Network/Prefabs/{name}Net.prefab";
         Directory.CreateDirectory(folder);
         var plank = AssetDatabase.LoadAssetAtPath<GameObject>(plankPath);
         if (plank == null)
         {
             // Not the course's wood: that one is painted in world space and would slide over a moving plank.
-            var materialPath = folder + "/Plank.mat";
+            var materialPath = $"{folder}/{name}.mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(materialPath);
             if (material == null)
             {
                 material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                material.SetColor("_BaseColor", new Color(0.45f, 0.29f, 0.16f));
+                material.SetColor("_BaseColor", kind == CargoKind.Crate ? new Color(0.78f, 0.45f, 0.12f) : new Color(0.45f, 0.29f, 0.16f));
                 material.SetFloat("_Smoothness", 0.2f);
                 AssetDatabase.CreateAsset(material, materialPath);
             }
-            var built = new GameObject("Plank");
+            var built = new GameObject(name);
             var body = built.AddComponent<Rigidbody>();
             built.AddComponent<BoxCollider>().size = size;
             var look = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -339,13 +354,16 @@ public static class ClaudeGameplaySceneSetup
             look.GetComponent<Renderer>().sharedMaterial = material;
             var cargo = built.AddComponent<CargoBody>();
             Wire(cargo, ("_body", body), ("_config", config));
+            var cargoSo = new SerializedObject(cargo);
+            cargoSo.FindProperty("_kind").enumValueIndex = (int)kind;
+            cargoSo.ApplyModifiedPropertiesWithoutUndo();
             Wire(built.AddComponent<Magnetic>(), ("_body", body), ("_cargo", cargo));
             plank = PrefabUtility.SaveAsPrefabAsset(built, plankPath);
             Object.DestroyImmediate(built);
         }
         if (plank.GetComponent<BoxCollider>().size != size)
         {
-            throw new System.InvalidOperationException($"Plank.prefab is {plank.GetComponent<BoxCollider>().size}, the course's plank {size}: delete the prefab and run again.");
+            throw new System.InvalidOperationException($"{name}.prefab is {plank.GetComponent<BoxCollider>().size}, the course's {name.ToLowerInvariant()} {size}: delete the prefab and run again.");
         }
 
         var net = AssetDatabase.LoadAssetAtPath<GameObject>(netPath);

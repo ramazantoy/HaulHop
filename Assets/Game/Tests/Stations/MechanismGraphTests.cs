@@ -82,18 +82,20 @@ namespace HaulHop.Tests.Stations
             var graph = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
 
             // The river gate: the buggy's lever and the gate. The high ledge: the buggy's plate and its gate, the lever and the elevator.
-            // The ravine: the lever and the depot's gate.
-            Assert.That(graph.Switches.Count, Is.EqualTo(4));
-            Assert.That(graph.Movers.Count, Is.EqualTo(4));
-            Assert.That(graph.Switches.Select(s => s.Latching), Is.EqualTo(new[] { true, false, true, true }));
+            // The ravine: the lever and the depot's gate. The seesaw: the lever on top and the elevator.
+            Assert.That(graph.Switches.Count, Is.EqualTo(5));
+            Assert.That(graph.Movers.Count, Is.EqualTo(5));
+            Assert.That(graph.Switches.Select(s => s.Latching), Is.EqualTo(new[] { true, false, true, true, true }));
             Assert.That(graph.Switches.Any(s => s.Truck), Is.False, "the buggy works every switch");
-            Assert.That(graph.Movers.Select(m => m.Elevator), Is.EqualTo(new[] { false, false, true, false }));
+            Assert.That(graph.Movers.Select(m => m.Elevator), Is.EqualTo(new[] { false, false, true, false, true }));
             Assert.That(graph.IsComplete(), Is.True);
-            Assert.That(graph.Wanted(0, new[] { true, false, false, false }), Is.True, "the first lever opens the first gate");
-            Assert.That(graph.Wanted(1, new[] { true, false, false, false }), Is.False);
-            Assert.That(graph.Wanted(1, new[] { false, true, false, false }), Is.True);
-            Assert.That(graph.Wanted(2, new[] { false, false, true, false }), Is.True);
-            Assert.That(graph.Wanted(3, new[] { false, false, false, true }), Is.True);
+            Assert.That(graph.Wanted(0, new[] { true, false, false, false, false }), Is.True, "the first lever opens the first gate");
+            Assert.That(graph.Wanted(1, new[] { true, false, false, false, false }), Is.False);
+            Assert.That(graph.Wanted(1, new[] { false, true, false, false, false }), Is.True);
+            Assert.That(graph.Wanted(2, new[] { false, false, true, false, false }), Is.True);
+            Assert.That(graph.Wanted(3, new[] { false, false, false, true, false }), Is.True);
+            Assert.That(graph.Wanted(4, new[] { false, false, false, false, true }), Is.True, "the seesaw's lever lifts its elevator");
+            Assert.That(graph.Wanted(4, new[] { false, false, false, true, false }), Is.False);
         }
 
         [Test]
@@ -103,6 +105,7 @@ namespace HaulHop.Tests.Stations
             CourseTestHelper.Set(CourseTestHelper.Station<HighLedgeSettings>(spec), "_working", false);
             CourseTestHelper.Set(CourseTestHelper.Station<GateTunnelSettings>(spec), "_working", false);
             CourseTestHelper.Set(CourseTestHelper.Station<RavineSettings>(spec), "_working", false);
+            CourseTestHelper.Set(CourseTestHelper.Station<SeesawSettings>(spec), "_working", false);
             var graph = MechanismGraph.From(CourseLayout.Compute(spec).Markers);
             Assert.That(graph.Switches, Is.Empty);
             Assert.That(graph.Movers, Is.Empty);

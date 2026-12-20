@@ -40,6 +40,47 @@ namespace HaulHop.Stations
         [SerializeField, Min(0.05f), Tooltip("Time the lever takes to swing from one side to the other (s).")]
         private float _leverSwingSeconds = 0.3f;
 
+        [Header("Seesaw")]
+        [SerializeField, Min(0f), Tooltip("How long a crate must lie on the seesaw's high end before it tips (s).")]
+        private float _crateSettleSeconds = 0.4f;
+
+        [SerializeField, Min(0.05f), Tooltip("Time the seesaw takes to tip (s).")]
+        private float _flipSeconds = 0.35f;
+
+        [SerializeField, Min(0f), Tooltip("How long a tipped seesaw waits after its crate has left before it goes back (s).")]
+        private float _seesawHoldSeconds = 1.5f;
+
+        [SerializeField, Min(0.1f), Tooltip("Time the seesaw takes to go back to rest (s).")]
+        private float _seesawReturnSeconds = 2.5f;
+
+        [SerializeField, Range(0.5f, 6f), Tooltip("How far from the low end's tip along the board the buggy is thrown from (m).")]
+        private float _seatLength = 4f;
+
+        [SerializeField, Range(0.5f, 6f), Tooltip("How far from the high end's tip along the board a crate counts as on it (m).")]
+        private float _crateZoneLength = 4f;
+
+        [SerializeField, Range(0.5f, 4f), Tooltip("How high above the board a vehicle's or crate's middle may be and still count as on it (m).")]
+        private float _zoneHeight = 2.5f;
+
+        [SerializeField, Range(0f, 8f), Tooltip("How high above the landing point the thrown buggy peaks (m).")]
+        private float _launchApex = 1.5f;
+
+        [SerializeField, Range(0.5f, 1.5f), Tooltip("Scales the launch velocity: 1 puts the buggy where the calculation says, more or less makes up for what it loses.")]
+        private float _launchScale = 1f;
+
+        [SerializeField, Range(0f, 1f), Tooltip("For this long after the launch the buggy is held on the calculated flight, untouched by the board it leaves (s).")]
+        private float _launchGuideSeconds = 0.3f;
+
+        public float CrateSettleSeconds => _crateSettleSeconds;
+        public float FlipSeconds => _flipSeconds;
+        public float SeesawHoldSeconds => _seesawHoldSeconds;
+        public float SeesawReturnSeconds => _seesawReturnSeconds;
+        public float SeatLength => _seatLength;
+        public float CrateZoneLength => _crateZoneLength;
+        public float ZoneHeight => _zoneHeight;
+        public float LaunchApex => _launchApex;
+        public float LaunchScale => _launchScale;
+        public float LaunchGuideSeconds => _launchGuideSeconds;
         public float ElevatorTravelSeconds => _elevatorTravelSeconds;
         public float LeverAngle => _leverAngle;
         public float LeverSwingSeconds => _leverSwingSeconds;

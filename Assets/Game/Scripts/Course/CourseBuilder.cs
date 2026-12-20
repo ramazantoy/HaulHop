@@ -20,6 +20,8 @@ namespace HaulHop.Course
         private const float SeatFrame = 0.12f;
         private const float ModelPlateThickness = 0.08f;
         private const float PlatformThickness = 0.3f;
+        private const float SeesawFloorClearance = 0.02f;
+        private const float SeesawPostWidth = 0.5f;
         private const float LeverHeight = 1.4f;
         private const float LeverArm = 1.6f;
         private const float PoleRadius = 0.12f;
@@ -118,6 +120,7 @@ namespace HaulHop.Course
                 case MarkerKind.Gate when data.Link != CourseMarkerData.NoLink: AddGate(go, data.Size, palette); break;
                 case MarkerKind.Elevator when data.Link != CourseMarkerData.NoLink: AddElevator(go, data.Size, palette); break;
                 case MarkerKind.Lever when data.Link != CourseMarkerData.NoLink: AddLever(go, data.Radius, palette); break;
+                case MarkerKind.Seesaw when data.Link != CourseMarkerData.NoLink: AddSeesaw(go, data.Size, data.Radius, palette); break;
                 case MarkerKind.CheckpointTruck:
                 case MarkerKind.CheckpointBuggy:
                 case MarkerKind.MidpointTruck:
@@ -211,6 +214,38 @@ namespace HaulHop.Course
             rigid.isKinematic = true;
             rigid.interpolation = RigidbodyInterpolation.Interpolate;
             marker.AddComponent<MechanismLift>().Configure(rigid, body, rest, size.y - PlatformThickness, true);
+        }
+
+        /// <summary>
+        /// A seesaw: a post and a kinematic board on it, leaning at rest with its low end towards the entry. The marker's size is the
+        /// board's width, thickness and length and its radius how far it leans (degrees); the post is as high as that makes the low
+        /// end just clear the floor.
+        /// </summary>
+        private static void AddSeesaw(GameObject marker, Vector3 size, float angle, CoursePalette palette)
+        {
+            var pivotHeight = size.z * 0.5f * Mathf.Sin(angle * Mathf.Deg2Rad) + size.y * 0.5f + SeesawFloorClearance;
+
+            var post = new GameObject("Post");
+            post.transform.SetParent(marker.transform, false);
+            post.transform.localPosition = Vector3.up * (pivotHeight * 0.5f);
+            post.transform.localScale = new Vector3(SeesawPostWidth, pivotHeight * 0.5f, SeesawPostWidth);
+            post.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
+            post.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Metal);
+
+            var board = new GameObject("Board");
+            board.transform.SetParent(marker.transform, false);
+            board.transform.localPosition = Vector3.up * pivotHeight;
+            board.transform.localRotation = Quaternion.Euler(-angle, 0f, 0f);
+            board.AddComponent<BoxCollider>().size = size;
+            var look = new GameObject("Look");
+            look.transform.SetParent(board.transform, false);
+            look.transform.localScale = size;
+            look.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
+            look.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Wood);
+            var body = board.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            marker.AddComponent<MechanismSeesaw>().Configure(body, size, angle);
         }
 
         /// <summary>A lever: a disk to stand on, a post and an arm that swings from it. The arm turns about the marker's X axis.</summary>

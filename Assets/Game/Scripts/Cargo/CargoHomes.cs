@@ -5,8 +5,8 @@ using UnityEngine;
 namespace HaulHop.Cargo
 {
     /// <summary>
-    /// Where the course's cargo waits: one home for each plank marker, in the order of the markers, so both machines of a co-op
-    /// session give the same plank the same home.
+    /// Where the course's cargo waits: one home for each plank marker and each working crate marker, in the order of the markers,
+    /// so both machines of a co-op session give the same piece the same home.
     /// </summary>
     public static class CargoHomes
     {
@@ -28,13 +28,26 @@ namespace HaulHop.Cargo
             return seats;
         }
 
+        /// <summary>The markers that are a piece of cargo's home, in order: every plank and each crate of a working seesaw.</summary>
+        public static List<CourseMarkerData> Markers(IEnumerable<CourseMarkerData> markers)
+        {
+            var homes = new List<CourseMarkerData>();
+            foreach (var marker in markers)
+            {
+                if (marker.Kind == MarkerKind.Plank || (marker.Kind == MarkerKind.Crate && marker.Link != CourseMarkerData.NoLink))
+                {
+                    homes.Add(marker);
+                }
+            }
+            return homes;
+        }
+
         public static List<Pose> From(IEnumerable<CourseMarkerData> markers)
         {
             var homes = new List<Pose>();
-            foreach (var marker in markers)
+            foreach (var marker in Markers(markers))
             {
-                if (marker.Kind != MarkerKind.Plank) continue;
-                // A marker sits on what the plank rests on; the plank's body is centred.
+                // A marker sits on what the piece rests on; its body is centred.
                 var middle = marker.Position + Vector3.up * (marker.Size.y * 0.5f + Lift);
                 homes.Add(new Pose(middle, Quaternion.Euler(0f, marker.Yaw, 0f)));
             }

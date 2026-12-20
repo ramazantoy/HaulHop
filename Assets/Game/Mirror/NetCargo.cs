@@ -26,6 +26,8 @@ namespace HaulHop.Network
 
         public bool Held => _body.Held;
 
+        public bool IsPlank => _body.Kind == CargoKind.Plank;
+
         public override void OnStartClient()
         {
             if (!isServer) _body.BecomeProxy();

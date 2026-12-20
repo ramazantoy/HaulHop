@@ -9,6 +9,9 @@ namespace HaulHop.Cargo
         [SerializeField, Range(20f, 2000f), Tooltip("Mass of a plank (kg).")]
         private float _plankMass = 250f;
 
+        [SerializeField, Range(20f, 2000f), Tooltip("Mass of the seesaw's crate (kg).")]
+        private float _crateMass = 300f;
+
         [SerializeField, Range(0f, 2f), Tooltip("Slows a plank's turning.")]
         private float _plankAngularDamping = 0.5f;
 
@@ -39,6 +42,7 @@ namespace HaulHop.Cargo
         public Color SeatColor => _seatColor;
         public Color ReadyColor => _readyColor;
         public float PlankMass => _plankMass;
+        public float CrateMass => _crateMass;
         public float PlankAngularDamping => _plankAngularDamping;
         public float FallDepth => _fallDepth;
     }

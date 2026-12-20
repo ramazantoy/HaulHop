@@ -65,7 +65,7 @@ namespace HaulHop.Cargo
                 }
                 var piece = _cargo[i];
                 if (Fallen(piece.Pose.position, _homes[i].position, _fallDepth)) piece.PutAt(_homes[i]);
-                else if (!piece.Held) Take(i);
+                else if (piece.IsPlank && !piece.Held) Take(i);
             }
         }
 

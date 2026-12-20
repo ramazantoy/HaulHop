@@ -192,12 +192,15 @@ MonoBehaviour:
           _openSide: 2
           _ledgeSide: 0
           _ledgeWidth: 8
+        _working: 1
         _cliffZ: 36
         _cliffHeight: 5
-        _buggyX: -18
+        _buggyX: -16
         _seesawZ: 22
         _seesawLength: 10
         _seesawWidth: 3.8
+        _restAngle: 15
+        _crateX: -6
         _crateZ: 17
         _targetZ: 44
         _leverX: -22
@@ -206,8 +209,6 @@ MonoBehaviour:
         _truckX: 12
         _elevatorWidth: 8
         _elevatorLength: 7.8
-        _plateZ: 52
-        _plateRadius: 3.6
         _rampWidth: 8
         _buggyRampZ: 16
         _truckRampZ: 2
