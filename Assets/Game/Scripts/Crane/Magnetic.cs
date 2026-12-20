@@ -20,6 +20,12 @@ namespace HaulHop.Crane
 
         public Rigidbody Body => _body;
 
+        /// <summary>Cargo, not a vehicle: the magnet keeps it level while it holds it.</summary>
+        public bool IsCargo => _cargo != null;
+
+        /// <summary>A plank: it has a front and a back, and the magnet lines it up with the truck.</summary>
+        public bool IsPlank => _cargo != null && _cargo.Kind == CargoKind.Plank;
+
         /// <summary>Whether the magnet may take hold: not of a plank that has gone into its seat.</summary>
         public bool CanHold => _cargo == null || !_cargo.Seated;
 

@@ -171,6 +171,19 @@ namespace HaulHop.Crane
             else if (_load == null) Grab();
 
             DampSwing(TipInWorld(tip), deltaTime);
+            LevelLoad();
+        }
+
+        /// <summary>A held cargo is kept level: taken off its middle, a long plank would hang tilted and turning.</summary>
+        private void LevelLoad()
+        {
+            if (_load == null || !_load.IsCargo) return;
+            var body = _load.Body;
+            if (body == null) return;
+            var heading = _config.PlankHeadingStiffness;
+            body.AddTorque(LoadLevel.Acceleration(body.transform.up, body.transform.forward, _vehicle.Body.transform.forward,
+                body.angularVelocity, _config.LoadLevelStiffness, _load.IsPlank ? heading : 0f, _config.LoadLevelDamping),
+                ForceMode.Acceleration);
         }
 
         private void Present()

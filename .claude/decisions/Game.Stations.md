@@ -156,3 +156,19 @@ Vehicles 76 geçti; `ClaudeValidate.All` 0/0.
 Play'de ölçülmedi); buggy'nin set başından atlayışı ve inişi (nitroyla iniş seti aşıp tırmanışa çıkabilir); kalasları mıknatısla yığından alıp hendeğe taşıma
 (kamyon yığının solunda x≈15, kalas iki yuvada yan yana, hendeğin kenarında bom indirilirken kabine binmesi); gerçek sürüşle zincir, iki pencerede client'ta
 kapı/kalas/asansör/bitiş; kapı duvarının sol şeritten dolaşılamadığı (testle geometriye bakıldı, kamyonla denenmedi).
+
+## M14: parkuru bitirmek, 2026-12-21
+Kod okuması: beş durağın `_working` bayrağı açık, bütün linkler eşleşiyor, `ClaudeValidate.All` 0/0, bitiş `StationsCleared`'a bağlı değil. Ölçüm host'ta, Play + Step, araçlar ve vinç koda sürülerek.
+
+| Adım | Sonuç |
+|---|---|
+| Maden: vinç buggy'yi 3 m sete koyar | Çalışıyor (buggy dik, kenardan 1,8 m içeride, kamyon yatması ≤ 6°) |
+| Buggy 10 m boşluğu nitrosuz atlar, tırmanır, kolu çeker | Çalışıyor (15 m/s); asansör 0 → 1,00 |
+| Buggy plakada → kapı, kamyon geçer | Çalışıyor |
+| Kalas yığından alınır, kabin üstünden öne çevrilir, yuvaya bırakılır | **Düzeltildi:** asılı kalas 15-69° eğilip yaw 100°'ye kadar dönüyordu; `LoadLevel` (`Game.Crane.md`) sonrası yuvaya 3/4 oturdu |
+| Asansörle çıkış, kliften 0,2 m boşluk, iki bitiş plakası | Çalışıyor: kamyon pürüzsüz geçti, `Phase: Finished`, süre dondu (14,56 sn) |
+| Mancınık: kasa vinçle yüksek uca bırakılır | Çalışıyor (kamyon tahtadan ~0,9 m yanda, tahta `Tip` 1,00'a devrildi) |
+| Hendeğe düşen kamyon | Orta noktaya döndü, kalas eve gitti |
+
+**Ölçülmedi:** kalasın yığından hendeğe sürerek taşınması (gerçek sürüş), Yüksek Set ve Yarık'ın vinç adımları (Maden'le aynı yöntem ve geometri), kasanın evinden alınıp tahtaya taşınması, client tarafı, kayıtlı durak 5'ten `Resume` ile bitiş. Hendek kenarında koruma yok: kamyon düşebilir (kayıp yalnız zaman). Model/asset işi ayrı: mancınık tahtası, kalas, kasa, yuva çerçevesi, checkpoint görünümü hâlâ placeholder.
+

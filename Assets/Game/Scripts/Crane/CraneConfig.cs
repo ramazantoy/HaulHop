@@ -44,6 +44,15 @@ namespace HaulHop.Crane
         [SerializeField, Min(0f), Tooltip("How fast a hanging magnet and load lose their swing under the boom (1/s).")]
         private float _swingDamping = 0.6f;
 
+        [SerializeField, Min(0f), Tooltip("How hard the magnet turns a held cargo back to level (1/s²). 0 lets it hang like a pendulum.")]
+        private float _loadLevelStiffness = 80f;
+
+        [SerializeField, Min(0f), Tooltip("How fast a held cargo loses its turning (1/s).")]
+        private float _loadLevelDamping = 12f;
+
+        [SerializeField, Min(0f), Tooltip("How hard a held plank turns to the truck's heading, or its opposite (1/s²). 0 lets it keep its own.")]
+        private float _plankHeadingStiffness = 36f;
+
         [Header("Joints")]
         [SerializeField, Range(1, 100), Tooltip("Solver iterations of the magnet's body.")]
         private int _solverIterations = 30;
@@ -109,6 +118,9 @@ namespace HaulHop.Crane
         public float MagnetAngle => _magnetAngle;
         public float MagnetAngularDamping => _magnetAngularDamping;
         public float SwingDamping => _swingDamping;
+        public float LoadLevelStiffness => _loadLevelStiffness;
+        public float LoadLevelDamping => _loadLevelDamping;
+        public float PlankHeadingStiffness => _plankHeadingStiffness;
         public int SolverIterations => _solverIterations;
         public float CableMassScale => _cableMassScale;
         public float GripMassScale => _gripMassScale;
