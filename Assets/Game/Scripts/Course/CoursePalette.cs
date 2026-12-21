@@ -42,6 +42,16 @@ namespace HaulHop.Course
 
         [SerializeField] private Material _leverMaterial;
 
+        [SerializeField, Tooltip("A seesaw's board; its long axis is the model's X, stretched to the board's size. Empty draws a plain box.")]
+        private Mesh _seesawBoardMesh;
+
+        [SerializeField] private Material _seesawBoardMaterial;
+
+        [SerializeField, Tooltip("A seesaw's post; as high as the board's pivot and stretched to the post's width. Empty draws a plain cylinder.")]
+        private Mesh _seesawPostMesh;
+
+        [SerializeField] private Material _seesawPostMaterial;
+
         [Header("Terrain")]
         [SerializeField, Tooltip("In order: sand, light rock, mid rock, dark rock, road.")]
         private TerrainLayer[] _terrainLayers = new TerrainLayer[5];
@@ -60,6 +70,10 @@ namespace HaulHop.Course
         public Material ElevatorMaterial => _elevatorMaterial;
         public Mesh LeverMesh => _leverMesh;
         public Material LeverMaterial => _leverMaterial;
+        public Mesh SeesawBoardMesh => _seesawBoardMesh;
+        public Material SeesawBoardMaterial => _seesawBoardMaterial;
+        public Mesh SeesawPostMesh => _seesawPostMesh;
+        public Material SeesawPostMaterial => _seesawPostMaterial;
         public Material PlateMaterial => _plateMaterial;
         public TerrainLayer[] TerrainLayers => _terrainLayers;
 

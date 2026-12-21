@@ -1,4 +1,4 @@
-// Gives the course palette the gate, plate, elevator and lever models (Assets/Game/Stations/Art): their materials, and the meshes out of the FBX files.
+// Gives the course palette the gate, plate, elevator, lever, seesaw and later models (Assets/Game/Stations/Art): their materials, and the meshes out of the FBX files.
 // Run: unity command script run --file .claude/scripts/StationArtSetup.cs --entry ClaudeStationArtSetup.Run
 // Then rebuild the course (GameplaySceneSetup.cs, or the Course's Rebuild button).
 using HaulHop.Course;
@@ -29,10 +29,21 @@ public static class ClaudeStationArtSetup
         so.FindProperty("_elevatorMaterial").objectReferenceValue = elevatorMaterial;
         so.FindProperty("_leverMesh").objectReferenceValue = Mesh($"{Art}/Lever/Lever.fbx");
         so.FindProperty("_leverMaterial").objectReferenceValue = leverMaterial;
+        Optional(so, "_seesawBoardMesh", "_seesawBoardMaterial", "SeesawBoard");
+        Optional(so, "_seesawPostMesh", "_seesawPostMaterial", "SeesawPost");
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(palette);
         AssetDatabase.SaveAssetIfDirty(palette);
         return "ok";
+    }
+
+    /// <summary>A model that may not be made yet: left as it is when its files are missing.</summary>
+    private static void Optional(SerializedObject so, string meshField, string materialField, string name)
+    {
+        var path = $"{Art}/{name}/{name}.fbx";
+        if (AssetDatabase.LoadMainAssetAtPath(path) == null) return;
+        so.FindProperty(meshField).objectReferenceValue = Mesh(path);
+        so.FindProperty(materialField).objectReferenceValue = Material($"{Art}/Materials/{name}.mat", $"{Art}/{name}/{name}_base_color.png");
     }
 
     private static Mesh Mesh(string path)

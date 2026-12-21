@@ -22,6 +22,7 @@ namespace HaulHop.Course
         private const float PlatformThickness = 0.3f;
         private const float SeesawFloorClearance = 0.02f;
         private const float SeesawPostWidth = 0.5f;
+        private const float SeesawPostShare = 0.6f;
         private const float LeverHeight = 1.4f;
         private const float LeverArm = 1.6f;
         private const float PoleRadius = 0.12f;
@@ -231,6 +232,7 @@ namespace HaulHop.Course
             post.transform.localScale = new Vector3(SeesawPostWidth, pivotHeight * 0.5f, SeesawPostWidth);
             post.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
             post.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Metal);
+            if (palette.SeesawPostMesh != null) DressPost(post, pivotHeight, size.x * SeesawPostShare, palette);
 
             var board = new GameObject("Board");
             board.transform.SetParent(marker.transform, false);
@@ -242,10 +244,37 @@ namespace HaulHop.Course
             look.transform.localScale = size;
             look.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
             look.AddComponent<MeshRenderer>().sharedMaterial = palette.Surface(CourseSurface.Wood);
+            if (palette.SeesawBoardMesh != null) DressBoard(look, size, palette);
             var body = board.AddComponent<Rigidbody>();
             body.isKinematic = true;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             marker.AddComponent<MechanismSeesaw>().Configure(body, size, angle);
+        }
+
+        /// <summary>The board's model in place of the plain box: its long axis is Z in the model, as the board's, stretched to the board's size.</summary>
+        private static void DressBoard(GameObject look, Vector3 size, CoursePalette palette)
+        {
+            var bounds = palette.SeesawBoardMesh.bounds;
+            var scale = new Vector3(size.x / bounds.size.x, size.y / bounds.size.y, size.z / bounds.size.z);
+            // The model sits in a child of the board itself, not of the box that is scaled to the board's size.
+            var model = new GameObject("Model");
+            model.transform.SetParent(look.transform.parent, false);
+            model.transform.localScale = scale;
+            model.transform.localPosition = -Vector3.Scale(bounds.center, scale);
+            model.AddComponent<MeshFilter>().sharedMesh = palette.SeesawBoardMesh;
+            model.AddComponent<MeshRenderer>().sharedMaterial = palette.SeesawBoardMaterial;
+            Object.DestroyImmediate(look);
+        }
+
+        /// <summary>The post's model in place of the cylinder: standing on the floor, as high as the pivot and as wide as asked, as deep as it is wide.</summary>
+        private static void DressPost(GameObject post, float height, float width, CoursePalette palette)
+        {
+            var bounds = palette.SeesawPostMesh.bounds;
+            var scale = new Vector3(width / bounds.size.x, height / bounds.size.y, width / bounds.size.z);
+            post.transform.localScale = scale;
+            post.transform.localPosition = new Vector3(0f, -(bounds.min.y) * scale.y, 0f);
+            post.GetComponent<MeshFilter>().sharedMesh = palette.SeesawPostMesh;
+            post.GetComponent<MeshRenderer>().sharedMaterial = palette.SeesawPostMaterial;
         }
 
         /// <summary>A lever: a disk to stand on, a post and an arm that swings from it. The arm turns about the marker's X axis.</summary>

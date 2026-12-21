@@ -172,3 +172,11 @@ Kod okuması: beş durağın `_working` bayrağı açık, bütün linkler eşle�
 
 **Ölçülmedi:** kalasın yığından hendeğe sürerek taşınması (gerçek sürüş), Yüksek Set ve Yarık'ın vinç adımları (Maden'le aynı yöntem ve geometri), kasanın evinden alınıp tahtaya taşınması, client tarafı, kayıtlı durak 5'ten `Resume` ile bitiş. Hendek kenarında koruma yok: kamyon düşebilir (kayıp yalnız zaman). Model/asset işi ayrı: mancınık tahtası, kalas, kasa, yuva çerçevesi, checkpoint görünümü hâlâ placeholder.
 
+## M15: placeholder'ların Meshy modelleriyle değişmesi, 2026-12-21
+Hat kapı/plakadakiyle aynı: nano-banana konsept → `meshy-t2` smart topology (2500-3000 üçgen) → `meshy-n1` doku, `Assets/Game/Stations/Art/<Parça>/`. Collider'lar ve kütleler değişmez; model yalnız görünüm.
+| Faz | Karar |
+|---|---|
+| F1 kargo | Kalas ve kasa: `.claude/scripts/CargoArtSetup.cs` `Plank.prefab`/`Crate.prefab`'in `Look` çocuğunu model ve dokuyla değiştirir (kalasın modeli X ekseninde uzun, 90° döndürülür; collider kutusuna esnetilir). `PlankNet`/`CrateNet` kalıtır |
+| F2 mancınık | Tahta (modelin uzun ekseni Z) ve mesnet (taş kaide + ahşap A çatı, yükseklik pivot kadar, genişlik tahtanın %60'ı): `CoursePalette._seesawBoard/_seesawPost` + `CourseBuilder.DressBoard/DressPost`; `StationArtSetup.cs` dosyalar varsa palete bağlar. Collider tahtada kalır |
+Doğrulama: render ve sahne görüntüsü, `ClaudeValidate.All` 0/0, Course 243 / Stations 67 / Cargo 16 geçti; kasa tahtayı devirdi (`Tip` 1,00), kalas yuvaya oturdu. Sıradaki: F3 kalas yuvası çerçevesi ve checkpoint bayrağı.
+
