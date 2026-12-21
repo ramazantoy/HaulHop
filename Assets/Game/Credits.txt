@@ -13,7 +13,7 @@ ART
 Button prompt icons from Input Prompts by Kenney (www.kenney.nl), CC0 1.0.
 Textures sandy_gravel_02, gravelly_sand, sandstone_cracks, cliff_side, rock_face, weathered_brown_planks,
 metal_plate_02 and rusty_metal_02, and the sky goegap, from Poly Haven (polyhaven.com), CC0 1.0.
-Rock, plant, vehicle and mechanism (gate, plate, lever, elevator, plank, crate, seesaw) models generated with Meshy (meshy.ai).
+Rock, plant, vehicle and mechanism (gate, plate, lever, elevator, plank, crate, seesaw, seat frame, checkpoint flag) models generated with Meshy (meshy.ai).
 
 LIBRARIES
 VContainer by hadashiA, MIT License.

@@ -35,6 +35,10 @@ MonoBehaviour:
   _seesawBoardMaterial: {fileID: 2100000, guid: 17e147af9c62ddb4c8190615f9c46bfe, type: 2}
   _seesawPostMesh: {fileID: -8524547844719368960, guid: 3e6cdac8ff635584f82124fc3796504c, type: 3}
   _seesawPostMaterial: {fileID: 2100000, guid: 30d848469a4c0c34dbac68b789b09c95, type: 2}
+  _seatRailMesh: {fileID: -8524547844719368960, guid: 91ec4a0047fab1f46af464e085b5dce7, type: 3}
+  _seatRailMaterial: {fileID: 2100000, guid: 5e1731da49eb7ed47ad2a0bda80e4af9, type: 2}
+  _flagMesh: {fileID: -8524547844719368960, guid: 39ad5f68fe33ec147a3c7f3a3a98b9b1, type: 3}
+  _flagMaterial: {fileID: 2100000, guid: 7f776beef412f4c49beaaf5b3e5d1f8a, type: 2}
   _terrainLayers:
   - {fileID: 8574412962073106934, guid: cfbb40b598c1a3a4bba1943a785098b6, type: 2}
   - {fileID: 8574412962073106934, guid: 2c512639d0a4d384da7742274884522f, type: 2}

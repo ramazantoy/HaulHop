@@ -178,5 +178,6 @@ Hat kapı/plakadakiyle aynı: nano-banana konsept → `meshy-t2` smart topology 
 |---|---|
 | F1 kargo | Kalas ve kasa: `.claude/scripts/CargoArtSetup.cs` `Plank.prefab`/`Crate.prefab`'in `Look` çocuğunu model ve dokuyla değiştirir (kalasın modeli X ekseninde uzun, 90° döndürülür; collider kutusuna esnetilir). `PlankNet`/`CrateNet` kalıtır |
 | F2 mancınık | Tahta (modelin uzun ekseni Z) ve mesnet (taş kaide + ahşap A çatı, yükseklik pivot kadar, genişlik tahtanın %60'ı): `CoursePalette._seesawBoard/_seesawPost` + `CourseBuilder.DressBoard/DressPost`; `StationArtSetup.cs` dosyalar varsa palete bağlar. Collider tahtada kalır |
-Doğrulama: render ve sahne görüntüsü, `ClaudeValidate.All` 0/0, Course 243 / Stations 67 / Cargo 16 geçti; kasa tahtayı devirdi (`Tip` 1,00), kalas yuvaya oturdu. Sıradaki: F3 kalas yuvası çerçevesi ve checkpoint bayrağı.
+| F3 yuva + bayrak | Yuva çerçevesi dört kenarda aynı soluk kiriş modeli (`_seatRail`, uzun eksen X, kenar uzunluğuna esnetilir; `PlankSeatView`'in tint'i dokuyla çarpılır, o yüzden açık renk). Checkpoint direği bayraklı direk+kaide (`_flag`, 4 m boyunda, oran korunur); zemindeki sarı disk işlevsel yarıçap göstergesi olarak kaldı |
+Doğrulama: render ve sahne görüntüsü, `ClaudeValidate.All` 0/0, Course 243 / Stations 67 / Cargo 16 geçti; kasa tahtayı devirdi (`Tip` 1,00), kalas yuvaya oturdu. M15 bitti (F3: Course 243 / Stations 67 / Cargo 16, validator 0/0).
 

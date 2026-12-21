@@ -52,6 +52,16 @@ namespace HaulHop.Course
 
         [SerializeField] private Material _seesawPostMaterial;
 
+        [SerializeField, Tooltip("One side of a plank seat's frame; its long axis is the model's X, stretched to the side's length. Pale, as it is tinted. Empty draws plain boxes.")]
+        private Mesh _seatRailMesh;
+
+        [SerializeField] private Material _seatRailMaterial;
+
+        [SerializeField, Tooltip("A checkpoint's flag pole with its base; as tall as the pole. Empty draws a plain cylinder.")]
+        private Mesh _flagMesh;
+
+        [SerializeField] private Material _flagMaterial;
+
         [Header("Terrain")]
         [SerializeField, Tooltip("In order: sand, light rock, mid rock, dark rock, road.")]
         private TerrainLayer[] _terrainLayers = new TerrainLayer[5];
@@ -74,6 +84,10 @@ namespace HaulHop.Course
         public Material SeesawBoardMaterial => _seesawBoardMaterial;
         public Mesh SeesawPostMesh => _seesawPostMesh;
         public Material SeesawPostMaterial => _seesawPostMaterial;
+        public Mesh SeatRailMesh => _seatRailMesh;
+        public Material SeatRailMaterial => _seatRailMaterial;
+        public Mesh FlagMesh => _flagMesh;
+        public Material FlagMaterial => _flagMaterial;
         public Material PlateMaterial => _plateMaterial;
         public TerrainLayer[] TerrainLayers => _terrainLayers;
 

@@ -127,7 +127,7 @@ namespace HaulHop.Course
                 case MarkerKind.MidpointTruck:
                 case MarkerKind.MidpointBuggy:
                     AddDisk(go.transform, data.Radius, DiskThickness, palette.Checkpoint);
-                    AddPole(go.transform, palette.Checkpoint);
+                    AddPole(go.transform, palette);
                     break;
             }
         }
@@ -323,23 +323,36 @@ namespace HaulHop.Course
             var along = size.z * 0.5f - SeatFrame * 0.5f;
             var frame = new[]
             {
-                SeatEdge(marker.transform, new Vector3(-across, height, 0f), new Vector3(SeatFrame, SeatFrame, size.z), palette),
-                SeatEdge(marker.transform, new Vector3(across, height, 0f), new Vector3(SeatFrame, SeatFrame, size.z), palette),
-                SeatEdge(marker.transform, new Vector3(0f, height, -along), new Vector3(size.x, SeatFrame, SeatFrame), palette),
-                SeatEdge(marker.transform, new Vector3(0f, height, along), new Vector3(size.x, SeatFrame, SeatFrame), palette),
+                SeatEdge(marker.transform, new Vector3(-across, height, 0f), new Vector3(SeatFrame, SeatFrame, size.z), true, palette),
+                SeatEdge(marker.transform, new Vector3(across, height, 0f), new Vector3(SeatFrame, SeatFrame, size.z), true, palette),
+                SeatEdge(marker.transform, new Vector3(0f, height, -along), new Vector3(size.x, SeatFrame, SeatFrame), false, palette),
+                SeatEdge(marker.transform, new Vector3(0f, height, along), new Vector3(size.x, SeatFrame, SeatFrame), false, palette),
             };
             marker.AddComponent<PlankSeatView>().Configure(frame);
         }
 
-        private static Renderer SeatEdge(Transform parent, Vector3 at, Vector3 size, CoursePalette palette)
+        /// <summary>One side of the frame. With a rail model its long axis (X) lies along the side, stretched to the side's length.</summary>
+        private static Renderer SeatEdge(Transform parent, Vector3 at, Vector3 size, bool alongZ, CoursePalette palette)
         {
             var edge = new GameObject("Edge");
             edge.transform.SetParent(parent, false);
             edge.transform.localPosition = at;
-            edge.transform.localScale = size;
-            edge.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
             var renderer = edge.AddComponent<MeshRenderer>();
-            renderer.sharedMaterial = palette.Checkpoint;
+            var mesh = palette.SeatRailMesh;
+            if (mesh == null)
+            {
+                edge.transform.localScale = size;
+                edge.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cube;
+                renderer.sharedMaterial = palette.Checkpoint;
+                return renderer;
+            }
+
+            var bounds = mesh.bounds;
+            var length = alongZ ? size.z : size.x;
+            edge.transform.localRotation = alongZ ? Quaternion.Euler(0f, 90f, 0f) : Quaternion.identity;
+            edge.transform.localScale = new Vector3(length / bounds.size.x, SeatFrame / bounds.size.y, SeatFrame / bounds.size.z);
+            edge.AddComponent<MeshFilter>().sharedMesh = mesh;
+            renderer.sharedMaterial = palette.SeatRailMaterial;
             return renderer;
         }
 
@@ -354,14 +367,28 @@ namespace HaulHop.Course
             return disk;
         }
 
-        private static void AddPole(Transform parent, Material material)
+        private static void AddPole(Transform parent, CoursePalette palette)
         {
             var pole = new GameObject("Pole");
             pole.transform.SetParent(parent, false);
-            pole.transform.localPosition = Vector3.up * (PoleHeight * 0.5f);
-            pole.transform.localScale = new Vector3(PoleRadius * 2f, PoleHeight * 0.5f, PoleRadius * 2f);
-            pole.AddComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
-            pole.AddComponent<MeshRenderer>().sharedMaterial = material;
+            pole.AddComponent<MeshFilter>();
+            var renderer = pole.AddComponent<MeshRenderer>();
+            if (palette.FlagMesh == null)
+            {
+                pole.transform.localPosition = Vector3.up * (PoleHeight * 0.5f);
+                pole.transform.localScale = new Vector3(PoleRadius * 2f, PoleHeight * 0.5f, PoleRadius * 2f);
+                pole.GetComponent<MeshFilter>().sharedMesh = CourseMeshes.Cylinder;
+                renderer.sharedMaterial = palette.Checkpoint;
+                return;
+            }
+
+            // The model keeps its proportions: as tall as the pole, standing on the marker.
+            var bounds = palette.FlagMesh.bounds;
+            var scale = PoleHeight / bounds.size.y;
+            pole.transform.localScale = Vector3.one * scale;
+            pole.transform.localPosition = new Vector3(-bounds.center.x * scale, -bounds.min.y * scale, -bounds.center.z * scale);
+            pole.GetComponent<MeshFilter>().sharedMesh = palette.FlagMesh;
+            renderer.sharedMaterial = palette.FlagMaterial;
         }
     }
 }

@@ -31,6 +31,8 @@ public static class ClaudeStationArtSetup
         so.FindProperty("_leverMaterial").objectReferenceValue = leverMaterial;
         Optional(so, "_seesawBoardMesh", "_seesawBoardMaterial", "SeesawBoard");
         Optional(so, "_seesawPostMesh", "_seesawPostMaterial", "SeesawPost");
+        Optional(so, "_seatRailMesh", "_seatRailMaterial", "SeatRail");
+        Optional(so, "_flagMesh", "_flagMaterial", "CheckpointFlag");
         so.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(palette);
         AssetDatabase.SaveAssetIfDirty(palette);
