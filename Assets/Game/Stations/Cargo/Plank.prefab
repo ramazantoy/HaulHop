@@ -98,6 +98,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game::HaulHop.Cargo.CargoBody
   _body: {fileID: 28920130153959631}
   _config: {fileID: 11400000, guid: 3af12bb905704c74baf515cae2524cbb, type: 2}
+  _kind: 0
 --- !u!114 &8131158080917751094
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -139,9 +140,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8212481660045268119}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 2.3, y: 0.36, z: 11}
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 0.008749386, y: 0.0043752524, z: 5.215041e-10}
+  m_LocalScale: {x: 1100, y: 337.98694, z: 1052.8724}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6457262572877477798}
@@ -153,7 +154,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8212481660045268119}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: -8524547844719368960, guid: 43902c6d86c857344931d0b4d46e7cc6, type: 3}
 --- !u!23 &6706766338258493347
 MeshRenderer:
   m_ObjectHideFlags: 0
