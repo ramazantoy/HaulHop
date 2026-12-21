@@ -27,6 +27,7 @@ namespace HaulHop.Pause
             builder.RegisterEntryPoint<PausePresenter>().WithParameter(document);
             builder.RegisterEntryPoint<LinkLostPresenter>().WithParameter(document);
             builder.RegisterEntryPoint<FinishPresenter>().WithParameter(document);
+            builder.RegisterEntryPoint<PartnerLeftPresenter>().WithParameter(document);
         }
     }
 }

@@ -18,5 +18,10 @@ namespace HaulHop.Pause
         public const string FINISH_PROMPT = "finishPrompt";
         public const string FINISH_TIME = "finishTimeText";
         public const string FINISH_MENU = "finishMenuButton";
+        public const string PARTNER_PROMPT = "partnerLeftPrompt";
+        public const string PARTNER_NAME = "partnerLeftName";
+        public const string PARTNER_STATUS = "partnerLeftStatus";
+        public const string PARTNER_INVITE = "partnerInviteButton";
+        public const string PARTNER_MENU = "partnerMenuButton";
     }
 }

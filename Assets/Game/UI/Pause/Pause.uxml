@@ -30,6 +30,17 @@
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
+        <ui:VisualElement name="partnerLeftPrompt" class="screen quit-prompt pause-prompt screen--hidden screen--gone">
+            <ui:VisualElement class="quit-prompt__box">
+                <ui:Label class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="partner.left" /></Bindings></ui:Label>
+                <ui:Label name="partnerLeftName" class="quit-prompt__text" />
+                <ui:Label name="partnerLeftStatus" class="quit-prompt__text link-text--hidden"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="partner.invited" /></Bindings></ui:Label>
+                <ui:VisualElement class="quit-prompt__buttons">
+                    <ui:Button name="partnerInviteButton" class="unity-button brush-b"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="partner.invite" /></Bindings></ui:Button>
+                    <ui:Button name="partnerMenuButton" class="unity-button brush-c"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="pause.menu" /></Bindings></ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="finishPrompt" class="screen quit-prompt pause-prompt screen--hidden screen--gone">
             <ui:VisualElement class="quit-prompt__box">
                 <ui:Label class="quit-prompt__text"><Bindings><UnityEngine.Localization.LocalizedString property="text" table="UI" entry="finish.title" /></Bindings></ui:Label>

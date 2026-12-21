@@ -91,3 +91,6 @@ yeni sprite yok. Anahtarlar `UI` tablosunda `lobby.*`, `friends.*`, `menu.coop` 
 
 ## Ping plakası (2026-12-21)
 `PingNotice` (ControlHints belgesinde `pingNotice`): sağ alt köşede küçük `Plate_Button_C` plakası, "Ping 42 ms". Sayının rengi USS sınıfıyla (`ping--good/fair/poor` → teal/accent/rust), örnek yokken "—". Diğer kişi bağlıyken görünür, pause açıkken gizli. Etiket `hud.ping` (`UiText.HUD_PING`, en/tr).
+
+## Arkadaşın ayrıldı modal'ı (2026-12-21)
+`partnerLeftPrompt` (Pause.uxml, `PartnerLeftPanel`, Modal): host'ta partner düşünce açılır, geri gelince kapanır; "Tekrar davet et" + "Ana menü". Ayrıntı `Game.Network.md`.

@@ -378,6 +378,19 @@ MonoBehaviour:
     m_Localized: Ping
     m_Metadata:
       m_Items: []
+  - m_Id: 18208504739016704
+    m_Localized: Your partner left the game. Invite them again or go back to the
+      main menu.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18208507058466816
+    m_Localized: Invite again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18208508056711168
+    m_Localized: Invite sent
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

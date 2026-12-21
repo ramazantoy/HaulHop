@@ -14,7 +14,7 @@ namespace HaulHop.Network
     /// Drives the network trial as host or client: Backspace puts the player's vehicle back,
     /// Esc leaves the session for the menu, and the camera follows whichever vehicle the player sits in.
     /// </summary>
-    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IRunTimeSource, HaulHop.UI.IPartnerPauseSource, ILinkSource, IPingSource
+    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IRunTimeSource, HaulHop.UI.IPartnerPauseSource, HaulHop.UI.IPartnerPresence, ILinkSource, IPingSource
     {
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
         private const string PAUSE = "Gameplay/Pause";
@@ -32,6 +32,7 @@ namespace HaulHop.Network
         private readonly ICoopPause _coopPause;
         private readonly NetLabNetworkManager _manager;
         private readonly LinkWatch _watch;
+        private readonly PartnerWatch _partnerWatch = new PartnerWatch();
         private VehicleBody _followed;
         private IDisposable _subscriptions;
         private IDisposable _mode;
@@ -65,6 +66,9 @@ namespace HaulHop.Network
 
         /// <summary>The other player has their pause open.</summary>
         public bool PartnerPaused => _session.Hosting ? _room.ClientPaused : _client.Connected && _room.HostPaused;
+
+        /// <summary>The host's other player was here and has left (the course not finished).</summary>
+        public bool PartnerGone => _partnerWatch.Gone;
 
         /// <summary>The connection to the other player: a short silence is a stall, the transport giving up is the end.</summary>
         public LinkState Link => _watch.State;
@@ -101,6 +105,7 @@ namespace HaulHop.Network
             if (_session.Hosting) _host.Tick();
             else _client.Tick();
             WatchLink();
+            _partnerWatch.Update(_session.Hosting, Linked, Phase == RoomPhase.Finished);
             Follow();
         }
 

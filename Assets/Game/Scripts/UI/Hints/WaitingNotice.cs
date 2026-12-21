@@ -22,14 +22,16 @@ namespace HaulHop.UI
         private readonly IRoomPhaseSource _room;
         private readonly IGameClock _clock;
         private readonly ILinkSource _link;
+        private readonly IPartnerPresence _partner;
         private VisualElement _root;
         private Label _text;
         private Label _dots;
         private int _shownDots = -1;
         private bool _shown;
 
-        public WaitingNotice(UIDocument document, IRoomPhaseSource room, IGameClock clock, ILinkSource link)
+        public WaitingNotice(UIDocument document, IRoomPhaseSource room, IGameClock clock, ILinkSource link, IPartnerPresence partner)
         {
+            _partner = partner;
             _document = document;
             _room = room;
             _clock = clock;
@@ -49,7 +51,7 @@ namespace HaulHop.UI
         public void Tick()
         {
             // A connection that is over has its own dialog; waiting for a player who cannot come would only confuse.
-            var waiting = _room.Phase == RoomPhase.Waiting && _link.Link != LinkState.Lost && _link.Link != LinkState.Failed;
+            var waiting = _room.Phase == RoomPhase.Waiting && _link.Link != LinkState.Lost && _link.Link != LinkState.Failed && !_partner.PartnerGone;
             if (waiting != _shown)
                 Apply(waiting);
             if (!waiting)
@@ -77,6 +79,12 @@ namespace HaulHop.UI
             var step = (int)(time / secondsPerDot);
             return step % 3 + 1;
         }
+    }
+
+    /// <summary>The host's other player was here and left: the host has a dialog for it, the waiting text would be a second voice.</summary>
+    public interface IPartnerPresence
+    {
+        bool PartnerGone { get; }
     }
 
     /// <summary>The room's phase as the local machine sees it (the host decides it, the client reads it).</summary>

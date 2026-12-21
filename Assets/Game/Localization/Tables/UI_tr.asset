@@ -379,6 +379,19 @@ MonoBehaviour:
     m_Localized: Ping
     m_Metadata:
       m_Items: []
+  - m_Id: 18208504739016704
+    m_Localized: "Arkada\u015F\u0131n oyundan ayr\u0131ld\u0131. Tekrar davet edebilir
+      ya da ana men\xFCye d\xF6nebilirsin."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18208507058466816
+    m_Localized: Tekrar davet et
+    m_Metadata:
+      m_Items: []
+  - m_Id: 18208508056711168
+    m_Localized: "Davet g\xF6nderildi"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

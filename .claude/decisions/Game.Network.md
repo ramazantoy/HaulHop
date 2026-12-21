@@ -141,3 +141,12 @@ Doğrulama (Editor, 2026-12-08): Menü → `CoopSession.Join(Kcp, 127.0.0.1)` �
 - **Kural:** saf `PingDisplay.Of(rtt, fairMs, poorMs)`: rtt ≤ 0 örnek yok; bant yuvarlanmış ms'ye göre (< 80 iyi, < 150 orta, üstü kötü). Eşikler ve yenileme süresi (0,5 sn) `NetLabConfig`'te. Testler: `PingDisplayTests` 10. Herkese açık (debug'a bağlı değil).
 - **Debug HUD:** `NetLabHud` yalnız Editor ve Development build'de (`DebugDisplay.Enabled`: `UNITY_EDITOR || DEVELOPMENT_BUILD`, yeni define yok); Release/mağaza build'inde entry point kurulmaz ve `_hud` GameObject'i kapatılır. `Enabled` const değil property (const, iki build'de de CS0162 verirdi).
 - **Denenmedi:** iki oyunculu Play'de ping değerinin ve renk bandının gerçek görünümü, Development build.
+
+## Host'ta "Arkadaşın ayrıldı" ekranı (2026-12-21)
+- **Sorun:** client düşünce host'ta yalnız "Diğer oyuncu bekleniyor" kalıyordu (host'un `LinkWatch`'u bilerek hiç `Lost` olmaz); arkadaşını geri çağırmanın yolu yoktu.
+- **Kural:** saf `PartnerWatch` (`Scripts/Network/`): host, partner bir kez bağlandıktan sonra bağlı değilse ve parkur bitmediyse `Gone`; geri gelince biter; hiç bağlanmamış oda ya da client için hep false. `NetLabDrive` `IPartnerPresence`'i uygular. Testler `PartnerWatchTests` 7.
+- **Ekran:** `PartnerLeftPresenter` + `PartnerLeftPanel` (`Pause.uxml` `partnerLeftPrompt`, Modal, Back yok sayılır). `LinkLostPresenter` kalıbı: açık pause kapanır, yığın boşalınca tek panel olarak itilir. Düğmeler "Tekrar davet et" (`ILobby.Invite`, durum satırı "Davet gönderildi", tekrar basılabilir) ve "Ana menü" (`CoopExit.ToMenu`, onaysız). Partner geri bağlanınca kendiliğinden kapanır; `WaitingNotice` ekran açıkken gizli.
+- **Davet kime:** client lobiden ayrıldığı için (`CoopExit`) partner (id, ad) lobide hâlâ üyeyken hatırlanır. Bilinmiyorsa ya da `LocalLobby`/KCP'de düğme kapalı, odak Ana menü'de.
+- **Zaman aşımı yok:** host'u kendiliğinden atmak beklemeyi bitirir, kazandırdığı bir şey yok; ilerleme durak bazlı kayıtlı.
+- **Denendi (Editor, sanal client):** ilk beklemede panel yok; düşünce panel açık, bekleme yazısı gizli, input modu `drive → paused`, odak Ana menü; geri gelince kapanır; ikinci düşme yine açar; Ana menü → Menü. **Denenmedi:** iki pencere/Steam'de gerçek düşme, davetin partnere ulaşması, açık pause ile düşme (kod yolu `LinkLostPresenter`'la aynı), client'ın davetle aynı dünyaya oturması.
+- N1'deki "host'ta Arkadaşın ayrıldı notu" maddesi bununla kapandı.
