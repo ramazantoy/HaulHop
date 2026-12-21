@@ -63,6 +63,15 @@ Showcase olarak oynanabilir ve eksiksiz. Host'la Play Mode'da, lobi ve bağlant�
 Açık kalanlar: client tarafı gecikme ölçümlerinin sayıyla alınması, parkurun iki gerçek oyuncuyla baştan sona oynanması ve
 düşen client için "Yeniden bağlan" düğmesi.
 
+## Dokümantasyon
+
+Oyunun sistemlerinin nasıl çalıştığını anlatan rehberler (İngilizce), [`Assets/Game/Documentation~/`](Assets/Game/Documentation~/) altında:
+[Architecture](Assets/Game/Documentation~/Architecture.md) (buradan başla),
+[Araçlar ve vinç](Assets/Game/Documentation~/Vehicles.md),
+[Parkur ve duraklar](Assets/Game/Documentation~/Course.md),
+[Networking](Assets/Game/Documentation~/Networking.md),
+[Arayüz ve ses](Assets/Game/Documentation~/UIAndAudio.md).
+
 ## Depo haritası
 
 - `Assets/Game/`: oyun (`Game` assembly'si, namespace `HaulHop`).

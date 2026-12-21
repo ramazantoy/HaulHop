@@ -67,6 +67,15 @@ Playable and complete as a showcase. Verified in Play Mode with a host, and with
 and the connection. Still open: more measured client-side latency numbers, playing the whole course end to end with two
 real players, and a "Reconnect" button for a client that dropped.
 
+## Documentation
+
+Guides to how the game's systems work, in [`Assets/Game/Documentation~/`](Assets/Game/Documentation~/):
+[Architecture](Assets/Game/Documentation~/Architecture.md) (start here),
+[Vehicles and crane](Assets/Game/Documentation~/Vehicles.md),
+[Course and stations](Assets/Game/Documentation~/Course.md),
+[Networking](Assets/Game/Documentation~/Networking.md),
+[UI and audio](Assets/Game/Documentation~/UIAndAudio.md).
+
 ## Repository map
 
 - `Assets/Game/`: the game (`Game` assembly, namespace `HaulHop`).
