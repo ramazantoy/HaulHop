@@ -374,6 +374,10 @@ MonoBehaviour:
     m_Localized: 'Saved progress: station {0}'
     m_Metadata:
       m_Items: []
+  - m_Id: 18180608792211456
+    m_Localized: Ping
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

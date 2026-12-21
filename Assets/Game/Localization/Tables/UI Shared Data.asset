@@ -371,6 +371,10 @@ MonoBehaviour:
     m_Key: lobby.progress
     m_Metadata:
       m_Items: []
+  - m_Id: 18180608792211456
+    m_Key: hud.ping
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

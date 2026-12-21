@@ -135,3 +135,9 @@ Doğrulama (Editor, 2026-12-08): Menü → `CoopSession.Join(Kcp, 127.0.0.1)` �
 - Lobi: owner için `Baştan başla` (`lobbyFreshButton`, kayıt varken görünür; `Reset` + `Save`) ve durum satırının altında "Kayıtlı ilerleme: durak N". `Başlat` kayıt varsa devam eder. Görünürlük kuralı `CampaignChoice` (saf, testli). Anahtarlar `lobby.fresh`, `lobby.progress` (UI tablosu, TR/EN).
 - Testler: `CoopCampaignTests` 6, `CourseProgressTests` +3, `RunClockTests` +2, `CampaignChoiceTests` 3. `Game.Tests.asmdef`'e `AF.Save`, VContainer ve `Newtonsoft.Json.dll` referansı eklendi.
 - Açık: F2 (client'ın "Yeniden bağlan" düğmesi), durak ortasında kayıt, elle deneme. Yukarıdaki "Açık" listesindeki host save'i maddesi bununla kapandı.
+
+## Ping göstergesi ve debug HUD (2026-12-21)
+- **Kaynak:** Mirror'ın kendi ölçümü: client `NetworkTime.rtt`, host `NetLabNetworkManager.RemoteConnection.rtt` (0,1 sn'de bir unreliable ping/pong, ~5 sn EMA, transport'tan bağımsız, `LatencySimulation`'ı içerir). Transport ölçümü seçilmedi: KCP'de public RTT yok, Steam'in ölçümü yalnız Steam'de ve `Game.Mirror` Steamworks'ü bilmez. `IPingSource` (`NetLabDrive` uygular): `Linked` + `RttSeconds`.
+- **Kural:** saf `PingDisplay.Of(rtt, fairMs, poorMs)`: rtt ≤ 0 örnek yok; bant yuvarlanmış ms'ye göre (< 80 iyi, < 150 orta, üstü kötü). Eşikler ve yenileme süresi (0,5 sn) `NetLabConfig`'te. Testler: `PingDisplayTests` 10. Herkese açık (debug'a bağlı değil).
+- **Debug HUD:** `NetLabHud` yalnız Editor ve Development build'de (`DebugDisplay.Enabled`: `UNITY_EDITOR || DEVELOPMENT_BUILD`, yeni define yok); Release/mağaza build'inde entry point kurulmaz ve `_hud` GameObject'i kapatılır. `Enabled` const değil property (const, iki build'de de CS0162 verirdi).
+- **Denenmedi:** iki oyunculu Play'de ping değerinin ve renk bandının gerçek görünümü, Development build.

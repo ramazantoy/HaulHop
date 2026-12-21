@@ -14,7 +14,7 @@ namespace HaulHop.Network
     /// Drives the network trial as host or client: Backspace puts the player's vehicle back,
     /// Esc leaves the session for the menu, and the camera follows whichever vehicle the player sits in.
     /// </summary>
-    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IRunTimeSource, HaulHop.UI.IPartnerPauseSource, ILinkSource
+    internal sealed class NetLabDrive : IStartable, ITickable, IDisposable, HaulHop.UI.ISeatSource, HaulHop.UI.IRoomPhaseSource, HaulHop.UI.IRunTimeSource, HaulHop.UI.IPartnerPauseSource, ILinkSource, IPingSource
     {
         private const string RESET_VEHICLE = "Gameplay/ResetVehicle";
         private const string PAUSE = "Gameplay/Pause";
@@ -68,6 +68,21 @@ namespace HaulHop.Network
 
         /// <summary>The connection to the other player: a short silence is a stall, the transport giving up is the end.</summary>
         public LinkState Link => _watch.State;
+
+        /// <summary>The other player is connected: the client for the host, the host for the client.</summary>
+        public bool Linked => _session.Started && (_session.Hosting ? _manager.RemoteConnection != null : NetworkClient.isConnected);
+
+        /// <summary>Mirror's own ping and pong smoothed over about five seconds: the host reads its client's, the client its own.</summary>
+        public double RttSeconds
+        {
+            get
+            {
+                if (!Linked) return 0.0;
+                if (!_session.Hosting) return NetworkTime.rtt;
+                var remote = _manager.RemoteConnection;
+                return remote != null ? remote.rtt : 0.0;
+            }
+        }
 
         public void Start()
         {

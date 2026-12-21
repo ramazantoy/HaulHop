@@ -82,13 +82,14 @@ namespace HaulHop.Network
             builder.Register<NetClientDrive>(Lifetime.Singleton);
             builder.RegisterEntryPoint<ChaseCamera>().AsSelf();
             // The drive listens before the session starts the network.
-            builder.RegisterEntryPoint<NetLabDrive>().AsSelf().As<ISeatSource>().As<IRoomPhaseSource>().As<IRunTimeSource>().As<IPartnerPauseSource>().As<ILinkSource>();
+            builder.RegisterEntryPoint<NetLabDrive>().AsSelf().As<ISeatSource>().As<IRoomPhaseSource>().As<IRunTimeSource>().As<IPartnerPauseSource>().As<ILinkSource>().As<IPingSource>();
             builder.RegisterInstance(_promptIcons);
             builder.RegisterEntryPoint<ControlHints>().WithParameter(_hints);
             builder.RegisterEntryPoint<WaitingNotice>().WithParameter(_hints);
             builder.RegisterEntryPoint<PartnerPausedNotice>().WithParameter(_hints);
             builder.RegisterEntryPoint<LinkStallNotice>().WithParameter(_hints);
             builder.RegisterEntryPoint<RunTimerNotice>().WithParameter(_hints);
+            builder.RegisterEntryPoint<PingNotice>().WithParameter(_hints);
             builder.RegisterEntryPoint<NetSession>().AsSelf().As<ICoopNetwork>();
             builder.RegisterEntryPoint<NetLoadingStages>();
             builder.Register<CoopPause>(Lifetime.Singleton).As<ICoopPause>();
@@ -96,7 +97,9 @@ namespace HaulHop.Network
             PauseInstaller.Register(builder, _pauseDocument, _settingsConfig, _menuAudio);
             // The one way back to the menu.
             builder.Register<CoopExit>(Lifetime.Singleton);
-            builder.RegisterEntryPoint<NetLabHud>();
+            // The debug display is for the Editor and Development builds; a Release build never builds it and its document stays off.
+            if (DebugDisplay.Enabled) builder.RegisterEntryPoint<NetLabHud>();
+            else _hud.gameObject.SetActive(false);
             builder.RegisterEntryPoint<VehicleFx>();
             builder.RegisterEntryPoint<CraneFx>();
             RegisterWorld(builder);

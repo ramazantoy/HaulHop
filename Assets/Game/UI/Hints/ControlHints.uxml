@@ -11,6 +11,12 @@
             <ui:Label name="runTimerText" class="waiting__text" picking-mode="Ignore" />
         </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="pingNotice" class="ping ping--hidden" picking-mode="Ignore">
+        <ui:VisualElement class="ping__plate" picking-mode="Ignore">
+            <ui:Label name="pingLabel" class="ping__text" picking-mode="Ignore" />
+            <ui:Label name="pingValue" class="ping__text ping__value" picking-mode="Ignore" />
+        </ui:VisualElement>
+    </ui:VisualElement>
     <ui:VisualElement name="linkNotice" class="waiting waiting--low waiting--hidden" picking-mode="Ignore">
         <ui:VisualElement class="waiting__plate" picking-mode="Ignore">
             <ui:Label name="linkText" class="waiting__text" picking-mode="Ignore" />

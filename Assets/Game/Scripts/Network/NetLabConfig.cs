@@ -30,6 +30,18 @@ namespace HaulHop.Network
         [SerializeField, Min(5f), Tooltip("How long a joining player may wait, linked, for the host's world and the start before it counts as failed (s).")]
         private float _worldTimeout = 30f;
 
+        [SerializeField, Min(1), Tooltip("From this round trip time (ms) the ping display reads fair.")]
+        private int _pingFairMs = 80;
+
+        [SerializeField, Min(2), Tooltip("From this round trip time (ms) the ping display reads poor.")]
+        private int _pingPoorMs = 150;
+
+        [SerializeField, Min(0.1f), Tooltip("How often the ping display takes a new reading (s); slower than the frame so the number does not flicker.")]
+        private float _pingRefreshSeconds = 0.5f;
+
+        public int PingFairMs => _pingFairMs;
+        public int PingPoorMs => _pingPoorMs;
+        public float PingRefreshSeconds => _pingRefreshSeconds;
         public float WorldTimeout => _worldTimeout;
         public float StallSeconds => _stallSeconds;
         public float ConnectionTimeout => _connectionTimeout;

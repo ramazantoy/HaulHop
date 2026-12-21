@@ -107,3 +107,50 @@
 .hints--hidden {
     display: none;
 }
+
+/* The ping sits in the bottom right corner, a small plate; the number takes the colour of how playable the link is. */
+.ping {
+    position: absolute;
+    right: 32px;
+    bottom: 24px;
+}
+
+.ping--hidden {
+    display: none;
+}
+
+.ping__plate {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 28px;
+    background-image: url("project://database/Assets/Game/UI/Sprites/Plate_Button_C.png");
+    -unity-slice-left: 60;
+    -unity-slice-right: 60;
+    -unity-slice-scale: 0.4px;
+    -unity-background-image-tint-color: var(--hh-ink);
+}
+
+.ping__text {
+    margin: 0;
+    padding: 0;
+    font-size: 22px;
+    color: var(--hh-text);
+}
+
+.ping__value {
+    min-width: 72px;
+    margin-left: 12px;
+    -unity-text-align: middle-right;
+}
+
+.ping--good .ping__value {
+    color: var(--hh-teal);
+}
+
+.ping--fair .ping__value {
+    color: var(--hh-accent);
+}
+
+.ping--poor .ping__value {
+    color: var(--hh-rust);
+}

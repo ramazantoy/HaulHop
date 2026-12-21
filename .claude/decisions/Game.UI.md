@@ -85,3 +85,6 @@ yeni sprite yok. Anahtarlar `UI` tablosunda `lobby.*`, `friends.*`, `menu.coop` 
 ## M8 Faz E — bağlantı bandı ve "Bağlantı koptu" modal'ı (2026-12-08)
 - `LinkStallNotice` (ControlHints belgesi, `linkNotice`): `Stalled`'da "Bağlantı bekleniyor" + noktalar, bekleme/pause plakalarının altında (`waiting--low`). `WaitingNotice` bağlantı bittiyse kendini gizler.
 - `LinkLostPanel` (Pause.uxml `linkLostPrompt`, `Modal`, Back yok sayılır, tek buton Ana menü = `pause.menu` anahtarı → `CoopExit.ToMenu`). İki etiket (`link.lost` / `link.failed`) UXML'de, biri `link-text--hidden` ile gizlenir. `LinkLostPresenter` açar: pause açıksa önce kapatır ve pause'un yığını boşaltmasını bekler (kapatma state geçişi, asenkron), sonra yığının tek paneli olarak iter; `pauseDim` açılır. Yığın dolu olduğundan input modu Paused: Esc pause açamaz.
+
+## Ping plakası (2026-12-21)
+`PingNotice` (ControlHints belgesinde `pingNotice`): sağ alt köşede küçük `Plate_Button_C` plakası, "Ping 42 ms". Sayının rengi USS sınıfıyla (`ping--good/fair/poor` → teal/accent/rust), örnek yokken "—". Diğer kişi bağlıyken görünür, pause açıkken gizli. Etiket `hud.ping` (`UiText.HUD_PING`, en/tr).

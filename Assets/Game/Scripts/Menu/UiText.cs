@@ -41,6 +41,7 @@ namespace HaulHop.Menu
         public const string HINT_PARTNER_PAUSED = "hint.partner_paused";
         public const string HINT_WAITING = "hint.waiting";
         public const string HINT_LINK_STALLED = "hint.link_stalled";
+        public const string HUD_PING = "hud.ping";
         public const string HINT_HANDBRAKE = "hint.handbrake";
         public const string HINT_JUMP = "hint.jump";
         public const string HINT_NITRO = "hint.nitro";
