@@ -13,8 +13,13 @@
     right: 0;
     bottom: 0;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-end;
+    padding-bottom: 72px;
     background-color: var(--hh-bg);
+    background-image: url("project://database/Assets/Game/UI/Backgrounds/Loading_Bg.jpg");
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
     transition-duration: 0.25s;
     transition-property: opacity;
 }

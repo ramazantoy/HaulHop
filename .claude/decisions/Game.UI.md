@@ -40,6 +40,7 @@ Referans görsel yalnız stil referansı (repoya girmedi). Arka plan düz kahve 
 - Yükleme ekranı sahne hızlı yüklendiği için yakalanmaz: Play'de `loadingScreen`'den `loading--hidden/gone` sınıflarını kaldırıp ekran görüntüsü al (kalıcı değil).
 - `capture game_view` UI Toolkit katmanını almıyor ve `save_path`'i `Assets/` altına yazıyor: ekran için Play'de `ScreenCapture.CaptureScreenshot(<scratchpad yolu>)` + bir kare adım.
 - Play'de UXML/USS yeniden import edilirse Unity ağacı yeniden kurar, presenter'lar eski elemanlara bağlı kalır: stil değişikliğinden sonra Play'i yeniden başlat.
+- Taşma ölçümü: panel Scale With Screen Size (1920×1080, match 0,5) olduğundan çözünürlük yalnız en-boy oranını değiştirir (1280×720/1920×1080/2560×1440 hepsi mantıksal 1920×1080; 16:10 → 1821×1138; 21:9 → ~2220×933; 4:3 → 1663×1247). Play'de menü kökünün boyutu mantıksal boyuta ayarlanır, `Panel.UpdateWithoutRepaint` (reflection) ile yerleşim zorlanır, geçişler sıfırlanır. Ölçüler: `TextElement.MeasureTextSize` (tek satır genişliği ve mevcut genişlikteki satır sayısı; elemanın gerçek yüksekliği satırdaki esnemiş kardeşte yanıltır), çocuğun `layout`'u ebeveynin dışında mı, satırın `flex-shrink: 0` ile doğal genişliği, kutunun `max-height` kalkınca doğal yüksekliği, kutu ile ipucu çubuğu/profil plakası kesişimi. Dil değişince bağlı etiketlerin güncellenmesi ~10 kare sürer. Ölçülemeyen: plaka sprite'ının yırtık kenarına binen metin, gerçek Steam adı/avatarı, gerçek lobi durumlarının birlikteliği.
 - Butonu sürmek: `NavigationSubmitEvent` (eleman hedefli), geri: `NavigationCancelEvent` odaklı elemana.
 
 ## M2 — UI stack, input modları, gamepad (2026-12-02)
@@ -70,6 +71,8 @@ Arkadaş davet et, Ayrıl. Davet `FriendsPanel` (Modal): çevrimiçi arkadaşlar
 kapalıyken de lobiyi izler: menüdeyken kabul edilen davet lobiyi açar, host oyunu açınca misafir kendiliğinden bağlanır. Avatar
 dönüşümü ve texture ömrü `AvatarView`'de (profil rozeti de kullanır). Stil `Menu.uss`'in sonunda (`lobby-*`, `friend-row*`),
 yeni sprite yok. Anahtarlar `UI` tablosunda `lobby.*`, `friends.*`, `menu.coop` (en/tr).
+
+**Taşma düzeltmesi (2026-12-21):** lobi footer'ı (Başlat · Baştan başla · Arkadaş davet et · Ayrıl) en geniş satırdı; `min-width: 200` + `flex-shrink` yüzünden TR'de Başlat paneli 112 px, EN'de 28 px aşıyordu. Lobi footer düğmeleri `#lobbyScreen` altında metin genişliğinde (`min-width: 0`, `flex-shrink: 0`, `nowrap`); araç seçim düğmeleri (`lobby-pick`) aynı şekilde. Lobi paneli 21:9'da (mantıksal yükseklik ~932) `max-height: 90%`'a sığmıyor, 16:9'da da gamepad ipucu çubuğuna giriyordu: panel kenar boşlukları, başlık, avatar (80), araç çizimi (144×96) küçüldü, en uzun varyant 959 → 773 px. Krediler penceresi 520 → 420 (padding de 420; presenter yüksekliğe bağlı değil), açılır pencere düğmeleri `width` yerine `min-width: 220`, pause tahtası 600 px.
 
 ## M8 Faz B — lobi araç satırı, oyun içi kontrol ipuçları (2026-12-08)
 - Lobi kartı: araç çizimi (`Icon_Truck/Icon_Buggy`, Krita), adı, ve yalnız oyuncunun kendi kartında iki seçim düğmesi; seçili düğme teal, rakibin tuttuğu devre dışı. Araç seçilmediyse odak seçim düğmesinde ve durum satırı "Aracını seç".

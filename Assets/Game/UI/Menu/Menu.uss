@@ -1,6 +1,11 @@
+/* The calm canyon is the ground of every screen; the main screen carries the full picture and fades off it. */
 .menu-root {
     flex-grow: 1;
     background-color: var(--hh-bg);
+    background-image: url("project://database/Assets/Game/UI/Backgrounds/Settings_Bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 .screen {
@@ -27,6 +32,10 @@
 .main-screen {
     align-items: flex-start;
     padding-left: 140px;
+    background-image: url("project://database/Assets/Game/UI/Backgrounds/Menu_Bg.jpg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
 }
 
 /* Logo: each word is a dark brush shadow with the cream (HAUL) or teal (HOP) lettering on top. */
@@ -281,11 +290,11 @@
 
 /* The credits roll in a fixed window; the text is padded by the window's height so it enters from below and leaves at the top. */
 .credits-view {
-    height: 520px;
+    height: 420px;
 }
 
 .credits-text {
-    padding: 520px 0;
+    padding: 420px 0;
     white-space: normal;
     -unity-text-align: upper-center;
     font-size: 24px;
@@ -367,7 +376,7 @@
 }
 
 .quit-prompt__buttons > .unity-button {
-    width: 220px;
+    min-width: 220px;
     margin: 0 10px;
 }
 
@@ -415,12 +424,12 @@
 .lobby-cards {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
 }
 
 .lobby-card {
     width: 400px;
-    padding: 24px 20px 20px 20px;
+    padding: 16px 20px 14px 20px;
     align-items: center;
     border-width: 3px;
     border-radius: 14px;
@@ -437,7 +446,9 @@
 }
 
 .lobby-card__avatar {
-    margin-bottom: 14px;
+    width: 80px;
+    height: 80px;
+    margin-bottom: 10px;
     border-color: var(--hh-ink-soft);
     -unity-background-image-tint-color: var(--hh-ink-soft);
 }
@@ -468,8 +479,8 @@
 }
 
 .lobby-card__vehicle-icon {
-    width: 192px;
-    height: 128px;
+    width: 144px;
+    height: 96px;
     background-image: url("project://database/Assets/Game/UI/Sprites/Icon_Buggy.png");
     -unity-background-image-tint-color: var(--hh-ink-soft);
 }
@@ -490,7 +501,7 @@
 .lobby-card__picks {
     flex-direction: row;
     justify-content: center;
-    margin-top: 12px;
+    margin-top: 8px;
 }
 
 .lobby-card__picks--hidden {
@@ -502,10 +513,12 @@
 }
 
 .unity-button.lobby-pick {
-    min-width: 168px;
+    min-width: 150px;
     min-height: 64px;
-    padding: 10px 18px;
+    padding: 10px 14px;
     margin: 0 6px;
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: 24px;
 }
 
@@ -525,6 +538,30 @@
     margin-bottom: 8px;
     font-size: 24px;
     -unity-text-align: middle-center;
+}
+
+/* The lobby panel is the tallest one and its footer the widest row: buttons keep the width of their text, and the panel is tighter. */
+#lobbyScreen > .panel {
+    padding-top: 34px;
+    padding-bottom: 28px;
+}
+
+#lobbyScreen .panel__title {
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    font-size: 48px;
+}
+
+#lobbyScreen .panel__footer {
+    margin-top: 14px;
+}
+
+#lobbyScreen .panel__footer > .unity-button {
+    min-width: 0;
+    flex-shrink: 0;
+    padding-left: 26px;
+    padding-right: 26px;
+    white-space: nowrap;
 }
 
 /* Friends list over the lobby. */
@@ -597,7 +634,7 @@
 }
 
 .pause-board {
-    width: 560px;
+    width: 600px;
 }
 
 .pause-title {
