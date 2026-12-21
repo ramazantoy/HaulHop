@@ -1,115 +1,82 @@
-# Unity Oyun Şablonu
+# Haul Hop
 
 [English](README.md)
 
-PC ve mobil oyunlar için bir Unity 6.3 (URP) proje şablonu. Her oyunda yeniden yazılan sistemler ilk günden hazır:
-bağımlılık enjeksiyonu scope'ları, oyun durumları, sahne yükleme, kayıt, input modları, ses, nesne havuzları, oyuncu
-ayarları, yerelleştirme, platform servisleri ve kontrollü bir build hattı. Yeni oyun GitHub'ın **Use this template**
-düğmesiyle başlar ve bunun üstüne kurulur.
+Windows için, Unity 6.3 (URP) ile yapılmış, iki oyunculu asimetrik bir co-op araç bulmacası. Bir oyuncu mıknatıslı vinci olan
+**Vinç Kamyon**'u, öbürü zıplayıp nitro kullanabilen çevik **Buggy**'yi sürer. Kanyon parkurunu hiçbiri tek başına bitiremez:
+buggy kamyonun erişemediği anahtarlara ulaşır, kamyon buggy'nin taşıyamadığı şeyleri kaldırır, taşır ve yerine koyar.
 
-## Ne değildir
+Bu bir portfolyo projesidir, hiçbir mağazada yayınlanmaz. Steam yalnız çevrimiçi co-op'u göstermek için kullanılır: lobi,
+davet ve Steam üzerinden bağlantı; Valve'in test uygulamasıyla (Spacewar, 480) Development build'de çalışır.
 
-- **UI yok.** Menü, HUD ya da ayarlar ekranı yok. Sistemler bir UI'ın ihtiyaç duyduğu servisleri ve mesajları sunar.
-- **Oynanış sistemi yok.** Karakter, savaş, envanter gibi sistemler her oyunun kendisine ait.
-- **Paket değil.** Framework `Assets/Framework/` altında kaynak koddur ve her oyuna kopyalanır. Oyunlar arasında güncelleme
-  akışı yok; bir oyunda yapılan düzeltme o tek klasör karşılaştırılarak şablona geri taşınır.
+<!-- Buraya oynanış GIF'i ya da ekran görüntüleri eklenecek. -->
 
-## Gereksinimler
+## Oyun
 
-Unity **6000.3.27f2** (6.3 LTS), Universal Render Pipeline 17.3. Build için platformun build desteği gerekir: Windows için
-Windows Build Support (IL2CPP), Android için Android Build Support.
+- **Vinç Kamyon:** altı teker, dönen tabla, kol, halat ve mıknatıs. Buggy'yi set başlarına çıkarır, kalas ve kasa taşır.
+- **Buggy:** hafif ve hızlı; zıplama ve nitro var.
+- **Parkur:** at nalı biçiminde bir kanyon ve beş durak: Nehir Kapısı, Yüksek Set, Yarık, mancınık ve Maden. Basınç plakası,
+  kol, kapı, asansör, taşınabilir kalas ve buggy'yi fırlatan bir tahterevalli kullanılır. İki araç da bitiş plakalarına
+  geçince parkur biter; süre tutulur.
+- **Co-op akışı:** Steam lobisi, araç seçimi, hazır, birlikte başlama, iki dünya da gelene kadar yükleme perdesi, oyuncuya
+  özel pause (dünya durmaz), "partner ayrıldı" penceresi, host'un ilerlemesi durak bazlı kaydedilir ve lobide Devam edilir.
+- Klavye ve gamepad ile menü, el çizimi menü stili, İngilizce ve Türkçe.
 
-| Paket | Sürüm | Kaynak | Kullanım |
-|---|---|---|---|
-| VContainer | 1.19.0 | OpenUPM | Bağımlılık enjeksiyonu |
-| UniTask | 2.5.11 | OpenUPM | Async |
-| MessagePipe, MessagePipe.VContainer | 1.8.2 | OpenUPM | Mesajlar |
-| PrimeTween | 1.5.2 | npmjs | Tween'ler |
-| Newtonsoft Json | 3.2.2 | Unity | Kayıt dosyaları |
-| Input System | 1.20.1 | Unity | Input |
-| Localization (Addressables 2.10.3 ile gelir) | 1.5.13 | Unity | Diller |
-| Mono.Cecil | 1.11.6 | Unity | Build kontrolleri (yalnız Editor) |
-| Pipeline | 0.9.1-exp.1 (deneysel) | Unity | Unity CLI'ın Editor'a ve Development build'lere bağlanması |
+## Kontroller
 
-OpenUPM paketleri imzasız: proje ilk açıldığında Unity eksik imza için soru sorar.
+| | Klavye | Gamepad |
+|---|---|---|
+| Sürüş | W A S D / oklar | sol analog, tetikler |
+| El freni | Sol Ctrl | |
+| Buggy zıplama / nitro | Space / Sol Shift | |
+| Vinç tablası / kolu | Q E / Z X | D-pad |
+| Halat sal / sar | F / R | LB / RB |
+| Mıknatıs aç / kapa | Space | A |
+| Aracı sıfırla | Backspace | |
+| Pause | Esc | |
 
-## Modüller
+## Nasıl yapıldı
 
-Her modül `Assets/Framework/` altında tek klasör ve kendi assembly'leri var (`AF.<Modül>`, ayrıca `.Editor` ve `.Tests`).
+- **Fizik:** çekiş kontrolü ve anti-roll'lü `WheelCollider` araçlar, prefab'larda elle çizilmiş primitive collider'lar, yükü
+  düz tutan halat ve mıknatıs eklemi.
+- **Ağ:** [Mirror](https://github.com/MirrorNetworking/Mirror), sunucu yetkili, Steam lobisiyle
+  [FizzySteamworks](https://github.com/Chykary/FizzySteamworks) üzerinden. Parkur durumu (plaka, kapı, asansör, kalas,
+  bitiş) eşlenir; kayıt host'ta durur.
+- **Mimari:** VContainer scope'ları, MessagePipe, UniTask, PrimeTween, sürümlü JSON kayıt, input modları, hareketli
+  kaynaklı havuzlu ses. Ayrıntı ve kodun uyduğu kurallar framework dokümanlarında (aşağıda).
+- **Test ve kontrol:** framework ve oyun kuralları için EditMode testleri; her build'den önce sahneleri, scope kayıtlarını
+  ve proje kurallarını denetleyen validator (**AF > Validate All**).
 
-| Modül | Ne yapar | Gerektirir | Doküman (İngilizce) |
-|---|---|---|---|
-| Core | Root ve sahne scope'ları, oyun durumları, sahne yükleme, pause ve oyun saati, boot adımları, nesne havuzları, tween kuralları, log, doğrulama | — | [Core.md](Assets/Framework/Documentation~/Core.md) |
-| Save | Migration'lı, sürümlü JSON kayıtlar; atomik yazma, yedek ve tek yazma kuyruğu; slotlar, global ve cihaz verisi | Core | [Save.md](Assets/Framework/Documentation~/Save.md) |
-| Input | Action map'lerin ve cursor'ın tek sahibi olarak input modları, kontrol şeması takibi, tuş atama | Core, Save | [Input.md](Assets/Framework/Documentation~/Input.md) |
-| Audio | Havuzlanmış kaynaklarda ses cue'ları, crossfade'li müzik, mixer kanal sesleri, susturma, tek AudioListener | Core | [Audio.md](Assets/Framework/Documentation~/Audio.md) |
-| Settings | Ekran ayarları ve kanal seslerinin kaydı | Core, Save, Audio, Input | [Settings.md](Assets/Framework/Documentation~/Settings.md) |
-| Localization | Unity Localization ile oyunun dili, global veriyle birlikte kaydedilir | Core, Save | [Localization.md](Assets/Framework/Documentation~/Localization.md) |
-| Platform | Küçük arayüzlerin arkasında başarımlar ve mağaza overlay'i; Mock backend, SDK paketi kurulunca uyanan Steam ve Epic backend'leri | Core | [Platform.md](Assets/Framework/Documentation~/Platform.md) |
-| Build | Build öncesi ve sonrası kontrolleriyle tek build menüsü (yalnız Editor) | Core | [Build.md](Assets/Framework/Documentation~/Build.md) |
+## Çalıştırma
 
-`Assets/Game/` yer tutucu oyundur: `Game` assembly'si, root scope prefab'ı, Intro, Menu ve Gameplay sahneleri, ses mixer'ı,
-input action'ları ve örnek yerelleştirme asset'leri. **AF > Validate All** projeyi ve build sahnelerini kontrol eder; build
-menüsü de onu çalıştırır.
+1. Windows Build Support (IL2CPP) ile **Unity 6000.3.27f2** (6.3 LTS) kur.
+2. Projeyi aç. OpenUPM paketleri için Unity eksik imza diyaloğu açar; kabul et.
+3. `Intro` sahnesini açıp Play'e bas ya da **AF > Build > Development** ile build al.
+4. Co-op iki kopya ister. Steam için exe'nin yanına `480` yazan `steam_appid.txt` koy ve Steam açık olsun; iki oyuncu da
+   Spacewar test uygulamasını kullanır, oyun içi lobiden arkadaşını davet edebilirsin. Steam yoksa lobi yerel host'a düşer.
 
-## Yeni oyuna başlamak
+Development build, Unity Pipeline paketinin kendisine gelen kodu çalıştıran yerel bir HTTP sunucusunu taşır. Kimseye verme.
 
-1. Şablondan bir repo oluştur (**Use this template**) ve klonla.
-2. Unity 6000.3.27f2 ile aç; OpenUPM paketleri için eksik imza diyaloğunu kabul et.
-3. Gereken build desteğini kur (Windows IL2CPP; Android için SDK, NDK ve OpenJDK'siyle Android Build Support). Platformu
-   **File > Build Profiles**'tan değiştir; build menüsü etkin platformu build eder, platformu kendisi değiştirmez.
-4. **Player Settings**'te Company Name, Product Name ve Version'ı ayarla. `persistentDataPath` ve uygulama kimliği
-   (`com.<Company>.<Product>`) bunlardan türer; ürün adında boşluk ya da simge varsa Player Settings'te görünen kimliği
-   kontrol et.
-5. **AF > Build > Check Release** çalıştır: yer tutucu ad hatası kalmamalı.
-6. `Assets/Game/Scripts/` içindeki `Game` namespace'ini ve `Game` assembly'sinin Root Namespace'ini değiştir. Assembly adı
-   aynı kalır.
-7. Gerekmeyen modül varsa çıkar: `GameRootScope`'taki `Use…` satırı, klasörü ve `Game.asmdef`'teki referansı (Localization
-   için ek adımlar [Localization.md](Assets/Framework/Documentation~/Localization.md)'de).
-8. Sahneler: Intro (build index 0, Boot Target Manual), Menu (Boot Target Menu), Gameplay (Boot Target Playing). Sahne
-   eklerken ya da adını değiştirirken build'in sahne listesini ve `Assets/Game/Scripts/Scenes.cs`'i birlikte güncelle:
-   ikisini karşılaştıran bir kontrol yok, eksik ad ilk yüklemede hata verir. Sahne ekleme:
-   [Core.md](Assets/Framework/Documentation~/Core.md).
-9. Root prefab `Assets/Game/Prefabs/RootScope.prefab`: oyunun root scope'u ve tek EventSystem. Loading screen de buraya.
-10. Ses: mixer'ın grupları (`Assets/Game/Audio/GameMixer.mixer`) ile `AudioChannels.cs` eşleşir.
-11. Input: `Assets/Game/Input/Controls.inputactions`'ın map'leri ile `InputModes.cs`'teki modlar eşleşir. Şablonda Escape hem
-    `Gameplay/Pause`'a hem `UI/Cancel`'a bağlı; oyunun ne istediğine karar ver ([Input.md](Assets/Framework/Documentation~/Input.md)).
-12. Yerelleştirme: örnek dilleri (İngilizce, Türkçe) ve `UI` tablosundaki `menu.play` girdisini değiştir; Specific Locale
-    Selector oyunun ana dilini göstersin. Tek dilli oyun modülü çıkarabilir.
-13. Mobil: Default Orientation'ı ayarla (şablon dört yönü de açık bırakır). Android API seviyesi 25, ARM64, IL2CPP ve Minimal
-    stripping ayarlı; imzalama ayarlı değil.
-14. Kalite seviyeleri: Android ve iOS'ta varsayılan Mobile, Windows, macOS ve Linux'ta PC.
-15. Console'da hata olmadığını, EditMode testlerinin Test Runner'da geçtiğini ve **AF > Validate All**'ın bir şey
-    raporlamadığını kontrol et.
-16. **AF > Build > Development** ile build al ve çalıştır, sonra **AF > Build > Release**. İlk build URP'nin pipeline
-    asset'lerini yeniden yazabilir; bu değişiklikleri ayrı commit'le.
+## Durum
 
-## Platform durumu
+Showcase olarak oynanabilir ve eksiksiz. Host'la Play Mode'da, lobi ve bağlantı için iki makine arasında Steam'le denendi.
+Açık kalanlar: client tarafı gecikme ölçümlerinin sayıyla alınması, parkurun iki gerçek oyuncuyla baştan sona oynanması ve
+düşen client için "Yeniden bağlan" düğmesi.
 
-**Windows (IL2CPP, managed stripping Minimal): doğrulandı**, Development ve Release build'leriyle. Player'da: root scope ve
-boot adımları, global ve cihaz kayıt verisinin okunup geri yazılması (kayıtlı tuş atamaları dahil), intro'dan menüye sahne
-akışı, MessagePipe üzerinden struct mesajlar, ses mixer'ı ve ses kaynağı havuzunun kurulumu, pencere odakta değilken
-susturma, kayıtlı ekran ayarlarının ve dilin açılışta uygulanması, Unity Localization içeriğinin build'de olması ve Release
-build'de Pipeline runtime'ının olmaması. Şablonda UI olmadığı için player'da denenmeyenler: oynanıştan slot kaydı, ses
-çalma, pause ve overlay mesajları. Exclusive fullscreen denenmedi.
+## Depo haritası
 
-**Mobil: doğrulanmadı.** Kodda mobil yollar var (dokunmatik kontrol şeması, mobil kare hızı varsayılanı, uygulama arka
-plana geçerken kayıt, PlayerPrefs kayıt deposu, Android IL2CPP ayarları), ama hiç Android ya da iOS build'i alınmadı ve
-hiçbir şey cihazda çalışmadı. Şablondan yapılacak ilk mobil oyun bunu deneyecek; düzeltmeler şablona geri gelir.
+- `Assets/Game/`: oyun (`Game` assembly'si, namespace `HaulHop`).
+- `Assets/Framework/`: yeniden kullanılabilir framework (`AF.*`); dokümanlar
+  [`Assets/Framework/Documentation~/`](Assets/Framework/Documentation~/) altında. Framework kendi Unity şablonumdan geldi;
+  genel bakışı [Framework.tr.md](Assets/Framework/Documentation~/Framework.tr.md).
+- `.claude/decisions/`: karar günlüğü, konu başına bir dosya; giriş `Game.md`.
 
-**macOS ve Linux:** build alınmadı.
+## Yapım
 
-**Steam ve Epic:** şablonda Steam (Steamworks.NET) ve Epic (PlayEveryWare'in EOS plugin'i) backend'leri var, ama SDK
-paketlerinin hiçbiri kurulu değil: oyun paketi kurana kadar o mağazanın build'leri reddedilir ve oyun Mock'la çalışır.
-Steam, Valve'ın test uygulamasıyla Windows IL2CPP Development build'inde çalıştırıldı (açılış kontrolü, başarım,
-kapanış); overlay'i denenemedi, çünkü Steam overlay'i yalnız kendi başlattığı oyunda gösterir. Epic derleniyor ve
-testleri geçiyor, ama EOS'a karşı çalıştırılmadı. Backend'i açmak: [Platform.md](Assets/Framework/Documentation~/Platform.md),
-"Store backends".
+Oyun tasarımı, mimari, kararlar ve review Ramazan Toy'a ait. Kodun büyük kısmı bu yönlendirmeyle Claude Code ile yazıldı;
+o commit'lerde Co-Authored-By satırı var. `CLAUDE.md` ve `.claude/` işin uyduğu kuralları ve karar günlüğünü tutar.
 
-Development build, Pipeline paketinin kendisine gönderilen kodu çalıştıran yerel HTTP sunucusunu taşır. Kimseye verilmez;
-test edenler Release build alır.
+## Lisans ve krediler
 
-## Yazarlık
-
-Mimari, kararlar ve inceleme: Ramazan Toy. Kodun büyük kısmı bu yönlendirmeyle Claude Code ile yazıldı; o commit'lerde
-Co-Authored-By satırı var. `CLAUDE.md` ve `.claude/` bu çalışmanın uyduğu kuralları ve karar kaydını tutar.
+Kaynak kod MIT ([LICENSE](LICENSE)). Üçüncü taraf kod, font, ses, doku ve Meshy ile üretilmiş modeller
+[Assets/Game/Credits.txt](Assets/Game/Credits.txt) dosyasında listelidir; oyunun kredi ekranı da bu dosyadır.
