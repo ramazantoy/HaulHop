@@ -9,7 +9,7 @@ buggy kamyonun erişemediği anahtarlara ulaşır, kamyon buggy'nin taşıyamad�
 Bu bir portfolyo projesidir, hiçbir mağazada yayınlanmaz. Steam yalnız çevrimiçi co-op'u göstermek için kullanılır: lobi,
 davet ve Steam üzerinden bağlantı; Valve'in test uygulamasıyla (Spacewar, 480) Development build'de çalışır.
 
-<!-- Buraya oynanış GIF'i ya da ekran görüntüleri eklenecek. -->
+![Vinç Kamyon Buggy'yi sete kaldırıyor](Media/crane-lift.gif)
 
 ## Oyun
 
@@ -21,6 +21,16 @@ davet ve Steam üzerinden bağlantı; Valve'in test uygulamasıyla (Spacewar, 48
 - **Co-op akışı:** Steam lobisi, araç seçimi, hazır, birlikte başlama, iki dünya da gelene kadar yükleme perdesi, oyuncuya
   özel pause (dünya durmaz), "partner ayrıldı" penceresi, host'un ilerlemesi durak bazlı kaydedilir ve lobide Devam edilir.
 - Klavye ve gamepad ile menü, el çizimi menü stili, İngilizce ve Türkçe.
+
+| Kasa tahterevalliye, Buggy havaya | Boşluğun üstünden nitroyla |
+|---|---|
+| ![Kamyon kasayı tahterevalliye bırakıp Buggy'yi fırlatıyor](Media/seesaw.gif) | ![Buggy setteki boşluğu atlıyor](Media/buggy-jump.gif) |
+
+| Kanyon | Ana menü |
+|---|---|
+| ![Kanyon parkuruna yukarıdan bakış](Media/canyon.png) | ![Ana menü](Media/menu.png) |
+
+Klipler Unity Editor'da, oyunun kendi fiziğiyle ve betikli sürüşle çekildi; bir co-op oturumunun kaydı değildir.
 
 ## Kontroller
 
@@ -55,13 +65,15 @@ davet ve Steam üzerinden bağlantı; Valve'in test uygulamasıyla (Spacewar, 48
 4. Co-op iki kopya ister. Steam için exe'nin yanına `480` yazan `steam_appid.txt` koy ve Steam açık olsun; iki oyuncu da
    Spacewar test uygulamasını kullanır, oyun içi lobiden arkadaşını davet edebilirsin. Steam yoksa lobi yerel host'a düşer.
 
+Debug göstergesini kapatmak için (örneğin kayıt alırken) Development build'i `-nohud` ile başlat.
+
 Development build, Unity Pipeline paketinin kendisine gelen kodu çalıştıran yerel bir HTTP sunucusunu taşır. Kimseye verme.
 
 ## Durum
 
-Showcase olarak oynanabilir ve eksiksiz. Host'la Play Mode'da, lobi ve bağlantı için iki makine arasında Steam'le denendi.
-Açık kalanlar: client tarafı gecikme ölçümlerinin sayıyla alınması, parkurun iki gerçek oyuncuyla baştan sona oynanması ve
-düşen client için "Yeniden bağlan" düğmesi.
+Showcase olarak oynanabilir ve eksiksiz. İki oyuncu, iki ayrı makinede, Steam üzerinden lobi davetinden bitişe kadar bütün
+parkuru oynadı. Açık kalanlar: client tarafı gecikme ölçümlerinin sayıyla alınması ve düşen client için "Yeniden bağlan"
+düğmesi.
 
 ## Dokümantasyon
 

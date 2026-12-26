@@ -150,3 +150,10 @@ Doğrulama (Editor, 2026-12-08): Menü → `CoopSession.Join(Kcp, 127.0.0.1)` �
 - **Zaman aşımı yok:** host'u kendiliğinden atmak beklemeyi bitirir, kazandırdığı bir şey yok; ilerleme durak bazlı kayıtlı.
 - **Denendi (Editor, sanal client):** ilk beklemede panel yok; düşünce panel açık, bekleme yazısı gizli, input modu `drive → paused`, odak Ana menü; geri gelince kapanır; ikinci düşme yine açar; Ana menü → Menü. **Denenmedi:** iki pencere/Steam'de gerçek düşme, davetin partnere ulaşması, açık pause ile düşme (kod yolu `LinkLostPresenter`'la aynı), client'ın davetle aynı dünyaya oturması.
 - N1'deki "host'ta Arkadaşın ayrıldı notu" maddesi bununla kapandı.
+
+## Baştan sona iki kişilik oturum (2026-12-26, Steam, Spacewar 480)
+- Arkadaş host, kullanıcı client; parkur bitişe kadar oynandı, kullanıcı sorun bildirmedi. Kaynak: iki tarafın `Player.log`'u.
+- **Loglarda görülen:** davetle katılma (`GameLobbyJoinRequested_t`), `FindingRoute` → bağlantı, birden çok pause aç/kapa, host'ta durak kayıtları, iki tarafta sonuç penceresi (`FinishPresenter`), iki tarafta temiz çıkış. Oyun hatası, exception ve beklenmedik kopma yok; tek uyarı Pipeline'ın port dosyası izni.
+- **Hâlâ denenmedi:** "Bağlantı zayıf" bandı ve 20 sn zaman aşımı, host'ta "Arkadaşın ayrıldı" ekranı ve yeniden davet, kayıttan devam. Ping ve gecikme sayıları loga yazılmıyor, ölçüm açık.
+- **`-nohud`:** `DebugDisplay.Enabled` bu argümanla Development build'de (ve Editor'da) false; kayıt almak için. Steam'li build Development olmak zorunda, HUD başka türlü kapanmıyordu.
+- **README klipleri** (`Media/`): Editor'da duraklatılmış Play + `Step`; her adımdan sonra `VehicleBody.Drive` / `TruckCrane.Operate` çağrısı host'un `Parked`'ını ezer, koltuk ya da client taklidi gerekmez. Duraklatılmış `Step`'te kare 0,02 sn'dir (`captureDeltaTime` etkisiz). Kalas klibi iki denemede yuvaya oturmadığı için çekilmedi.

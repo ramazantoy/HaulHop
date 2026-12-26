@@ -229,9 +229,9 @@ hanging load cannot be restored exactly, so a resume restarts the station from i
   connections. The host-only measurement of the hanging load's frame step was 0.2 mm.
 - **Host disconnect is not announced.** When the host quits deliberately the client sees the generic link-lost dialog; there
   is no separate message, since Mirror may not flush messages while shutting down.
-- **Steam specifics** are only partly exercised: the route-finding stage, the connected-drop timeout and invitations
-  without the overlay have been checked in code and unit tests, not against a long real session. The shared test app id
-  is used, so lobbies of other games can appear and are filtered by the `game` lobby data.
+- **Steam specifics** are only partly exercised: a full run between two machines covered the invitation, the route-finding
+  state, the connection, the finish and a clean exit. The connected-drop timeout has only been checked in code and unit
+  tests. The shared test app id is used, so lobbies of other games can appear and are filtered by the `game` lobby data.
 - **Gamepad**: the pause menu is opened with Esc; there is no gamepad Start binding.
 - **Two players only.** `NetLabNetworkManager` tracks a single `RemoteConnection`; the lobby is capped at two members.
 - **Prediction** is not used. Client input reaches the world only after a full round trip. If the buggy proves too laggy on

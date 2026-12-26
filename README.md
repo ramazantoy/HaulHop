@@ -10,7 +10,7 @@ buggy cannot move.
 This is a portfolio project. It is not published on any store. Steam is used only to show the online co-op: lobby,
 invite and a Steam relay connection, run with Valve's test app (Spacewar, 480) in a Development build.
 
-<!-- Add a gameplay GIF or screenshots here. -->
+![The crane truck lifts the buggy onto a ledge](Media/crane-lift.gif)
 
 ## The game
 
@@ -23,6 +23,16 @@ invite and a Steam relay connection, run with Valve's test app (Spacewar, 480) i
 - **Co-op flow:** Steam lobby, vehicle pick, ready, start together, a loading curtain until both worlds are in, per-player
   pause (the world keeps running), a partner-left dialog, and the host's progress saved per station with Continue in the lobby.
 - Keyboard and gamepad menus, hand-drawn menu style, English and Turkish.
+
+| Crate on the seesaw, buggy in the air | Nitro over the gap |
+|---|---|
+| ![The truck drops a crate on the seesaw and launches the buggy](Media/seesaw.gif) | ![The buggy jumps a gap on the ledge](Media/buggy-jump.gif) |
+
+| The canyon | The main menu |
+|---|---|
+| ![The canyon course from above](Media/canyon.png) | ![The main menu](Media/menu.png) |
+
+The clips were recorded in the Unity Editor with scripted driving on the game's own physics, not from a co-op session.
 
 ## Controls
 
@@ -58,14 +68,15 @@ invite and a Steam relay connection, run with Valve's test app (Spacewar, 480) i
    both players use the Spacewar test app, so you can invite a friend from the in-game lobby. Without Steam the lobby
    falls back to a local host.
 
+Start a Development build with `-nohud` to leave out the debug display, for example when recording.
+
 A Development build carries a local HTTP server from Unity's Pipeline package that runs code sent to it. Do not hand
 one out.
 
 ## Status
 
-Playable and complete as a showcase. Verified in Play Mode with a host, and with Steam between two machines for the lobby
-and the connection. Still open: more measured client-side latency numbers, playing the whole course end to end with two
-real players, and a "Reconnect" button for a client that dropped.
+Playable and complete as a showcase. Two players on two machines have finished the whole course over Steam, from the lobby
+invite to the finish. Still open: measured client-side latency numbers and a "Reconnect" button for a client that dropped.
 
 ## Documentation
 
