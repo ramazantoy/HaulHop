@@ -37,13 +37,13 @@ Klipler Unity Editor'da, oyunun kendi fiziğiyle ve betikli sürüşle çekildi;
 | | Klavye | Gamepad |
 |---|---|---|
 | Sürüş | W A S D / oklar | sol analog, tetikler |
-| El freni | Sol Ctrl | |
-| Buggy zıplama / nitro | Space / Sol Shift | |
+| El freni | Sol Ctrl | B |
+| Buggy zıplama / nitro | Space / Sol Shift | A / X |
 | Vinç tablası / kolu | Q E / Z X | D-pad |
 | Halat sal / sar | F / R | LB / RB |
 | Mıknatıs aç / kapa | Space | A |
-| Aracı sıfırla | Backspace | |
-| Pause | Esc | |
+| Aracı sıfırla | Backspace | View |
+| Pause | Esc | Menu |
 
 ## Nasıl yapıldı
 
@@ -60,9 +60,10 @@ Klipler Unity Editor'da, oyunun kendi fiziğiyle ve betikli sürüşle çekildi;
 ## Çalıştırma
 
 1. Windows Build Support (IL2CPP) ile **Unity 6000.3.27f2** (6.3 LTS) kur.
-2. Projeyi aç. OpenUPM paketleri için Unity eksik imza diyaloğu açar; kabul et.
-3. `Intro` sahnesini açıp Play'e bas ya da **AF > Build > Development** ile build al.
-4. Co-op iki kopya ister. Steam için exe'nin yanına `480` yazan `steam_appid.txt` koy ve Steam açık olsun; iki oyuncu da
+2. Clone'dan önce [Git LFS](https://git-lfs.com) kur: model, doku ve sesler orada durur.
+3. Projeyi aç. OpenUPM paketleri için Unity eksik imza diyaloğu açar; kabul et.
+4. `Intro` sahnesini açıp Play'e bas ya da **AF > Build > Development** ile build al.
+5. Co-op iki kopya ister. Steam için exe'nin yanına `480` yazan `steam_appid.txt` koy ve Steam açık olsun; iki oyuncu da
    Spacewar test uygulamasını kullanır, oyun içi lobiden arkadaşını davet edebilirsin. Steam yoksa lobi yerel host'a düşer.
 
 Debug göstergesini kapatmak için (örneğin kayıt alırken) Development build'i `-nohud` ile başlat.
@@ -99,5 +100,6 @@ o commit'lerde Co-Authored-By satırı var. `CLAUDE.md` ve `.claude/` işin uydu
 
 ## Lisans ve krediler
 
-Kaynak kod MIT ([LICENSE](LICENSE)). Üçüncü taraf kod, font, ses, doku ve Meshy ile üretilmiş modeller
+Kaynak kod ve bu proje için üretilen görseller (modeller, sprite'lar, arka planlar, intro videosu) MIT ([LICENSE](LICENSE)).
+Üçüncü taraf kod, font, ses ve dokular kendi lisansında kalır. Kaynaklar ve modellerin üretildiği Meshy gibi araçlar
 [Assets/Game/Credits.txt](Assets/Game/Credits.txt) dosyasında listelidir; oyunun kredi ekranı da bu dosyadır.

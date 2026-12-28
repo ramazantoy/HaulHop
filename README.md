@@ -39,13 +39,13 @@ The clips were recorded in the Unity Editor with scripted driving on the game's 
 | | Keyboard | Gamepad |
 |---|---|---|
 | Drive | W A S D / arrows | left stick, triggers |
-| Handbrake | Left Ctrl | |
-| Buggy jump / nitro | Space / Left Shift | |
+| Handbrake | Left Ctrl | B |
+| Buggy jump / nitro | Space / Left Shift | A / X |
 | Crane platform / boom | Q E / Z X | D-pad |
 | Crane rope out / in | F / R | LB / RB |
 | Magnet on / off | Space | A |
-| Reset vehicle | Backspace | |
-| Pause | Esc | |
+| Reset vehicle | Backspace | View |
+| Pause | Esc | Menu |
 
 ## How it is built
 
@@ -62,9 +62,10 @@ The clips were recorded in the Unity Editor with scripted driving on the game's 
 ## Running it
 
 1. Install **Unity 6000.3.27f2** (6.3 LTS) with Windows Build Support (IL2CPP).
-2. Open the project. Unity asks about a missing signature for the OpenUPM packages; accept it.
-3. Open the `Intro` scene and press Play, or build with **AF > Build > Development**.
-4. Co-op needs two instances. For Steam, put `steam_appid.txt` containing `480` next to the exe and have Steam running;
+2. Install [Git LFS](https://git-lfs.com) before cloning: models, textures and audio are stored in it.
+3. Open the project. Unity asks about a missing signature for the OpenUPM packages; accept it.
+4. Open the `Intro` scene and press Play, or build with **AF > Build > Development**.
+5. Co-op needs two instances. For Steam, put `steam_appid.txt` containing `480` next to the exe and have Steam running;
    both players use the Spacewar test app, so you can invite a friend from the in-game lobby. Without Steam the lobby
    falls back to a local host.
 
@@ -103,5 +104,6 @@ the work follows.
 
 ## License and credits
 
-Source code is MIT ([LICENSE](LICENSE)). Third-party code, fonts, audio, textures and the Meshy-generated models are
+Source code and the art made for this project (models, sprites, backgrounds, intro video) are MIT ([LICENSE](LICENSE)).
+Third-party code, fonts, audio and textures keep their own licenses. Sources and tools, including Meshy for the models, are
 listed in [Assets/Game/Credits.txt](Assets/Game/Credits.txt), which is also the game's credits screen.

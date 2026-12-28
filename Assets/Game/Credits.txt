@@ -1,5 +1,5 @@
 HAUL HOP
-Made by Ramazan Toy. Source code under the MIT License.
+Made by Ramazan Toy. Source code and the art made for this project under the MIT License.
 
 FONTS
 Bungee, Copyright 2023 The Bungee Project Authors. SIL Open Font License 1.1.
